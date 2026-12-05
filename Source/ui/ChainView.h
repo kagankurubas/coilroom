@@ -17,15 +17,20 @@ public:
 
     int getBlockIndex() const noexcept { return blockIndex; }
 
+    void setSelected (bool shouldBeSelected);
+    std::function<void()> onClick; // surukleme olmadan tiklaninca
+
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
 
 private:
     void valueChanged (juce::Value&) override { repaint(); }
 
     const int blockIndex;
     const juce::String name;
+    bool selected = false;
 
     juce::ToggleButton powerButton { "On" };
     juce::AudioProcessorValueTreeState::ButtonAttachment powerAttachment;
@@ -43,6 +48,9 @@ class ChainView final : public juce::Component,
 public:
     explicit ChainView (MultiFxProcessor&);
     ~ChainView() override;
+
+    void setSelectedBlock (int blockIndex);
+    std::function<void (int blockIndex)> onBlockSelected;
 
     void paint (juce::Graphics&) override;
     void paintOverChildren (juce::Graphics&) override;

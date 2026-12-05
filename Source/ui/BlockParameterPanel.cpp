@@ -1,0 +1,96 @@
+#include "ui/BlockParameterPanel.h"
+
+BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int blockIndex)
+{
+    const auto& block = processor.getChain().getBlock (blockIndex);
+    title = block.getName();
+
+    const auto prefix    = block.getId() + "_";
+    const auto enabledId = EffectChain::enabledParameterId (block).getParamID();
+
+    for (auto* parameter : processor.getParameters())
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (parameter))
+            if (ranged->getParameterID().startsWith (prefix) && ranged->getParameterID() != enabledId)
+                addControlFor (*ranged, block.getName(), processor.getValueTreeState());
+}
+
+void BlockParameterPanel::addControlFor (juce::RangedAudioParameter& parameter, const juce::String& blockName,
+                                         juce::AudioProcessorValueTreeState& state)
+{
+    const auto id = parameter.getParameterID();
+    Control control;
+
+    if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (&parameter))
+    {
+        auto combo = std::make_unique<juce::ComboBox>();
+        combo->addItemList (choice->choices, 1); // attachment item ID'lerinin 1'den baslamasini bekler
+        comboAttachments.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (state, id, *combo));
+        control.component = std::move (combo);
+        control.width = 140;
+    }
+    else if (dynamic_cast<juce::AudioParameterBool*> (&parameter) != nullptr)
+    {
+        auto button = std::make_unique<juce::ToggleButton>();
+        buttonAttachments.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (state, id, *button));
+        control.component = std::move (button);
+        control.width = 70;
+    }
+    else
+    {
+        auto slider = std::make_unique<juce::Slider> (juce::Slider::RotaryHorizontalVerticalDrag,
+                                                       juce::Slider::TextBoxBelow);
+        slider->setTextBoxStyle (juce::Slider::TextBoxBelow, false, 60, 18);
+        sliderAttachments.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (state, id, *slider));
+        control.component = std::move (slider);
+        control.width = 86;
+    }
+
+    // Host'taki isim "Amp Gain"; panelde blok basligi zaten var -> "Gain".
+    auto labelText = parameter.getName (64);
+    if (labelText.startsWith (blockName + " "))
+        labelText = labelText.substring (blockName.length() + 1);
+
+    control.label = std::make_unique<juce::Label> (juce::String(), labelText.toUpperCase());
+    control.label->setJustificationType (juce::Justification::centred);
+    control.label->setFont (juce::FontOptions (12.0f, juce::Font::bold));
+
+    addAndMakeVisible (*control.component);
+    addAndMakeVisible (*control.label);
+    controls.push_back (std::move (control));
+}
+
+void BlockParameterPanel::paint (juce::Graphics& g)
+{
+    g.setColour (juce::Colour (0xff1d2024));
+    g.fillRoundedRectangle (getLocalBounds().toFloat(), 8.0f);
+
+    g.setColour (juce::Colours::white);
+    g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
+    g.drawText (title.toUpperCase(), getLocalBounds().reduced (14, 8).removeFromTop (22),
+                juce::Justification::centredLeft);
+
+    if (controls.empty())
+    {
+        g.setColour (juce::Colours::white.withAlpha (0.4f));
+        g.setFont (juce::FontOptions (13.0f));
+        g.drawText ("Bu blok icin henuz parametre yok", getLocalBounds(), juce::Justification::centred);
+    }
+}
+
+void BlockParameterPanel::resized()
+{
+    auto area = getLocalBounds().reduced (14, 8);
+    area.removeFromTop (28); // baslik
+
+    for (auto& control : controls)
+    {
+        auto column = area.removeFromLeft (control.width);
+        area.removeFromLeft (10);
+
+        control.label->setBounds (column.removeFromTop (20));
+
+        const auto isKnob = dynamic_cast<juce::Slider*> (control.component.get()) != nullptr;
+        control.component->setBounds (isKnob ? column
+                                             : column.withSizeKeepingCentre (column.getWidth(), 26));
+    }
+}

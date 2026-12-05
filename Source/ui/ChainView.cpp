@@ -27,8 +27,12 @@ void BlockTile::paint (juce::Graphics& g)
     g.setColour (enabled ? juce::Colour (0xff3b6ea5) : juce::Colour (0xff3a3d42));
     g.fillRoundedRectangle (bounds, 6.0f);
 
-    g.setColour (enabled ? juce::Colour (0xff8fc1f0) : juce::Colour (0xff55595f));
-    g.drawRoundedRectangle (bounds, 6.0f, 1.5f);
+    if (selected)
+        g.setColour (juce::Colour (0xfff1c40f));
+    else
+        g.setColour (enabled ? juce::Colour (0xff8fc1f0) : juce::Colour (0xff55595f));
+
+    g.drawRoundedRectangle (bounds, 6.0f, selected ? 2.5f : 1.5f);
 
     g.setColour (enabled ? juce::Colours::white : juce::Colours::grey);
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
@@ -51,6 +55,21 @@ void BlockTile::mouseDrag (const juce::MouseEvent& e)
             container->startDragging (blockIndex, this);
 }
 
+void BlockTile::mouseUp (const juce::MouseEvent& e)
+{
+    if (! e.mouseWasDraggedSinceMouseDown() && onClick != nullptr)
+        onClick();
+}
+
+void BlockTile::setSelected (bool shouldBeSelected)
+{
+    if (selected != shouldBeSelected)
+    {
+        selected = shouldBeSelected;
+        repaint();
+    }
+}
+
 //==============================================================================
 ChainView::ChainView (MultiFxProcessor& p)
     : processor (p),
@@ -61,12 +80,22 @@ ChainView::ChainView (MultiFxProcessor& p)
     for (int i = 0; i < chain.getNumBlocks(); ++i)
     {
         const auto& block = chain.getBlock (i);
-        tiles.push_back (std::make_unique<BlockTile> (i, block.getName(), processor.getParameters(),
+        tiles.push_back (std::make_unique<BlockTile> (i, block.getName(), processor.getValueTreeState(),
                                                       EffectChain::enabledParameterId (block).getParamID()));
+        tiles.back()->onClick = [this, i] { setSelectedBlock (i); };
         addAndMakeVisible (*tiles.back());
     }
 
     processor.chainOrderChanged.addChangeListener (this);
+}
+
+void ChainView::setSelectedBlock (int blockIndex)
+{
+    for (auto& tile : tiles)
+        tile->setSelected (tile->getBlockIndex() == blockIndex);
+
+    if (onBlockSelected != nullptr)
+        onBlockSelected (blockIndex);
 }
 
 ChainView::~ChainView()

@@ -49,6 +49,13 @@ mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> stereo out
 - Her blogun `<id>_enabled` parametresi var (host automation'a acik), on/off ~10 ms crossfade ile.
 - Zincir mono baslar; `producesStereo()` donen ilk bloktan itibaren stereo isler.
 
+## Amp
+
+`AmpBlock` modelleri `AmpModel` interface'i uzerinden kullanir (`Source/amp/`). Mevcut
+modeller (Clean, Blues, Crunch, Metal) ayni waveshaper DSP'sinin farkli voicing'leridir
+(`Source/amp/AmpModels.cpp`). Yeni model: `AmpModel`'den turet ya da yeni bir `AmpVoicing`
+ekle, `createAmpModels()` listesinin SONUNA koy (model parametresi index olarak saklanir).
+
 ## Yeni blok eklemek
 
 1. `EffectBlock`'tan turet (`Source/chain/EffectBlock.h`), parametrelerini `addParameters` /

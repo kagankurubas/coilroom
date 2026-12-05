@@ -1,0 +1,41 @@
+#pragma once
+
+#include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_gui_basics/juce_gui_basics.h>
+
+#include "PluginProcessor.h"
+
+// Secili blogun parametrelerini otomatik olarak kontrol'e cevirir:
+//   AudioParameterChoice -> ComboBox,  AudioParameterBool -> ToggleButton,
+//   digerleri -> rotary knob.
+// Blogun parametreleri "<blockId>_" onekiyle bulunur ("_enabled" haric; o
+// zincir kutucugunda). Yeni bloklar boylece ek UI kodu olmadan gorunur.
+class BlockParameterPanel final : public juce::Component
+{
+public:
+    BlockParameterPanel (MultiFxProcessor&, int blockIndex);
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+private:
+    struct Control
+    {
+        std::unique_ptr<juce::Component> component;
+        std::unique_ptr<juce::Label> label;
+        int width = 0;
+    };
+
+    void addControlFor (juce::RangedAudioParameter&, const juce::String& blockName,
+                        juce::AudioProcessorValueTreeState&);
+
+    juce::String title;
+    std::vector<Control> controls;
+
+    // Attachment'lar kontrol'lerden SONRA: once onlar yok edilmeli.
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>>   sliderAttachments;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment>> comboAttachments;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>>   buttonAttachments;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BlockParameterPanel)
+};

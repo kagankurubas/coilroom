@@ -36,6 +36,11 @@ namespace Params
         layout.add (std::make_unique<juce::AudioParameterFloat> (
             ID::outputGain, "Output Gain", outputRange, 0.0f, decibelAttributes()));
 
+        // Bir kurulum ayari, muzikal bir parametre degil: automation'a kapali.
+        layout.add (std::make_unique<juce::AudioParameterChoice> (
+            ID::inputChannel, "Input Channel", juce::StringArray { "Input 1", "Input 2" }, 0,
+            juce::AudioParameterChoiceAttributes().withAutomatable (false)));
+
         chain.addParametersTo (layout);
 
         return layout;

@@ -39,7 +39,10 @@ juce_add_plugin(MultiFX
 
 # Plugin'den bagimsiz DSP/zincir kodu: hem plugin'e hem test'lere girer.
 set(MULTIFX_CORE_SOURCES
-    Source/chain/EffectChain.cpp)
+    Source/chain/EffectChain.cpp
+    Source/amp/AmpModels.cpp
+    Source/amp/VoicedAmpModel.cpp
+    Source/blocks/AmpBlock.cpp)
 
 target_sources(MultiFX
     PRIVATE
@@ -47,6 +50,7 @@ target_sources(MultiFX
         Source/Parameters.cpp
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
+        Source/ui/BlockParameterPanel.cpp
         Source/ui/ChainView.cpp
         Source/ui/LevelMeter.cpp)
 
@@ -82,7 +86,9 @@ if(MULTIFX_BUILD_TESTS)
     target_sources(MultiFXTests
         PRIVATE
             ${MULTIFX_CORE_SOURCES}
-            Tests/ChainTests.cpp)
+            Tests/TestMain.cpp
+            Tests/ChainTests.cpp
+            Tests/AmpTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 

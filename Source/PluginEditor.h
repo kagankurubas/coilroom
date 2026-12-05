@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "PluginProcessor.h"
+#include "ui/BlockParameterPanel.h"
 #include "ui/ChainView.h"
 #include "ui/LevelMeter.h"
 
@@ -21,16 +22,26 @@ private:
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
 
     static void setUpKnob (juce::Slider&, juce::Label&, const juce::String& name);
+    void showBlockPanel (int blockIndex);
+
+    MultiFxProcessor& processorRef;
 
     juce::Slider inputKnob, outputKnob;
     juce::Label  inputLabel, outputLabel;
 
     LevelMeter inputMeter, outputMeter;
     ChainView chainView;
+    std::unique_ptr<BlockParameterPanel> blockPanel; // secili blogun kontrolleri
+    juce::Rectangle<int> blockPanelArea;
+
+    // Gitarin hangi giriste oldugu (sadece giris stereo iken gorunur).
+    juce::Label inputChannelLabel;
+    juce::ComboBox inputChannelBox;
 
     // Attachment'lar slider'lardan SONRA tanimli olmali: uyeler ters sirada
     // yok edilir, attachment slider'dan once yok edilmeli.
     SliderAttachment inputAttachment, outputAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> inputChannelAttachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiFxEditor)
 };

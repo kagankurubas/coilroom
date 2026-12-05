@@ -45,7 +45,7 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     //==============================================================================
-    juce::AudioProcessorValueTreeState& getParameters() noexcept { return parameters; }
+    juce::AudioProcessorValueTreeState& getValueTreeState() noexcept { return parameters; }
     PeakMeterSource& getInputMeter() noexcept  { return inputMeter; }
     PeakMeterSource& getOutputMeter() noexcept { return outputMeter; }
 
@@ -59,6 +59,8 @@ public:
     juce::ChangeBroadcaster chainOrderChanged;
 
 private:
+    static BusesProperties makeBuses();
+
     // Uye sirasi onemli: parametre layout'u zincirdeki bloklardan uretildigi
     // icin 'chain', 'parameters'dan ONCE tanimlanmali (once o olusturulur).
     EffectChain chain;
@@ -69,6 +71,7 @@ private:
     // yapmak hem yavas hem de String karsilastirmasi demek.
     std::atomic<float>* inputGainDb  = nullptr;
     std::atomic<float>* outputGainDb = nullptr;
+    std::atomic<float>* inputChannel = nullptr; // 0 = Input 1, 1 = Input 2
 
     GainStage inputGain;
     GainStage outputGain;

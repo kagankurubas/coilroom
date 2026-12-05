@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Parameters.h"
+#include "blocks/AmpBlock.h"
 #include "blocks/PassThroughBlock.h"
 
 namespace
@@ -10,13 +11,13 @@ namespace
 
     // Varsayilan zincir. ID'ler parametre ID'lerine ve kayitli state'e girer:
     // yayinlandiktan sonra degistirmeyin. Liste sirasi = varsayilan sinyal sirasi.
-    // Simdilik hepsi yer tutucu; gercek bloklar yazildikca burada degisecek.
+    // PassThroughBlock = henuz yazilmamis blok; gercekleri yazildikca degisecek.
     EffectChain::BlockList createDefaultBlocks()
     {
         EffectChain::BlockList blocks;
         blocks.push_back (std::make_unique<PassThroughBlock> ("gate",   "Gate"));
         blocks.push_back (std::make_unique<PassThroughBlock> ("drive",  "Drive"));
-        blocks.push_back (std::make_unique<PassThroughBlock> ("amp",    "Amp"));
+        blocks.push_back (std::make_unique<AmpBlock>());
         blocks.push_back (std::make_unique<PassThroughBlock> ("eq",     "EQ"));
         blocks.push_back (std::make_unique<PassThroughBlock> ("delay",  "Delay"));
         blocks.push_back (std::make_unique<PassThroughBlock> ("reverb", "Reverb"));
@@ -24,16 +25,30 @@ namespace
     }
 }
 
+// Standalone'da giris STEREO: JUCE'un Standalone ses ayarlari penceresi
+// kanallari hep cift ("Input 1 + 2") gosteriyor, tek kanal secilemiyor.
+// Iki kanali da alip gitarin oldugu kanali "Input Channel" ile seciyoruz.
+// Plugin (VST3) olarak mono kalir; host isterse stereo da kabul edilir.
+juce::AudioProcessor::BusesProperties MultiFxProcessor::makeBuses()
+{
+    const auto isStandalone = juce::PluginHostType::getPluginLoadedAs()
+                              == juce::AudioProcessor::wrapperType_Standalone;
+
+    return BusesProperties()
+        .withInput  ("Input",  isStandalone ? juce::AudioChannelSet::stereo()
+                                            : juce::AudioChannelSet::mono(), true)
+        .withOutput ("Output", juce::AudioChannelSet::stereo(), true);
+}
+
 MultiFxProcessor::MultiFxProcessor()
-    : AudioProcessor (BusesProperties()
-                          .withInput  ("Input",  juce::AudioChannelSet::mono(),   true)
-                          .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor (makeBuses()),
       chain (createDefaultBlocks()),
       parameters (*this, nullptr, "PARAMETERS", Params::createLayout (chain))
 {
     inputGainDb  = parameters.getRawParameterValue (Params::ID::inputGain.getParamID());
     outputGainDb = parameters.getRawParameterValue (Params::ID::outputGain.getParamID());
-    jassert (inputGainDb != nullptr && outputGainDb != nullptr);
+    inputChannel = parameters.getRawParameterValue (Params::ID::inputChannel.getParamID());
+    jassert (inputGainDb != nullptr && outputGainDb != nullptr && inputChannel != nullptr);
 
     chain.attachParameters (parameters);
 }
@@ -51,8 +66,9 @@ void MultiFxProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
 bool MultiFxProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-    // Sadece mono gitar girisi -> stereo cikis.
-    return layouts.getMainInputChannelSet()  == juce::AudioChannelSet::mono()
+    // Mono (veya kanal secilebilen stereo) giris -> stereo cikis.
+    const auto input = layouts.getMainInputChannelSet();
+    return (input == juce::AudioChannelSet::mono() || input == juce::AudioChannelSet::stereo())
         && layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
 }
 
@@ -80,7 +96,12 @@ void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     inputGain.setTargetDecibels  (inputGainDb->load  (std::memory_order_relaxed));
     outputGain.setTargetDecibels (outputGainDb->load (std::memory_order_relaxed));
 
-    // Giris kanal 0'da (mono).
+    // Giris stereo ise secilen kanali kanal 0'a al: zincirin geri kalani hep
+    // kanal 0'dan mono okur. Kanal 1'deki diger giris (or. mikrofon) zincir
+    // tarafindan uzerine yazilir, cikisa sizmaz.
+    if (numInputs > 1 && juce::roundToInt (inputChannel->load (std::memory_order_relaxed)) == 1)
+        buffer.copyFrom (0, 0, buffer.getReadPointer (1), numSamples);
+
     inputGain.process (buffer.getWritePointer (0), numSamples);
     inputMeter.pushPeak (buffer.getMagnitude (0, 0, numSamples));
 

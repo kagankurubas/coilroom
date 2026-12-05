@@ -12,6 +12,9 @@ namespace Params
     {
         inline const juce::ParameterID inputGain  { "inputGain",  1 };
         inline const juce::ParameterID outputGain { "outputGain", 1 };
+
+        // Giris stereo oldugunda (Standalone) gitarin hangi kanalda oldugu.
+        inline const juce::ParameterID inputChannel { "inputChannel", 1 };
     }
 
     namespace Range
