@@ -2,12 +2,18 @@
 #include "PluginEditor.h"
 #include "Parameters.h"
 #include "blocks/AmpBlock.h"
+#include "blocks/CabBlock.h"
 #include "blocks/PassThroughBlock.h"
 
 namespace
 {
     // State XML'inde zincir sirasinin tutuldugu attribute.
     const juce::Identifier chainOrderProperty { "chainOrder" };
+
+    // Bloklarin parametre olmayan ayarlari: <BLOCKS><BLOCK id="cab" irFile="..."/></BLOCKS>
+    const juce::Identifier blocksTag { "BLOCKS" };
+    const juce::Identifier blockTag  { "BLOCK" };
+    const juce::Identifier blockIdProperty { "id" };
 
     // Varsayilan zincir. ID'ler parametre ID'lerine ve kayitli state'e girer:
     // yayinlandiktan sonra degistirmeyin. Liste sirasi = varsayilan sinyal sirasi.
@@ -18,6 +24,7 @@ namespace
         blocks.push_back (std::make_unique<PassThroughBlock> ("gate",   "Gate"));
         blocks.push_back (std::make_unique<PassThroughBlock> ("drive",  "Drive"));
         blocks.push_back (std::make_unique<AmpBlock>());
+        blocks.push_back (std::make_unique<CabBlock>());
         blocks.push_back (std::make_unique<PassThroughBlock> ("eq",     "EQ"));
         blocks.push_back (std::make_unique<PassThroughBlock> ("delay",  "Delay"));
         blocks.push_back (std::make_unique<PassThroughBlock> ("reverb", "Reverb"));
@@ -138,6 +145,16 @@ void MultiFxProcessor::getStateInformation (juce::MemoryBlock& destData)
     auto state = parameters.copyState();
     state.setProperty (chainOrderProperty, chain.getRequestedOrder().toString (chain.getBlockIds()), nullptr);
 
+    juce::ValueTree blocks (blocksTag);
+    for (int i = 0; i < chain.getNumBlocks(); ++i)
+    {
+        juce::ValueTree blockState (blockTag);
+        blockState.setProperty (blockIdProperty, chain.getBlock (i).getId(), nullptr);
+        chain.getBlock (i).saveState (blockState);
+        blocks.appendChild (blockState, nullptr);
+    }
+    state.appendChild (blocks, nullptr);
+
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
@@ -154,8 +171,16 @@ void MultiFxProcessor::setStateInformation (const void* data, int sizeInBytes)
     const auto orderText = state.getProperty (chainOrderProperty).toString();
     state.removeProperty (chainOrderProperty, nullptr);
 
+    // Blok ayarlarini APVTS state'ine karistirmadan ayir.
+    const auto blocks = state.getChildWithName (blocksTag);
+    state.removeChild (blocks, nullptr);
+
     parameters.replaceState (state);
     setChainOrder (ChainOrder::fromString (orderText, chain.getBlockIds()));
+
+    // Eski projede blogun kaydi yoksa gecersiz ValueTree gider: blok varsayilana doner.
+    for (int i = 0; i < chain.getNumBlocks(); ++i)
+        chain.getBlock (i).loadState (blocks.getChildWithProperty (blockIdProperty, chain.getBlock (i).getId()));
 }
 
 //==============================================================================

@@ -55,6 +55,13 @@ public:
     // Mono girisi stereo'ya acan bloklar (stereo delay, reverb) true dondurur.
     virtual bool producesStereo() const noexcept { return false; }
 
+    // Parametre OLMAYAN ayarlar (or. yuklenen IR dosyasinin yolu) icin.
+    // Host state kaydederken/yuklerken cagrilir: message thread ya da host'un
+    // baska bir thread'i, ama ASLA audio thread. Eski projelerde blockState
+    // gecersiz (isValid() == false) olabilir: varsayilanlara donun.
+    virtual void saveState (juce::ValueTree& blockState) const { juce::ignoreUnused (blockState); }
+    virtual void loadState (const juce::ValueTree& blockState) { juce::ignoreUnused (blockState); }
+
 private:
     const juce::String id;
     const juce::String name;

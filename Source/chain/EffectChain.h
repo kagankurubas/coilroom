@@ -30,6 +30,7 @@ public:
 
     int getNumBlocks() const noexcept { return (int) slots.size(); }
     const EffectBlock& getBlock (int index) const noexcept { return *slots[(size_t) index].block; }
+    EffectBlock& getBlock (int index) noexcept             { return *slots[(size_t) index].block; }
     juce::StringArray getBlockIds() const;
 
     static juce::ParameterID enabledParameterId (const EffectBlock&);

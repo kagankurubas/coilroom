@@ -113,7 +113,10 @@ public:
         return ids.joinIntoString (",");
     }
 
-    // Bilinmeyen ID'leri ve tekrarlari atlar, eksik bloklari sona ekler.
+    // Bilinmeyen ID'leri ve tekrarlari atlar. Kayitta olmayan bloklar (sonradan
+    // eklenmis yeni bloklar, or. "cab") varsayilan siradaki bir onceki blogun
+    // hemen arkasina yerlesir: eski projede amp'in ardina eklenen cab, zincirin
+    // sonuna degil amp'in arkasina gelir. blockIds varsayilan siradadir.
     // Sonuc her zaman gecerli bir permutasyondur.
     static ChainOrder fromString (const juce::String& text, const juce::StringArray& blockIds)
     {
@@ -131,9 +134,19 @@ public:
             }
         }
 
+        // Artan index sirasiyla gidildigi icin (index - 1) her zaman zaten listede.
         for (int index = 0; index < count; ++index)
-            if (! used[(size_t) index])
-                result.order[(size_t) result.numBlocks++] = (std::uint8_t) index;
+        {
+            if (used[(size_t) index])
+                continue;
+
+            const auto insertAt = index == 0 ? 0 : result.positionOf (index - 1) + 1;
+            auto first = result.order.begin();
+            std::move_backward (first + insertAt, first + result.numBlocks, first + result.numBlocks + 1);
+            result.order[(size_t) insertAt] = (std::uint8_t) index;
+            ++result.numBlocks;
+            used[(size_t) index] = true;
+        }
 
         return result;
     }

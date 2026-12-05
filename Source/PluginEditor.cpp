@@ -35,7 +35,7 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
         addAndMakeVisible (inputChannelBox);
     }
 
-    setSize (900, 470);
+    setSize (1040, 470);
 
     // Acilista Amp blogunu sec (yoksa ilk blogu).
     const auto ampIndex = p.getChain().getBlockIds().indexOf ("amp");
@@ -44,7 +44,20 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
 
 void MultiFxEditor::showBlockPanel (int blockIndex)
 {
-    blockPanel = std::make_unique<BlockParameterPanel> (processorRef, blockIndex);
+    // Parametreyle ifade edilemeyen blok kontrolleri burada eklenir.
+    std::unique_ptr<juce::Component> extra;
+    juce::String extraLabel;
+    int extraWidth = 0;
+
+    if (auto* cab = dynamic_cast<CabBlock*> (&processorRef.getChain().getBlock (blockIndex)))
+    {
+        extra = std::make_unique<IrLoaderView> (*cab);
+        extraLabel = "Impulse Response";
+        extraWidth = 260;
+    }
+
+    blockPanel = std::make_unique<BlockParameterPanel> (processorRef, blockIndex,
+                                                        std::move (extra), extraLabel, extraWidth);
     addAndMakeVisible (*blockPanel);
     blockPanel->setBounds (blockPanelArea);
 }

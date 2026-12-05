@@ -1,9 +1,25 @@
 #include "ui/BlockParameterPanel.h"
 
-BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int blockIndex)
+BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int blockIndex,
+                                          std::unique_ptr<juce::Component> extraComponent,
+                                          const juce::String& extraLabel, int extraWidth)
 {
     const auto& block = processor.getChain().getBlock (blockIndex);
     title = block.getName();
+
+    if (extraComponent != nullptr)
+    {
+        Control control;
+        control.component = std::move (extraComponent);
+        control.label = std::make_unique<juce::Label> (juce::String(), extraLabel.toUpperCase());
+        control.label->setJustificationType (juce::Justification::centredLeft);
+        control.label->setFont (juce::FontOptions (12.0f, juce::Font::bold));
+        control.width = extraWidth;
+
+        addAndMakeVisible (*control.component);
+        addAndMakeVisible (*control.label);
+        controls.push_back (std::move (control));
+    }
 
     const auto prefix    = block.getId() + "_";
     const auto enabledId = EffectChain::enabledParameterId (block).getParamID();
@@ -89,8 +105,10 @@ void BlockParameterPanel::resized()
 
         control.label->setBounds (column.removeFromTop (20));
 
-        const auto isKnob = dynamic_cast<juce::Slider*> (control.component.get()) != nullptr;
-        control.component->setBounds (isKnob ? column
-                                             : column.withSizeKeepingCentre (column.getWidth(), 26));
+        // Combo/toggle tek satir yuksekliginde; knob ve ozel bilesen tum sutunu kullanir.
+        const auto isSingleRow = dynamic_cast<juce::ComboBox*> (control.component.get()) != nullptr
+                              || dynamic_cast<juce::ToggleButton*> (control.component.get()) != nullptr;
+        control.component->setBounds (isSingleRow ? column.withSizeKeepingCentre (column.getWidth(), 26)
+                                                  : column);
     }
 }

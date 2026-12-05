@@ -130,19 +130,27 @@ public:
             expect (ChainOrder::unpack (order.pack(), 16) == order);
         }
 
-        beginTest ("fromString: bilinmeyen ID atlanir, eksikler sona eklenir");
+        beginTest ("fromString: bilinmeyen ID ve tekrar atlanir, eksik blok onceki blogun arkasina girer");
         {
             const juce::StringArray ids { "gate", "drive", "amp", "delay" };
             const auto order = ChainOrder::fromString ("amp, wah, gate, amp", ids);
 
             expect (order.isValid());
             expectEquals (order.size(), 4);
-            expectEquals (order[0], 2); // amp
-            expectEquals (order[1], 0); // gate
-            expectEquals (order[2], 1); // drive (eksikti)
-            expectEquals (order[3], 3); // delay (eksikti)
+            // drive eksikti -> gate'in arkasina; delay eksikti -> amp'in arkasina
+            expectEquals (order.toString (ids), juce::String ("amp,delay,gate,drive"));
+        }
 
-            expectEquals (order.toString (ids), juce::String ("amp,gate,drive,delay"));
+        beginTest ("fromString: eski kayda sonradan eklenen blok dogru yere oturur");
+        {
+            const juce::StringArray ids { "gate", "drive", "amp", "cab", "eq", "delay", "reverb" };
+
+            // Cab yokken kaydedilmis, kullanici delay'i basa almis.
+            const auto order = ChainOrder::fromString ("delay,gate,drive,amp,eq,reverb", ids);
+            expectEquals (order.toString (ids), juce::String ("delay,gate,drive,amp,cab,eq,reverb"));
+
+            // Bos kayit = varsayilan sira.
+            expect (ChainOrder::fromString ({}, ids) == ChainOrder::identity (7));
         }
     }
 };

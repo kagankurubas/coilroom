@@ -13,7 +13,11 @@
 class BlockParameterPanel final : public juce::Component
 {
 public:
-    BlockParameterPanel (MultiFxProcessor&, int blockIndex);
+    // extraComponent: parametreyle ifade edilemeyen bir kontrol (or. IR dosya
+    // secici). Verilirse satirin basina, extraWidth genisliginde yerlesir.
+    BlockParameterPanel (MultiFxProcessor&, int blockIndex,
+                         std::unique_ptr<juce::Component> extraComponent = nullptr,
+                         const juce::String& extraLabel = {}, int extraWidth = 0);
 
     void paint (juce::Graphics&) override;
     void resized() override;

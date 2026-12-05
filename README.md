@@ -56,6 +56,13 @@ modeller (Clean, Blues, Crunch, Metal) ayni waveshaper DSP'sinin farkli voicing'
 (`Source/amp/AmpModels.cpp`). Yeni model: `AmpModel`'den turet ya da yeni bir `AmpVoicing`
 ekle, `createAmpModels()` listesinin SONUNA koy (model parametresi index olarak saklanir).
 
+## Cab
+
+`CabBlock` impulse response (IR) ile convolution yapar (`juce::dsp::Convolution`, sifir gecikme).
+Varsayilan IR filtrelerden uretilmis basit bir 4x12 taklididir; gercekci ses icin panelden
+**IR Yukle...** ile mono bir cab IR'i (WAV/AIFF/FLAC, en fazla 1 sn) secin. Dosya yolu proje
+state'ine kaydedilir; dosya tasinirsa dahili IR'a dusulur.
+
 ## Yeni blok eklemek
 
 1. `EffectBlock`'tan turet (`Source/chain/EffectBlock.h`), parametrelerini `addParameters` /

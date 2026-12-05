@@ -42,7 +42,9 @@ set(MULTIFX_CORE_SOURCES
     Source/chain/EffectChain.cpp
     Source/amp/AmpModels.cpp
     Source/amp/VoicedAmpModel.cpp
-    Source/blocks/AmpBlock.cpp)
+    Source/blocks/AmpBlock.cpp
+    Source/blocks/CabBlock.cpp
+    Source/cab/BuiltInCab.cpp)
 
 target_sources(MultiFX
     PRIVATE
@@ -52,6 +54,7 @@ target_sources(MultiFX
         Source/PluginEditor.cpp
         Source/ui/BlockParameterPanel.cpp
         Source/ui/ChainView.cpp
+        Source/ui/IrLoaderView.cpp
         Source/ui/LevelMeter.cpp)
 
 target_include_directories(MultiFX PRIVATE Source)
@@ -88,7 +91,8 @@ if(MULTIFX_BUILD_TESTS)
             ${MULTIFX_CORE_SOURCES}
             Tests/TestMain.cpp
             Tests/ChainTests.cpp
-            Tests/AmpTests.cpp)
+            Tests/AmpTests.cpp
+            Tests/CabTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 
@@ -100,6 +104,7 @@ if(MULTIFX_BUILD_TESTS)
     target_link_libraries(MultiFXTests
         PRIVATE
             juce::juce_audio_processors
+            juce::juce_audio_formats
             juce::juce_dsp
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)

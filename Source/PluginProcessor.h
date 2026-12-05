@@ -49,8 +49,10 @@ public:
     PeakMeterSource& getInputMeter() noexcept  { return inputMeter; }
     PeakMeterSource& getOutputMeter() noexcept { return outputMeter; }
 
-    // Blok seti sabit oldugu icin GUI'den okunmasi thread-safe.
+    // Blok seti sabit oldugu icin GUI'den okunmasi thread-safe. Non-const surum,
+    // bloklarin message-thread API'leri icin (or. CabBlock IR yukleme).
     const EffectChain& getChain() const noexcept { return chain; }
+    EffectChain& getChain() noexcept { return chain; }
 
     // Zincir sirasi (message thread). Sira host parametresi degil, plugin
     // state'inin parcasi. Degisince chainOrderChanged async bildirim yapar.
