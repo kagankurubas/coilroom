@@ -56,6 +56,12 @@ modeller (Clean, Blues, Crunch, Metal) ayni waveshaper DSP'sinin farkli voicing'
 (`Source/amp/AmpModels.cpp`). Yeni model: `AmpModel`'den turet ya da yeni bir `AmpVoicing`
 ekle, `createAmpModels()` listesinin SONUNA koy (model parametresi index olarak saklanir).
 
+## Gate
+
+`GateBlock` (`Source/dsp/NoiseGate.h`): envelope detektor, 4 dB hysteresis, hold, 0.5 ms attack,
+ayarlanabilir release ve range. Paneldeki gosterge detektorun gordugu seviyeyi ve threshold'u
+gosterir: esigi, calmazken cubugun hemen ustune ayarlayin.
+
 ## Cab
 
 `CabBlock` impulse response (IR) ile convolution yapar (`juce::dsp::Convolution`, sifir gecikme).

@@ -44,6 +44,7 @@ set(MULTIFX_CORE_SOURCES
     Source/amp/VoicedAmpModel.cpp
     Source/blocks/AmpBlock.cpp
     Source/blocks/CabBlock.cpp
+    Source/blocks/GateBlock.cpp
     Source/cab/BuiltInCab.cpp)
 
 target_sources(MultiFX
@@ -54,6 +55,8 @@ target_sources(MultiFX
         Source/PluginEditor.cpp
         Source/ui/BlockParameterPanel.cpp
         Source/ui/ChainView.cpp
+        Source/ui/BlockExtras.cpp
+        Source/ui/GateMeterView.cpp
         Source/ui/IrLoaderView.cpp
         Source/ui/LevelMeter.cpp)
 
@@ -92,7 +95,8 @@ if(MULTIFX_BUILD_TESTS)
             Tests/TestMain.cpp
             Tests/ChainTests.cpp
             Tests/AmpTests.cpp
-            Tests/CabTests.cpp)
+            Tests/CabTests.cpp
+            Tests/GateTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 

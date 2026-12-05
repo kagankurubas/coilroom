@@ -44,20 +44,11 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
 
 void MultiFxEditor::showBlockPanel (int blockIndex)
 {
-    // Parametreyle ifade edilemeyen blok kontrolleri burada eklenir.
-    std::unique_ptr<juce::Component> extra;
-    juce::String extraLabel;
-    int extraWidth = 0;
-
-    if (auto* cab = dynamic_cast<CabBlock*> (&processorRef.getChain().getBlock (blockIndex)))
-    {
-        extra = std::make_unique<IrLoaderView> (*cab);
-        extraLabel = "Impulse Response";
-        extraWidth = 260;
-    }
+    // Parametreyle ifade edilemeyen bloga ozel kontroller (bkz. BlockExtras.cpp).
+    auto extra = createBlockExtra (processorRef.getChain().getBlock (blockIndex));
 
     blockPanel = std::make_unique<BlockParameterPanel> (processorRef, blockIndex,
-                                                        std::move (extra), extraLabel, extraWidth);
+                                                        std::move (extra.component), extra.label, extra.width);
     addAndMakeVisible (*blockPanel);
     blockPanel->setBounds (blockPanelArea);
 }

@@ -5,7 +5,7 @@
 #include "PluginProcessor.h"
 #include "ui/BlockParameterPanel.h"
 #include "ui/ChainView.h"
-#include "ui/IrLoaderView.h"
+#include "ui/BlockExtras.h"
 #include "ui/LevelMeter.h"
 
 // DragAndDropContainer: ChainView'daki blok kutucuklarinin suruklenebilmesi icin.

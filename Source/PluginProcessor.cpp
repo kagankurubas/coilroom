@@ -3,6 +3,7 @@
 #include "Parameters.h"
 #include "blocks/AmpBlock.h"
 #include "blocks/CabBlock.h"
+#include "blocks/GateBlock.h"
 #include "blocks/PassThroughBlock.h"
 
 namespace
@@ -21,7 +22,7 @@ namespace
     EffectChain::BlockList createDefaultBlocks()
     {
         EffectChain::BlockList blocks;
-        blocks.push_back (std::make_unique<PassThroughBlock> ("gate",   "Gate"));
+        blocks.push_back (std::make_unique<GateBlock>());
         blocks.push_back (std::make_unique<PassThroughBlock> ("drive",  "Drive"));
         blocks.push_back (std::make_unique<AmpBlock>());
         blocks.push_back (std::make_unique<CabBlock>());
