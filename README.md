@@ -32,8 +32,26 @@ gitarin bagli oldugu input'u secin. JUCE Standalone feedback korumasi icin input
 varsayilan olarak **mute** eder: pencerenin ustundeki uyari cubugundan veya ayarlardaki
 "Mute audio input" kutusundan kapatin.
 
+## Test
+
+```powershell
+ctest --preset debug
+```
+
 ## Sinyal akisi
 
 ```
-mono in -> Input Gain (smoothed) -> [ileride: effect chain / amp] -> Output Gain (smoothed) -> stereo out
+mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> stereo out
+                          Gate -> Drive -> Amp -> EQ -> Delay -> Reverb   (varsayilan sira)
 ```
+
+- Blok seti sabit; sira surukle-birak ile degisir ve plugin state'inde (`chainOrder`) saklanir.
+- Her blogun `<id>_enabled` parametresi var (host automation'a acik), on/off ~10 ms crossfade ile.
+- Zincir mono baslar; `producesStereo()` donen ilk bloktan itibaren stereo isler.
+
+## Yeni blok eklemek
+
+1. `EffectBlock`'tan turet (`Source/chain/EffectBlock.h`), parametrelerini `addParameters` /
+   `attachParameters` ile tanimla.
+2. `PluginProcessor.cpp` icindeki `createDefaultBlocks()` listesinde ilgili `PassThroughBlock`'u
+   degistir. Blok ID'leri state'e girer: yayinlandiktan sonra degistirme.

@@ -19,7 +19,7 @@ namespace Params
         }
     }
 
-    juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
+    juce::AudioProcessorValueTreeState::ParameterLayout createLayout (const EffectChain& chain)
     {
         juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
@@ -35,6 +35,8 @@ namespace Params
 
         layout.add (std::make_unique<juce::AudioParameterFloat> (
             ID::outputGain, "Output Gain", outputRange, 0.0f, decibelAttributes()));
+
+        chain.addParametersTo (layout);
 
         return layout;
     }

@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "chain/EffectChain.h"
 #include "dsp/GainStage.h"
 #include "dsp/PeakMeterSource.h"
 
@@ -48,7 +49,19 @@ public:
     PeakMeterSource& getInputMeter() noexcept  { return inputMeter; }
     PeakMeterSource& getOutputMeter() noexcept { return outputMeter; }
 
+    // Blok seti sabit oldugu icin GUI'den okunmasi thread-safe.
+    const EffectChain& getChain() const noexcept { return chain; }
+
+    // Zincir sirasi (message thread). Sira host parametresi degil, plugin
+    // state'inin parcasi. Degisince chainOrderChanged async bildirim yapar.
+    ChainOrder getChainOrder() const noexcept { return chain.getRequestedOrder(); }
+    void setChainOrder (const ChainOrder& newOrder);
+    juce::ChangeBroadcaster chainOrderChanged;
+
 private:
+    // Uye sirasi onemli: parametre layout'u zincirdeki bloklardan uretildigi
+    // icin 'chain', 'parameters'dan ONCE tanimlanmali (once o olusturulur).
+    EffectChain chain;
     juce::AudioProcessorValueTreeState parameters;
 
     // APVTS'in parametre degerlerini tuttugu atomic'lere constructor'da bir kez

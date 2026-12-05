@@ -37,11 +37,17 @@ juce_add_plugin(MultiFX
     NEEDS_WEB_BROWSER FALSE
     NEEDS_CURL FALSE)
 
+# Plugin'den bagimsiz DSP/zincir kodu: hem plugin'e hem test'lere girer.
+set(MULTIFX_CORE_SOURCES
+    Source/chain/EffectChain.cpp)
+
 target_sources(MultiFX
     PRIVATE
+        ${MULTIFX_CORE_SOURCES}
         Source/Parameters.cpp
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
+        Source/ui/ChainView.cpp
         Source/ui/LevelMeter.cpp)
 
 target_include_directories(MultiFX PRIVATE Source)
@@ -58,7 +64,39 @@ target_compile_definitions(MultiFX
 target_link_libraries(MultiFX
     PRIVATE
         juce::juce_audio_utils
+        juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+#==============================================================================
+# Unit test'ler: ctest --preset debug
+option(MULTIFX_BUILD_TESTS "MultiFX unit test'lerini derle" ON)
+
+if(MULTIFX_BUILD_TESTS)
+    enable_testing()
+
+    juce_add_console_app(MultiFXTests PRODUCT_NAME "MultiFXTests")
+
+    target_sources(MultiFXTests
+        PRIVATE
+            ${MULTIFX_CORE_SOURCES}
+            Tests/ChainTests.cpp)
+
+    target_include_directories(MultiFXTests PRIVATE Source)
+
+    target_compile_definitions(MultiFXTests
+        PRIVATE
+            JUCE_WEB_BROWSER=0
+            JUCE_USE_CURL=0)
+
+    target_link_libraries(MultiFXTests
+        PRIVATE
+            juce::juce_audio_processors
+            juce::juce_dsp
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
+
+    add_test(NAME MultiFXTests COMMAND MultiFXTests)
+endif()

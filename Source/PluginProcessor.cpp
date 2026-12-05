@@ -1,26 +1,52 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Parameters.h"
+#include "blocks/PassThroughBlock.h"
+
+namespace
+{
+    // State XML'inde zincir sirasinin tutuldugu attribute.
+    const juce::Identifier chainOrderProperty { "chainOrder" };
+
+    // Varsayilan zincir. ID'ler parametre ID'lerine ve kayitli state'e girer:
+    // yayinlandiktan sonra degistirmeyin. Liste sirasi = varsayilan sinyal sirasi.
+    // Simdilik hepsi yer tutucu; gercek bloklar yazildikca burada degisecek.
+    EffectChain::BlockList createDefaultBlocks()
+    {
+        EffectChain::BlockList blocks;
+        blocks.push_back (std::make_unique<PassThroughBlock> ("gate",   "Gate"));
+        blocks.push_back (std::make_unique<PassThroughBlock> ("drive",  "Drive"));
+        blocks.push_back (std::make_unique<PassThroughBlock> ("amp",    "Amp"));
+        blocks.push_back (std::make_unique<PassThroughBlock> ("eq",     "EQ"));
+        blocks.push_back (std::make_unique<PassThroughBlock> ("delay",  "Delay"));
+        blocks.push_back (std::make_unique<PassThroughBlock> ("reverb", "Reverb"));
+        return blocks;
+    }
+}
 
 MultiFxProcessor::MultiFxProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::mono(),   true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      parameters (*this, nullptr, "PARAMETERS", Params::createLayout())
+      chain (createDefaultBlocks()),
+      parameters (*this, nullptr, "PARAMETERS", Params::createLayout (chain))
 {
     inputGainDb  = parameters.getRawParameterValue (Params::ID::inputGain.getParamID());
     outputGainDb = parameters.getRawParameterValue (Params::ID::outputGain.getParamID());
     jassert (inputGainDb != nullptr && outputGainDb != nullptr);
+
+    chain.attachParameters (parameters);
 }
 
 //==============================================================================
-void MultiFxProcessor::prepareToPlay (double sampleRate, int /*samplesPerBlock*/)
+void MultiFxProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     // Audio thread baslamadan once cagrilir: allocation/hazirlik burada yapilir.
     // Smoother'lari mevcut parametre degerine "snap" ediyoruz ki playback
     // basladiginda 0 dB'den hedefe dogru bir fade duyulmasin.
     inputGain.prepare  (sampleRate, inputGainDb->load());
     outputGain.prepare (sampleRate, outputGainDb->load());
+    chain.prepare (sampleRate, samplesPerBlock);
 }
 
 bool MultiFxProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -42,31 +68,37 @@ void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     const auto numInputs  = getTotalNumInputChannels();
     const auto numOutputs = getTotalNumOutputChannels();
 
+    // Giris olmayan cikis kanallarinda onceki block'tan kalan cop olabilir.
+    for (int channel = numInputs; channel < numOutputs; ++channel)
+        buffer.clear (channel, 0, numSamples);
+
     if (numSamples == 0 || numInputs == 0)
-    {
-        buffer.clear();
         return;
-    }
 
     // Parametreleri block basina bir kez oku. relaxed yeterli: tek bir float
     // degeri okuyoruz, baska verilerle siralama garantisine ihtiyac yok.
     inputGain.setTargetDecibels  (inputGainDb->load  (std::memory_order_relaxed));
     outputGain.setTargetDecibels (outputGainDb->load (std::memory_order_relaxed));
 
-    // Mono isleme: tum zincir kanal 0 uzerinde calisir.
-    auto* mono = buffer.getWritePointer (0);
-
-    inputGain.process (mono, numSamples);
+    // Giris kanal 0'da (mono).
+    inputGain.process (buffer.getWritePointer (0), numSamples);
     inputMeter.pushPeak (buffer.getMagnitude (0, 0, numSamples));
 
-    // ---- Ileride: effect chain / amp model burada (mono, in-place) ----
+    // Zincir mono baslar, cikisi her zaman ilk 2 kanala yazar (mono -> stereo dahil).
+    chain.process (buffer);
 
-    outputGain.process (mono, numSamples);
-    outputMeter.pushPeak (buffer.getMagnitude (0, 0, numSamples));
+    outputGain.process (buffer, numSamples);
+    outputMeter.pushPeak (buffer.getMagnitude (0, numSamples));
+}
 
-    // Mono -> stereo: kanal 0'i diger cikis kanallarina kopyala.
-    for (int channel = 1; channel < numOutputs; ++channel)
-        buffer.copyFrom (channel, 0, mono, numSamples);
+//==============================================================================
+void MultiFxProcessor::setChainOrder (const ChainOrder& newOrder)
+{
+    if (newOrder == chain.getRequestedOrder())
+        return;
+
+    chain.requestOrder (newOrder);
+    chainOrderChanged.sendChangeMessage();
 }
 
 //==============================================================================
@@ -77,18 +109,32 @@ juce::AudioProcessorEditor* MultiFxProcessor::createEditor()
 
 //==============================================================================
 // Host'un projeyi kaydedip geri yuklemesi icin (preset sistemi degil).
-// Message thread'de cagrilir, allocation serbest.
+// Audio thread'de cagrilmaz; allocation serbest.
 void MultiFxProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    if (auto xml = parameters.copyState().createXml())
+    // copyState() derin kopya dondurur: sira bilgisini paylasilan state'e degil
+    // bu kopyaya yaziyoruz, boylece baska thread'lerle yaris olmaz.
+    auto state = parameters.copyState();
+    state.setProperty (chainOrderProperty, chain.getRequestedOrder().toString (chain.getBlockIds()), nullptr);
+
+    if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
 
 void MultiFxProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = getXmlFromBinary (data, sizeInBytes))
-        if (xml->hasTagName (parameters.state.getType()))
-            parameters.replaceState (juce::ValueTree::fromXml (*xml));
+    auto xml = getXmlFromBinary (data, sizeInBytes);
+    if (xml == nullptr || ! xml->hasTagName (parameters.state.getType()))
+        return;
+
+    auto state = juce::ValueTree::fromXml (*xml);
+
+    // Eski/eksik/bozuk sira bilgisi de gecerli bir siraya donusur (fromString).
+    const auto orderText = state.getProperty (chainOrderProperty).toString();
+    state.removeProperty (chainOrderProperty, nullptr);
+
+    parameters.replaceState (state);
+    setChainOrder (ChainOrder::fromString (orderText, chain.getBlockIds()));
 }
 
 //==============================================================================

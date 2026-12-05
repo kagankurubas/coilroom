@@ -33,6 +33,13 @@ public:
         gain.applyGain (samples, numSamples);
     }
 
+    // Tum kanallara AYNI gain egrisini uygular. (Kanal kanal process(float*)
+    // cagirmak smoother'i her kanalda tekrar ilerletirdi.)
+    void process (juce::AudioBuffer<float>& buffer, int numSamples) noexcept
+    {
+        gain.applyGain (buffer, numSamples);
+    }
+
 private:
     static float toGain (float decibels) noexcept
     {
