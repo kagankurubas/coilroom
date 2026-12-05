@@ -1,0 +1,31 @@
+# CMake build dizinleri
+/build/
+/out/
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+
+# Visual Studio / VS Code / Rider
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.sln.docstates
+.vscode/
+.idea/
+
+# Derleme ciktilari
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.vst3
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

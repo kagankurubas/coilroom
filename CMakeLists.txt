@@ -1,0 +1,64 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(MultiFX VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
+# Static MSVC runtime: Standalone .exe ve VST3, hedef makinede ayrıca
+# VC++ Redistributable kurulmasını gerektirmez.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/libs/JUCE/CMakeLists.txt")
+    message(FATAL_ERROR
+        "JUCE submodule bulunamadi. Su komutu calistirin:\n"
+        "  git submodule update --init --recursive")
+endif()
+
+add_subdirectory(libs/JUCE)
+
+juce_add_plugin(MultiFX
+    COMPANY_NAME "MultiFX Dev"
+    BUNDLE_ID com.multifxdev.multifx
+    PLUGIN_MANUFACTURER_CODE Mfxd        # 4 karakter, en az bir buyuk harf
+    PLUGIN_CODE Mfx1                     # 4 karakter, tam olarak bir buyuk harf
+    FORMATS VST3 Standalone
+    PRODUCT_NAME "MultiFX"
+    IS_SYNTH FALSE
+    NEEDS_MIDI_INPUT FALSE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    VST3_CATEGORIES Fx
+    # C:\Program Files\Common Files\VST3 admin yetkisi ister; build'i kirmasin.
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    NEEDS_WEB_BROWSER FALSE
+    NEEDS_CURL FALSE)
+
+target_sources(MultiFX
+    PRIVATE
+        Source/Parameters.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+        Source/ui/LevelMeter.cpp)
+
+target_include_directories(MultiFX PRIVATE Source)
+
+target_compile_definitions(MultiFX
+    PUBLIC
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_VST3_CAN_REPLACE_VST2=0
+        # ASIO: JUCE 8.0.11+ Steinberg ASIO SDK header'larini kendi icinde
+        # getiriyor (GPLv3 / Steinberg lisansi). Harici SDK gerekmez.
+        JUCE_ASIO=1)
+
+target_link_libraries(MultiFX
+    PRIVATE
+        juce::juce_audio_utils
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags)
