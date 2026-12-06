@@ -26,6 +26,12 @@ struct AmpVoicing
     float interStageGainDb;     // 2. ve sonraki stage'lere giris kazanci
     float interStageHighPassHz; // stage'ler arasi bas kesimi + DC temizligi
 
+    // Stage'ler arasi tiz kesimi (gercek tup katlarindaki Miller kapasitansi /
+    // bypass kondansatorleri gibi). Bir sonraki clipping'e giren "fizz"i
+    // azaltir: daha yumusak distortion, akorlarda daha az sert
+    // intermodulation, daha az aliasing. 0 = yok. Tek stage'li modelde etkisiz.
+    float interStageLowPassHz;
+
     // Asimetrik clipping: tup gibi cift harmonikler (daha "sicak" ses).
     float bias;
 
@@ -48,6 +54,12 @@ struct AmpVoicing
 // asan harmonikler asagi "katlanir" (aliasing) ve muzikal olmayan, metalik bir
 // kirlilik olarak duyulur. 4x orneklemede harmonikler icin yer acilir, sonra
 // filtrelenerek geri inilir.
+//
+// Yuksek gain'de clipping neredeyse kare dalga uretir; 4x yetmez (192 kHz'te
+// ~170 kHz ustu armonikler yine katlanir). Bu yuzden clipping ayrica ADAA
+// (antiderivative anti-aliasing) ile hesaplanir: f(x) tek noktada degil, iki
+// ornek arasindaki ortalamasi olarak: (F(x[n]) - F(x[n-1])) / (x[n] - x[n-1]),
+// F = f'nin integrali. Bu, katlanan yuksek armonikleri buyuk olcude bastirir.
 class VoicedAmpModel final : public AmpModel
 {
 public:
@@ -67,6 +79,8 @@ private:
     void processControlBlock (const juce::dsp::AudioBlock<float>& block) noexcept;
     void updateToneFilters() noexcept;
     float shape (float x) const noexcept;
+    double shapeIntegral (double x) const noexcept;
+    float shapeAntialiased (float x, float& previous) const noexcept;
 
     using GainSmoother = juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative>;
     using DbSmoother   = juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear>;
@@ -81,6 +95,7 @@ private:
 
     Biquad inputHighPass, preEmphasis;
     std::array<Biquad, maxStages> interStageHighPass;
+    std::array<Biquad, maxStages> interStageLowPass; // son stage'den sonra kullanilmaz
     Biquad bassShelf, midPeak, trebleShelf, postLowPass;
 
     GainSmoother preGain { 1.0f }, outputGain { 1.0f };
@@ -88,5 +103,8 @@ private:
 
     float interStageGain = 1.0f;
     float biasOffset = 0.0f; // shape(0) = 0 olsun diye cikarilan sabit
+
+    // ADAA: her stage ve kanal icin bir onceki giris ornegi.
+    std::array<std::array<float, Biquad::maxChannels>, maxStages> previousStageInput {};
     std::array<float, controlBlockSize> rampScratch {};
 };

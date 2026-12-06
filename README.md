@@ -42,7 +42,7 @@ ctest --preset debug
 
 ```
 mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> stereo out
-                          Gate -> Drive -> Amp -> Cab -> EQ -> Delay -> Reverb   (varsayilan sira)
+                          Gate -> Drive -> Amp -> Cab -> EQ -> Mod -> Delay -> Reverb   (varsayilan sira)
 ```
 
 - Blok seti sabit; sira surukle-birak ile degisir ve plugin state'inde (`chainOrder`) saklanir.
@@ -57,6 +57,9 @@ mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> stereo out
 modeller (Clean, Blues, Crunch, Metal) ayni waveshaper DSP'sinin farkli voicing'leridir
 (`Source/amp/AmpModels.cpp`). Yeni model: `AmpModel`'den turet ya da yeni bir `AmpVoicing`
 ekle, `createAmpModels()` listesinin SONUNA koy (model parametresi index olarak saklanir).
+Clipping 4x oversampling + ADAA (antiderivative anti-aliasing) ile hesaplanir; cok stage'li
+modellerde stage'ler arasi low-pass "fizz"i azaltir. `AmpQualityTests` aliasing'i olcer
+(armonik olmayan enerji, armoniklerin en az 60 dB altinda olmali).
 
 ## Gate
 
@@ -70,6 +73,14 @@ gosterir: esigi, calmazken cubugun hemen ustune ayarlayin.
 %95, feedback yolunda tanh ile sinirli), Mix, Low/High Cut (her tekrar biraz daha koyulasir),
 Ping-Pong ve Trails. Sure degisince okuma noktasi hiz sinirli kayar (tape benzeri pitch
 kaymasi, tik yok). Kapali ve kuyrugu sonmus delay CPU harcamaz.
+
+## Mod (Modulation)
+
+`ModulationBlock` tip secer (`Source/mod/`, `ModulationEffect` interface'i). Su an tek tip:
+**Rotary** (Leslie tipi donen hoparlor): 800 Hz crossover, horn ve drum rotorlari icin Doppler
+(kesirli delay) + yon bagli seviye dalgalanmasi, iki mikrofonla stereo, Slow/Fast arasi
+ivmelenme (horn hizli, drum agir). Rotary'de bilerek Mix yok: dry ile Doppler'li sesi
+karistirmak chorus benzeri sondurmeler uretir; Mix, Chorus eklenince gelecek. Yeni tip: `createModulationEffects()` listesinin SONUNA.
 
 ## Cab
 

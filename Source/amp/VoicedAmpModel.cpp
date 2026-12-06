@@ -51,6 +51,10 @@ void VoicedAmpModel::prepare (const juce::dsp::ProcessSpec& spec)
     for (auto& filter : interStageHighPass)
         filter.setCoefficients (BiquadCoefficients::highPass (oversampledRate, voicing.interStageHighPassHz, 0.707));
 
+    if (voicing.interStageLowPassHz > 0.0f)
+        for (auto& filter : interStageLowPass)
+            filter.setCoefficients (BiquadCoefficients::lowPass (oversampledRate, voicing.interStageLowPassHz, 0.707));
+
     for (auto* smoother : { &preGain, &outputGain })
         smoother->reset (sampleRate, smoothingSeconds);
 
@@ -76,6 +80,12 @@ void VoicedAmpModel::reset() noexcept
 
     for (auto& filter : interStageHighPass)
         filter.reset();
+
+    for (auto& filter : interStageLowPass)
+        filter.reset();
+
+    for (auto& stage : previousStageInput)
+        stage.fill (0.0f);
 
     if (oversampler != nullptr)
         oversampler->reset();
@@ -148,8 +158,11 @@ void VoicedAmpModel::processControlBlock (const juce::dsp::AudioBlock<float>& bl
                 if (stage > 0)
                     x *= interStageGain;
 
-                x = shape (x);
+                x = shapeAntialiased (x, previousStageInput[(size_t) stage][channel]);
                 x = interStageHighPass[(size_t) stage].processSample (channel, x);
+
+                if (stage < voicing.numStages - 1 && voicing.interStageLowPassHz > 0.0f)
+                    x = interStageLowPass[(size_t) stage].processSample (channel, x);
             }
 
             data[i] = x;
@@ -173,6 +186,31 @@ void VoicedAmpModel::processControlBlock (const juce::dsp::AudioBlock<float>& bl
 float VoicedAmpModel::shape (float x) const noexcept
 {
     return std::tanh (x + voicing.bias) - biasOffset;
+}
+
+// F(x) = integral of shape = log(cosh(x + bias)) - biasOffset * x.
+// log(cosh(u)) tasmasin diye: |u| + log(1 + e^(-2|u|)) - log(2).
+// double: F'ler buyuk ve birbirine yakin; farklari float'ta kaybolurdu.
+double VoicedAmpModel::shapeIntegral (double x) const noexcept
+{
+    const auto u = std::abs (x + (double) voicing.bias);
+    return u + std::log1p (std::exp (-2.0 * u)) - 0.69314718055994531 - (double) biasOffset * x;
+}
+
+float VoicedAmpModel::shapeAntialiased (float x, float& previous) const noexcept
+{
+    const auto difference = (double) x - (double) previous;
+    float y;
+
+    // Ardisik ornekler cok yakinsa bolme sayisal olarak bozulur; o zaman
+    // ortalama noktadaki deger ayni sonucu verir.
+    if (std::abs (difference) < 1.0e-5)
+        y = shape (0.5f * (x + previous));
+    else
+        y = (float) ((shapeIntegral (x) - shapeIntegral (previous)) / difference);
+
+    previous = x;
+    return y;
 }
 
 void VoicedAmpModel::applySmoothedGain (GainSmoother& gain, const juce::dsp::AudioBlock<float>& block,
