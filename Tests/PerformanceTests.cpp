@@ -16,7 +16,7 @@
 #include "blocks/DriveBlock.h"
 #include "blocks/GateBlock.h"
 #include "blocks/ModulationBlock.h"
-#include "blocks/PassThroughBlock.h"
+#include "blocks/EqBlock.h"
 #include "blocks/ReverbBlock.h"
 
 #include <iostream>
@@ -33,7 +33,7 @@ namespace
         blocks.push_back (std::make_unique<DriveBlock>());
         blocks.push_back (std::make_unique<AmpBlock>());
         blocks.push_back (std::make_unique<CabBlock>());
-        blocks.push_back (std::make_unique<PassThroughBlock> ("eq", "EQ"));
+        blocks.push_back (std::make_unique<EqBlock>());
         blocks.push_back (std::make_unique<ModulationBlock>());
         blocks.push_back (std::make_unique<DelayBlock>());
         blocks.push_back (std::make_unique<ReverbBlock>());

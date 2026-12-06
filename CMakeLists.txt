@@ -47,12 +47,14 @@ set(MULTIFX_CORE_SOURCES
     Source/blocks/CabBlock.cpp
     Source/blocks/DelayBlock.cpp
     Source/blocks/DriveBlock.cpp
+    Source/blocks/EqBlock.cpp
     Source/blocks/GateBlock.cpp
     Source/blocks/ModulationBlock.cpp
     Source/blocks/ReverbBlock.cpp
     Source/cab/BuiltInCab.cpp
     Source/dsp/EchoDelay.cpp
     Source/drive/DrivePedal.cpp
+    Source/eq/GuitarEq.cpp
     Source/mod/ModulationEffects.cpp
     Source/mod/RotaryEffect.cpp
     Source/reverb/FdnReverb.cpp
@@ -69,6 +71,7 @@ target_sources(MultiFX
         Source/ui/ChainView.cpp
         Source/ui/BlockExtras.cpp
         Source/ui/GateMeterView.cpp
+        Source/ui/EqCurveView.cpp
         Source/ui/IrLoaderView.cpp
         Source/ui/LevelMeter.cpp)
 
@@ -116,7 +119,8 @@ if(MULTIFX_BUILD_TESTS)
             Tests/DriveTests.cpp
             Tests/StateMigrationTests.cpp
             Tests/PerformanceTests.cpp
-            Tests/OutputLimiterTests.cpp)
+            Tests/OutputLimiterTests.cpp
+            Tests/EqTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 

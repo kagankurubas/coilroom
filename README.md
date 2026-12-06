@@ -93,6 +93,14 @@ gosterir: esigi, calmazken cubugun hemen ustune ayarlayin.
 Ping-Pong ve Trails. Sure degisince okuma noktasi hiz sinirli kayar (tape benzeri pitch
 kaymasi, tik yok). Kapali ve kuyrugu sonmus delay CPU harcamaz.
 
+## EQ
+
+`EqBlock` (`Source/eq/GuitarEq.*`), varsayilan yeri cab'in arkasi. 5 bant, RBJ biquad'lar:
+Low Cut (HPF, 20 Hz = pratikte kapali), Low (shelf), Mid (peak, Q ayarli), High (shelf),
+High Cut (LPF, 20 kHz = kapali) ve Level. Varsayilan ayar duz. Panelde frekans yaniti egrisi
+(`ui/EqCurveView`) DSP ile ayni katsayilardan (`GuitarEq::responseDb`) cizilir; `EqTests`
+islenen sesin egriyle ayni oldugunu olcer. Knob'lar 30 ms'de kaymadan yeni ayara gecer.
+
 ## Mod (Modulation)
 
 `ModulationBlock` tip secer (`Source/mod/`, `ModulationEffect` interface'i). Su an tek tip:

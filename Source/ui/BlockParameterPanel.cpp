@@ -98,10 +98,23 @@ void BlockParameterPanel::resized()
     auto area = getLocalBounds().reduced (14, 8);
     area.removeFromTop (28); // baslik
 
+    // Cok kontrollu bloklar (EQ) tek satira sigmazsa knob'lar daralir
+    // (combo/toggle/ozel bilesen sabit kalir).
+    constexpr int gap = 10, minKnobWidth = 62;
+    int fixedWidth = 0, knobWidth = 0;
+    for (const auto& control : controls)
+        (dynamic_cast<juce::Slider*> (control.component.get()) != nullptr ? knobWidth : fixedWidth) += control.width + gap;
+
+    const auto knobSpace = area.getWidth() - fixedWidth;
+    const auto knobScale = knobWidth > knobSpace && knobWidth > 0 ? (float) knobSpace / (float) knobWidth : 1.0f;
+
     for (auto& control : controls)
     {
-        auto column = area.removeFromLeft (control.width);
-        area.removeFromLeft (10);
+        const auto isKnob = dynamic_cast<juce::Slider*> (control.component.get()) != nullptr;
+        const auto width = isKnob ? juce::jmax (minKnobWidth, (int) ((control.width + gap) * knobScale) - gap)
+                                  : control.width;
+        auto column = area.removeFromLeft (width);
+        area.removeFromLeft (gap);
 
         control.label->setBounds (column.removeFromTop (20));
 

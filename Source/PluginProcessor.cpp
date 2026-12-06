@@ -7,9 +7,9 @@
 #include "blocks/CabBlock.h"
 #include "blocks/DelayBlock.h"
 #include "blocks/DriveBlock.h"
+#include "blocks/EqBlock.h"
 #include "blocks/GateBlock.h"
 #include "blocks/ModulationBlock.h"
-#include "blocks/PassThroughBlock.h"
 #include "blocks/ReverbBlock.h"
 
 namespace
@@ -24,7 +24,6 @@ namespace
 
     // Varsayilan zincir. ID'ler parametre ID'lerine ve kayitli state'e girer:
     // yayinlandiktan sonra degistirmeyin. Liste sirasi = varsayilan sinyal sirasi.
-    // PassThroughBlock = henuz yazilmamis blok; gercekleri yazildikca degisecek.
     EffectChain::BlockList createDefaultBlocks()
     {
         EffectChain::BlockList blocks;
@@ -32,7 +31,7 @@ namespace
         blocks.push_back (std::make_unique<DriveBlock>());
         blocks.push_back (std::make_unique<AmpBlock>());
         blocks.push_back (std::make_unique<CabBlock>());
-        blocks.push_back (std::make_unique<PassThroughBlock> ("eq",     "EQ"));
+        blocks.push_back (std::make_unique<EqBlock>());
         blocks.push_back (std::make_unique<ModulationBlock>());
         blocks.push_back (std::make_unique<DelayBlock>());
         blocks.push_back (std::make_unique<ReverbBlock>());
