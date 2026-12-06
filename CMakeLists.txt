@@ -44,8 +44,10 @@ set(MULTIFX_CORE_SOURCES
     Source/amp/VoicedAmpModel.cpp
     Source/blocks/AmpBlock.cpp
     Source/blocks/CabBlock.cpp
+    Source/blocks/DelayBlock.cpp
     Source/blocks/GateBlock.cpp
-    Source/cab/BuiltInCab.cpp)
+    Source/cab/BuiltInCab.cpp
+    Source/dsp/EchoDelay.cpp)
 
 target_sources(MultiFX
     PRIVATE
@@ -96,7 +98,8 @@ if(MULTIFX_BUILD_TESTS)
             Tests/ChainTests.cpp
             Tests/AmpTests.cpp
             Tests/CabTests.cpp
-            Tests/GateTests.cpp)
+            Tests/GateTests.cpp
+            Tests/DelayTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 

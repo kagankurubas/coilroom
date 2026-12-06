@@ -3,6 +3,7 @@
 #include "Parameters.h"
 #include "blocks/AmpBlock.h"
 #include "blocks/CabBlock.h"
+#include "blocks/DelayBlock.h"
 #include "blocks/GateBlock.h"
 #include "blocks/PassThroughBlock.h"
 
@@ -27,7 +28,7 @@ namespace
         blocks.push_back (std::make_unique<AmpBlock>());
         blocks.push_back (std::make_unique<CabBlock>());
         blocks.push_back (std::make_unique<PassThroughBlock> ("eq",     "EQ"));
-        blocks.push_back (std::make_unique<PassThroughBlock> ("delay",  "Delay"));
+        blocks.push_back (std::make_unique<DelayBlock>());
         blocks.push_back (std::make_unique<PassThroughBlock> ("reverb", "Reverb"));
         return blocks;
     }

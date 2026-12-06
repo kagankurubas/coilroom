@@ -182,6 +182,7 @@ bool EffectChain::Slot::isEnabled() const noexcept
 
 void EffectChain::Slot::prepare (const juce::dsp::ProcessSpec& spec)
 {
+    block->setEnabled (isEnabled());
     block->prepare (spec);
     block->reset();
 
@@ -196,6 +197,14 @@ void EffectChain::Slot::prepare (const juce::dsp::ProcessSpec& spec)
 
 void EffectChain::Slot::process (const juce::dsp::AudioBlock<float>& audio) noexcept
 {
+    if (block->handlesOwnBypass())
+    {
+        block->setEnabled (isEnabled());
+        auto ioBlock = audio;
+        block->process (juce::dsp::ProcessContextReplacing<float> (ioBlock));
+        return;
+    }
+
     mix.setTargetValue (isEnabled() ? 1.0f : 0.0f);
 
     if (! mix.isSmoothing() && mix.getCurrentValue() <= 0.0f)

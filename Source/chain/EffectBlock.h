@@ -17,8 +17,11 @@
 //   - prepare: audio thread durmusken. Allocation SADECE burada.
 //   - reset / process: audio thread. Allocation, lock, sistem cagrisi yok.
 //
-// Bypass (on/off) blogun isi degil: EffectChain her blok icin bir "<id>_enabled"
-// parametresi ekler ve crossfade'i kendisi yapar.
+// Bypass (on/off): EffectChain her blok icin bir "<id>_enabled" parametresi
+// ekler ve varsayilan olarak crossfade'i kendisi yapar. Kapatilinca kuyrugu
+// dogal sonmesi gereken bloklar (delay/reverb "trails") handlesOwnBypass()
+// ile bunu devralir: zincir o blogu her zaman process eder ve sadece
+// setEnabled() ile durumu bildirir.
 class EffectBlock
 {
 public:
@@ -54,6 +57,12 @@ public:
 
     // Mono girisi stereo'ya acan bloklar (stereo delay, reverb) true dondurur.
     virtual bool producesStereo() const noexcept { return false; }
+
+    // true ise: blok kapaliyken de process() edilir; kapali halde girisini
+    // tiksiz kesmek ve dry'i gecirmek blogun isidir. Kuyruk bittiyse process()
+    // hicbir sey yapmadan donebilir (CPU tasarrufu).
+    virtual bool handlesOwnBypass() const noexcept { return false; }
+    virtual void setEnabled (bool shouldBeEnabled) noexcept { juce::ignoreUnused (shouldBeEnabled); }
 
     // Parametre OLMAYAN ayarlar (or. yuklenen IR dosyasinin yolu) icin.
     // Host state kaydederken/yuklerken cagrilir: message thread ya da host'un

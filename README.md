@@ -42,12 +42,14 @@ ctest --preset debug
 
 ```
 mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> stereo out
-                          Gate -> Drive -> Amp -> EQ -> Delay -> Reverb   (varsayilan sira)
+                          Gate -> Drive -> Amp -> Cab -> EQ -> Delay -> Reverb   (varsayilan sira)
 ```
 
 - Blok seti sabit; sira surukle-birak ile degisir ve plugin state'inde (`chainOrder`) saklanir.
 - Her blogun `<id>_enabled` parametresi var (host automation'a acik), on/off ~10 ms crossfade ile.
 - Zincir mono baslar; `producesStereo()` donen ilk bloktan itibaren stereo isler.
+- `handlesOwnBypass()` donen bloklar (Delay) kapaliyken de islenir ve on/off'u kendileri
+  yonetir: boylece kapatilinca kuyruk ("trails") dogal sonebilir.
 
 ## Amp
 
@@ -61,6 +63,13 @@ ekle, `createAmpModels()` listesinin SONUNA koy (model parametresi index olarak 
 `GateBlock` (`Source/dsp/NoiseGate.h`): envelope detektor, 4 dB hysteresis, hold, 0.5 ms attack,
 ayarlanabilir release ve range. Paneldeki gosterge detektorun gordugu seviyeyi ve threshold'u
 gosterir: esigi, calmazken cubugun hemen ustune ayarlayin.
+
+## Delay
+
+`DelayBlock` (`Source/dsp/EchoDelay.*`): stereo echo; Time (20-2000 ms), Feedback (en fazla
+%95, feedback yolunda tanh ile sinirli), Mix, Low/High Cut (her tekrar biraz daha koyulasir),
+Ping-Pong ve Trails. Sure degisince okuma noktasi hiz sinirli kayar (tape benzeri pitch
+kaymasi, tik yok). Kapali ve kuyrugu sonmus delay CPU harcamaz.
 
 ## Cab
 
