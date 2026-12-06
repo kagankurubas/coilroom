@@ -1,9 +1,12 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Parameters.h"
+#include "chain/StateMigration.h"
+#include "dsp/OutputLimiter.h"
 #include "blocks/AmpBlock.h"
 #include "blocks/CabBlock.h"
 #include "blocks/DelayBlock.h"
+#include "blocks/DriveBlock.h"
 #include "blocks/GateBlock.h"
 #include "blocks/ModulationBlock.h"
 #include "blocks/PassThroughBlock.h"
@@ -26,7 +29,7 @@ namespace
     {
         EffectChain::BlockList blocks;
         blocks.push_back (std::make_unique<GateBlock>());
-        blocks.push_back (std::make_unique<PassThroughBlock> ("drive",  "Drive"));
+        blocks.push_back (std::make_unique<DriveBlock>());
         blocks.push_back (std::make_unique<AmpBlock>());
         blocks.push_back (std::make_unique<CabBlock>());
         blocks.push_back (std::make_unique<PassThroughBlock> ("eq",     "EQ"));
@@ -121,7 +124,12 @@ void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     chain.process (buffer);
 
     outputGain.process (buffer, numSamples);
+
+    // Meter limiter ONCESINI gosterir: kirmizi = limiter calisiyor, seviyeyi kis.
     outputMeter.pushPeak (buffer.getMagnitude (0, numSamples));
+
+    for (int channel = 0; channel < numOutputs; ++channel)
+        OutputLimiter::process (buffer.getWritePointer (channel), numSamples);
 }
 
 //==============================================================================
@@ -179,6 +187,9 @@ void MultiFxProcessor::setStateInformation (const void* data, int sizeInBytes)
     // Blok ayarlarini APVTS state'ine karistirmadan ayir.
     const auto blocks = state.getChildWithName (blocksTag);
     state.removeChild (blocks, nullptr);
+
+    // Eksik parametreler varsayilana; kayit aninda yazilmamis bloklar kapali.
+    StateMigration::prepareForLoad (state, parameters, chain);
 
     parameters.replaceState (state);
     setChainOrder (ChainOrder::fromString (orderText, chain.getBlockIds()));

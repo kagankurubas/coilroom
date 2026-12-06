@@ -24,12 +24,12 @@ namespace
 }
 
 VoicedAmpModel::VoicedAmpModel (const AmpVoicing& voicingToUse)
-    : voicing (voicingToUse)
+    : voicing (voicingToUse),
+      clipper (voicingToUse.bias)
 {
     jassert (voicing.numStages >= 1 && voicing.numStages <= maxStages);
 
     interStageGain = dbToGain (voicing.interStageGainDb);
-    biasOffset = std::tanh (voicing.bias);
 }
 
 void VoicedAmpModel::prepare (const juce::dsp::ProcessSpec& spec)
@@ -158,7 +158,7 @@ void VoicedAmpModel::processControlBlock (const juce::dsp::AudioBlock<float>& bl
                 if (stage > 0)
                     x *= interStageGain;
 
-                x = shapeAntialiased (x, previousStageInput[(size_t) stage][channel]);
+                x = clipper.process (x, previousStageInput[(size_t) stage][channel]);
                 x = interStageHighPass[(size_t) stage].processSample (channel, x);
 
                 if (stage < voicing.numStages - 1 && voicing.interStageLowPassHz > 0.0f)
@@ -178,39 +178,6 @@ void VoicedAmpModel::processControlBlock (const juce::dsp::AudioBlock<float>& bl
     trebleShelf.process (block);
     postLowPass.process (block);
     applySmoothedGain (outputGain, block, rampScratch);
-}
-
-// Asimetrik soft clip: tanh(x + bias) - tanh(bias).
-// bias != 0 iken pozitif ve negatif yarim dalgalar farkli kirpilir -> cift
-// harmonikler. Olusan DC kayma, stage'ler arasi HPF ile temizlenir.
-float VoicedAmpModel::shape (float x) const noexcept
-{
-    return std::tanh (x + voicing.bias) - biasOffset;
-}
-
-// F(x) = integral of shape = log(cosh(x + bias)) - biasOffset * x.
-// log(cosh(u)) tasmasin diye: |u| + log(1 + e^(-2|u|)) - log(2).
-// double: F'ler buyuk ve birbirine yakin; farklari float'ta kaybolurdu.
-double VoicedAmpModel::shapeIntegral (double x) const noexcept
-{
-    const auto u = std::abs (x + (double) voicing.bias);
-    return u + std::log1p (std::exp (-2.0 * u)) - 0.69314718055994531 - (double) biasOffset * x;
-}
-
-float VoicedAmpModel::shapeAntialiased (float x, float& previous) const noexcept
-{
-    const auto difference = (double) x - (double) previous;
-    float y;
-
-    // Ardisik ornekler cok yakinsa bolme sayisal olarak bozulur; o zaman
-    // ortalama noktadaki deger ayni sonucu verir.
-    if (std::abs (difference) < 1.0e-5)
-        y = shape (0.5f * (x + previous));
-    else
-        y = (float) ((shapeIntegral (x) - shapeIntegral (previous)) / difference);
-
-    previous = x;
-    return y;
 }
 
 void VoicedAmpModel::applySmoothedGain (GainSmoother& gain, const juce::dsp::AudioBlock<float>& block,

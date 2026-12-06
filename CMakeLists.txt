@@ -40,16 +40,19 @@ juce_add_plugin(MultiFX
 # Plugin'den bagimsiz DSP/zincir kodu: hem plugin'e hem test'lere girer.
 set(MULTIFX_CORE_SOURCES
     Source/chain/EffectChain.cpp
+    Source/chain/StateMigration.cpp
     Source/amp/AmpModels.cpp
     Source/amp/VoicedAmpModel.cpp
     Source/blocks/AmpBlock.cpp
     Source/blocks/CabBlock.cpp
     Source/blocks/DelayBlock.cpp
+    Source/blocks/DriveBlock.cpp
     Source/blocks/GateBlock.cpp
     Source/blocks/ModulationBlock.cpp
     Source/blocks/ReverbBlock.cpp
     Source/cab/BuiltInCab.cpp
     Source/dsp/EchoDelay.cpp
+    Source/drive/DrivePedal.cpp
     Source/mod/ModulationEffects.cpp
     Source/mod/RotaryEffect.cpp
     Source/reverb/FdnReverb.cpp
@@ -109,7 +112,11 @@ if(MULTIFX_BUILD_TESTS)
             Tests/GateTests.cpp
             Tests/DelayTests.cpp
             Tests/ModulationTests.cpp
-            Tests/ReverbTests.cpp)
+            Tests/ReverbTests.cpp
+            Tests/DriveTests.cpp
+            Tests/StateMigrationTests.cpp
+            Tests/PerformanceTests.cpp
+            Tests/OutputLimiterTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 

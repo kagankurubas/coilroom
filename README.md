@@ -61,6 +61,25 @@ Clipping 4x oversampling + ADAA (antiderivative anti-aliasing) ile hesaplanir; c
 modellerde stage'ler arasi low-pass "fizz"i azaltir. `AmpQualityTests` aliasing'i olcer
 (armonik olmayan enerji, armoniklerin en az 60 dB altinda olmali).
 
+## Drive
+
+`DriveBlock` pedal tipi secer (`Source/drive/DrivePedal.*`); amp'ten once durur. Tipler ayni
+DSP'nin voicing'leri (4x oversampling + ADAA clipper, `dsp/AdaaClipper.h`, amp ile ortak):
+
+- **Overdrive** (Tube Screamer tipi): clipping oncesi ~720 Hz HPF ve temiz sinyalin geri
+  eklenmesi; baslar temiz kalir, orta one cikar. Yuksek gain amp'i "sikilastirir".
+- **Distortion** (RAT tipi): yogun ve sert clipping; clipping oncesi ~450 Hz bas kesimi (akorlar camurlasmasin).
+- **Boost**: genis headroom, neredeyse temiz; amp'i daha sert surer.
+
+Kontroller: Type, Gain, Tone, Level (0-10). Level 5 = bypass seviyesi (`DriveTests` olcer).
+
+## Kayitli state'ler ve yeni bloklar
+
+`StateMigration::prepareForLoad` (`Source/chain/`) state yuklenmeden once calisir:
+kayitta olmayan parametreler varsayilana doner (JUCE bunlari oldugu degerde birakir) ve kayit
+aninda henuz yazilmamis bloklar (sadece `_enabled` parametresi kayitli, ya da hic yok) kapali
+gelir. Boylece eski bir kaydin sesi, sonradan eklenen bir efekt yuzunden degismez.
+
 ## Gate
 
 `GateBlock` (`Source/dsp/NoiseGate.h`): envelope detektor, 4 dB hysteresis, hold, 0.5 ms attack,

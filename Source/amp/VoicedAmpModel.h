@@ -1,6 +1,7 @@
 #pragma once
 
 #include "amp/AmpModel.h"
+#include "dsp/AdaaClipper.h"
 #include "dsp/Biquad.h"
 
 #include <array>
@@ -56,10 +57,8 @@ struct AmpVoicing
 // filtrelenerek geri inilir.
 //
 // Yuksek gain'de clipping neredeyse kare dalga uretir; 4x yetmez (192 kHz'te
-// ~170 kHz ustu armonikler yine katlanir). Bu yuzden clipping ayrica ADAA
-// (antiderivative anti-aliasing) ile hesaplanir: f(x) tek noktada degil, iki
-// ornek arasindaki ortalamasi olarak: (F(x[n]) - F(x[n-1])) / (x[n] - x[n-1]),
-// F = f'nin integrali. Bu, katlanan yuksek armonikleri buyuk olcude bastirir.
+// ~170 kHz ustu armonikler yine katlanir). Bu yuzden clipping ayrica ADAA ile
+// hesaplanir (bkz. dsp/AdaaClipper.h).
 class VoicedAmpModel final : public AmpModel
 {
 public:
@@ -78,9 +77,6 @@ private:
 
     void processControlBlock (const juce::dsp::AudioBlock<float>& block) noexcept;
     void updateToneFilters() noexcept;
-    float shape (float x) const noexcept;
-    double shapeIntegral (double x) const noexcept;
-    float shapeAntialiased (float x, float& previous) const noexcept;
 
     using GainSmoother = juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative>;
     using DbSmoother   = juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear>;
@@ -102,7 +98,7 @@ private:
     DbSmoother bassDb, midDb, trebleDb;
 
     float interStageGain = 1.0f;
-    float biasOffset = 0.0f; // shape(0) = 0 olsun diye cikarilan sabit
+    AdaaClipper clipper;
 
     // ADAA: her stage ve kanal icin bir onceki giris ornegi.
     std::array<std::array<float, Biquad::maxChannels>, maxStages> previousStageInput {};

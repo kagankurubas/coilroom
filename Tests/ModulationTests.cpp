@@ -6,6 +6,7 @@
 
 #include <iostream>
 
+#include "TestHelpers.h"
 #include "blocks/ModulationBlock.h"
 #include "chain/EffectChain.h"
 #include "mod/RotaryEffect.h"
@@ -237,50 +238,6 @@ public:
 
 namespace
 {
-    // APVTS icin en kucuk AudioProcessor: parametreler plugin'deki ile ayni
-    // yoldan (EffectChain::addParametersTo + attachParameters) olusur.
-    struct ParameterHost final : juce::AudioProcessor
-    {
-        explicit ParameterHost (EffectChain& chain)
-            : state (*this, nullptr, "STATE", makeLayout (chain))
-        {
-            chain.attachParameters (state);
-        }
-
-        static juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (EffectChain& chain)
-        {
-            juce::AudioProcessorValueTreeState::ParameterLayout layout;
-            chain.addParametersTo (layout);
-            return layout;
-        }
-
-        void set (const juce::String& id, float value)
-        {
-            auto* parameter = state.getParameter (id);
-            jassert (parameter != nullptr);
-            parameter->setValueNotifyingHost (parameter->convertTo0to1 (value));
-        }
-
-        const juce::String getName() const override { return "host"; }
-        void prepareToPlay (double, int) override {}
-        void releaseResources() override {}
-        void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override {}
-        double getTailLengthSeconds() const override { return 0.0; }
-        bool acceptsMidi() const override { return false; }
-        bool producesMidi() const override { return false; }
-        juce::AudioProcessorEditor* createEditor() override { return nullptr; }
-        bool hasEditor() const override { return false; }
-        int getNumPrograms() override { return 1; }
-        int getCurrentProgram() override { return 0; }
-        void setCurrentProgram (int) override {}
-        const juce::String getProgramName (int) override { return {}; }
-        void changeProgramName (int, const juce::String&) override {}
-        void getStateInformation (juce::MemoryBlock&) override {}
-        void setStateInformation (const void*, int) override {}
-
-        juce::AudioProcessorValueTreeState state;
-    };
-
     struct Measurement
     {
         float swingDb, pitchSpreadPercent, stereoDifference, differenceFromDry;
@@ -333,7 +290,7 @@ public:
             EffectChain::BlockList blocks;
             blocks.push_back (std::make_unique<ModulationBlock>());
             EffectChain chain (std::move (blocks));
-            ParameterHost host (chain);
+            TestHelpers::ParameterHost host (chain);
 
             auto row = [] (const juce::String& label, const Measurement& m)
             {
