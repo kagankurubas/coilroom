@@ -82,6 +82,19 @@ kaymasi, tik yok). Kapali ve kuyrugu sonmus delay CPU harcamaz.
 ivmelenme (horn hizli, drum agir). Rotary'de bilerek Mix yok: dry ile Doppler'li sesi
 karistirmak chorus benzeri sondurmeler uretir; Mix, Chorus eklenince gelecek. Yeni tip: `createModulationEffects()` listesinin SONUNA.
 
+## Reverb
+
+`ReverbBlock` tip secer (`Source/reverb/`, `ReverbAlgorithm` interface'i; algoritma sadece wet
+uretir, dry/wet, pre-delay, low cut ve trails blokta ortak):
+
+- **Room / Hall:** 8 hatli FDN (Householder geri besleme, hat basina damping ve yavas
+  modulasyon) + erken yansimalar. Iki tip ayni algoritmanin farkli boyut/diffusion voicing'i.
+- **Vintage:** Dattorro plate tanki (JAES 1997); dar giris bandi ve derin modulasyonla koyu,
+  chorus'lu 80'ler donanim reverb karakteri.
+
+Kontroller: Type, Decay (RT60, 0.2-20 sn), Pre-Delay, Tone (kuyrugun tizi), Low Cut, Mix, Trails.
+`ReverbTests` RT60'i (Schroeder integrasyonu), stereo korelasyonu ve tipler arasi seviyeyi olcer.
+
 ## Cab
 
 `CabBlock` impulse response (IR) ile convolution yapar (`juce::dsp::Convolution`, sifir gecikme).

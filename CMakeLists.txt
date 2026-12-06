@@ -47,10 +47,14 @@ set(MULTIFX_CORE_SOURCES
     Source/blocks/DelayBlock.cpp
     Source/blocks/GateBlock.cpp
     Source/blocks/ModulationBlock.cpp
+    Source/blocks/ReverbBlock.cpp
     Source/cab/BuiltInCab.cpp
     Source/dsp/EchoDelay.cpp
     Source/mod/ModulationEffects.cpp
-    Source/mod/RotaryEffect.cpp)
+    Source/mod/RotaryEffect.cpp
+    Source/reverb/FdnReverb.cpp
+    Source/reverb/PlateReverb.cpp
+    Source/reverb/ReverbAlgorithms.cpp)
 
 target_sources(MultiFX
     PRIVATE
@@ -104,7 +108,8 @@ if(MULTIFX_BUILD_TESTS)
             Tests/CabTests.cpp
             Tests/GateTests.cpp
             Tests/DelayTests.cpp
-            Tests/ModulationTests.cpp)
+            Tests/ModulationTests.cpp
+            Tests/ReverbTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 
