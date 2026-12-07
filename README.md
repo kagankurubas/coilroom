@@ -23,7 +23,24 @@ Ciktilar:
 - `build/vs2026/MultiFX_artefacts/<Config>/Standalone/MultiFX.exe`
 - `build/vs2026/MultiFX_artefacts/<Config>/VST3/MultiFX.vst3`
 
-VST3'u DAW'da gormek icin klasoru `C:\Program Files\Common Files\VST3` altina kopyalayin (admin gerekir).
+### VST3'u DAW'a baglamak (tek seferlik)
+
+Build ciktisi kopyalanmaz (`COPY_PLUGIN_AFTER_BUILD` kapali: admin ister, build'i kirar). Onun yerine
+`scripts/link-vst3.ps1` bir kez calistirilir ve `C:\Program Files\Common Files\VST3\MultiFX.vst3`
+yolunu build ciktisina **symlink** ile baglar; sonraki her build DAW'in gordugu yere yazilmis olur.
+
+```powershell
+# PowerShell'i "Yonetici olarak calistir" ile acin, repo kokunde:
+.\scripts\link-vst3.ps1                     # Release ciktisini bagla
+.\scripts\link-vst3.ps1 -Configuration Debug
+.\scripts\link-vst3.ps1 -Remove             # link'i kaldir (build ciktisina dokunmaz)
+```
+
+- Dogru bagliysa hicbir sey yapmaz; baska build'e bagliysa sadece link'i degistirir.
+- Orada elle kopyalanmis gercek bir `MultiFX.vst3` klasoru varsa durur; `-Force` ile o klasor
+  silinmez, `MultiFX.vst3.backup-<tarih>` adiyla kenara alinir.
+- Script calisma izni vermiyorsa: `powershell -ExecutionPolicy Bypass -File .\scripts\link-vst3.ps1`
+- DAW acikken build alinirsa DLL kilitli olabilir: DAW'i kapatip build alin, sonra plugin'leri yeniden tarayin.
 
 ## Standalone + ASIO
 
