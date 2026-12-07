@@ -156,6 +156,21 @@ Kutusu'na tasir.
 - Yeni factory preset: `FactoryPresets.cpp`'deki listeye ekle; acik bloklari ve varsayilandan farkli
   degerleri (gercek birimlerle) yaz. `PresetTests` tum ID'leri ve araliklari dogrular.
 
+## Tuner
+
+Ust satirdaki **Tuner** dugmesi blok panelinin yerinde akort ekranini acar (bir blok secmek kapatir).
+Nota + oktav, -50..+50 cent ibresi (+-3 cent yesil = akortta), frekans ve hedef frekans (A4 = 440 Hz).
+**Cikisi sustur (Mute)**: akort ederken cikis ~10 ms'de tiksiz kisilir; tuner kapaninca (ya da editor
+kapaninca) ses geri gelir.
+
+- Zincirin parcasi degil: girisi (secilen kanal, input gain'den once) dinler, zincir sirasindan ve
+  drive'dan etkilenmez.
+- Audio thread sadece tuner acikken ornekleri sabit boyutlu, lock-free bir halkaya kopyalar
+  (`tuner/TunerInput.h`); perde bulma (YIN, `tuner/PitchDetector`) message thread'de 25 Hz'de, analiz
+  basina ~1 ms.
+- `TunerTests` olcer: 41 Hz (bas E1) - 330 Hz arasi en fazla 0.1 cent hata, 1.3 kHz'de en fazla
+  ~1.5 cent (44.1-192 kHz); zayif temel frekansta oktav hatasi yok; gurultude yanlis okuma yok.
+
 ## Gate
 
 `GateBlock` (`Source/dsp/NoiseGate.h`): envelope detektor, 4 dB hysteresis, hold, 0.5 ms attack,

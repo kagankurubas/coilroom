@@ -8,6 +8,7 @@
 #include "ui/BlockExtras.h"
 #include "ui/LevelMeter.h"
 #include "ui/PresetBar.h"
+#include "ui/TunerView.h"
 
 // DragAndDropContainer: ChainView'daki blok kutucuklarinin suruklenebilmesi icin.
 class MultiFxEditor final : public juce::AudioProcessorEditor,
@@ -25,6 +26,7 @@ private:
 
     static void setUpKnob (juce::Slider&, juce::Label&, const juce::String& name);
     void showBlockPanel (int blockIndex);
+    void setTunerVisible (bool shouldShow); // tuner, blok panelinin yerinde
 
     MultiFxProcessor& processorRef;
 
@@ -35,6 +37,8 @@ private:
     ChainView chainView;
     PresetBar presetBar;
     std::unique_ptr<BlockParameterPanel> blockPanel; // secili blogun kontrolleri
+    juce::TextButton tunerButton { "Tuner" };
+    std::unique_ptr<TunerView> tunerView;            // varken tuner girisi acik
     juce::Rectangle<int> blockPanelArea;
 
     // Gitarin hangi giriste oldugu (sadece giris stereo iken gorunur).

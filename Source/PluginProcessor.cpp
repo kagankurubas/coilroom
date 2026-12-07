@@ -130,6 +130,9 @@ void MultiFxProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     inputGain.prepare  (sampleRate, inputGainDb->load());
     outputGain.prepare (sampleRate, outputGainDb->load());
     chain.prepare (sampleRate, samplesPerBlock);
+
+    tunerMuteGain.reset (sampleRate, 0.01);
+    tunerMuteGain.setCurrentAndTargetValue (tunerActive.load() && tunerMute.load() ? 0.0f : 1.0f);
 }
 
 bool MultiFxProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -173,6 +176,10 @@ void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     if (numInputs > 1 && juce::roundToInt (inputChannel->load (std::memory_order_relaxed)) == 1)
         buffer.copyFrom (0, 0, buffer.getReadPointer (1), numSamples);
 
+    const auto tunerOn = tunerActive.load (std::memory_order_relaxed);
+    if (tunerOn)
+        tunerInput.push (buffer.getReadPointer (0), numSamples); // sadece kopya: lock/allocation yok
+
     inputGain.process (buffer.getWritePointer (0), numSamples);
     inputMeter.pushPeak (buffer.getMagnitude (0, 0, numSamples));
 
@@ -186,6 +193,11 @@ void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
 
     for (int channel = 0; channel < numOutputs; ++channel)
         OutputLimiter::process (buffer.getWritePointer (channel), numSamples);
+
+    // Tuner Mute: zincir calismaya devam eder (kuyruklar dogal biter), sadece cikis kisilir.
+    tunerMuteGain.setTargetValue (tunerOn && tunerMute.load (std::memory_order_relaxed) ? 0.0f : 1.0f);
+    if (tunerMuteGain.isSmoothing() || tunerMuteGain.getTargetValue() < 1.0f)
+        tunerMuteGain.applyGain (buffer, numSamples);
 }
 
 //==============================================================================

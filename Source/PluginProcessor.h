@@ -7,6 +7,7 @@
 #include "dsp/PeakMeterSource.h"
 #include "preset/PresetManager.h"
 #include "preset/ProgramChange.h"
+#include "tuner/TunerInput.h"
 
 class MultiFxProcessor final : public juce::AudioProcessor,
                                private juce::Timer,
@@ -70,6 +71,14 @@ public:
 
     PresetManager& getPresetManager() noexcept { return presetManager; }
 
+    // Tuner (message thread ayarlar, audio thread okur). Acikken giris sinyali
+    // (secilen kanal, input gain'den once) TunerInput'a kopyalanir; Mute aciksa
+    // cikis ~10 ms'de tiksiz kisilir. Kapaliyken audio thread'e maliyeti yok.
+    const TunerInput& getTunerInput() const noexcept { return tunerInput; }
+    void setTunerActive (bool active) noexcept { tunerActive.store (active, std::memory_order_relaxed); }
+    void setTunerMute (bool mute) noexcept     { tunerMute.store (mute, std::memory_order_relaxed); }
+    bool isTunerMuted() const noexcept         { return tunerMute.load (std::memory_order_relaxed); }
+
 private:
     static BusesProperties makeBuses();
 
@@ -102,6 +111,10 @@ private:
 
     PeakMeterSource inputMeter;
     PeakMeterSource outputMeter;
+
+    TunerInput tunerInput; // ~128 KB sabit halka: allocation yok
+    std::atomic<bool> tunerActive { false }, tunerMute { false };
+    juce::SmoothedValue<float> tunerMuteGain { 1.0f };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiFxProcessor)
 };

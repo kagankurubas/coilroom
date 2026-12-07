@@ -22,6 +22,12 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
 
     chainView.onBlockSelected = [this] (int blockIndex) { showBlockPanel (blockIndex); };
 
+    tunerButton.setClickingTogglesState (true);
+    tunerButton.setTooltip ("Akort (blok panelinin yerinde acilir)");
+    tunerButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff4caf50));
+    tunerButton.onClick = [this] { setTunerVisible (tunerButton.getToggleState()); };
+    addAndMakeVisible (tunerButton);
+
     if (p.getTotalNumInputChannels() > 1)
     {
         // Ogeler attachment'tan ONCE eklenmeli (ID'ler 1'den baslar).
@@ -43,8 +49,29 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
     chainView.setSelectedBlock (juce::jmax (0, ampIndex));
 }
 
+void MultiFxEditor::setTunerVisible (bool shouldShow)
+{
+    tunerButton.setToggleState (shouldShow, juce::dontSendNotification);
+
+    if (shouldShow && tunerView == nullptr)
+    {
+        tunerView = std::make_unique<TunerView> (processorRef);
+        addAndMakeVisible (*tunerView);
+        tunerView->setBounds (blockPanelArea);
+    }
+    else if (! shouldShow)
+    {
+        tunerView.reset(); // tuner girisi (ve Mute) kapanir
+    }
+
+    if (blockPanel != nullptr)
+        blockPanel->setVisible (! shouldShow);
+}
+
 void MultiFxEditor::showBlockPanel (int blockIndex)
 {
+    setTunerVisible (false); // blok secmek tuner'i kapatir
+
     // Parametreyle ifade edilemeyen bloga ozel kontroller (bkz. BlockExtras.cpp).
     auto extra = createBlockExtra (processorRef.getChain().getBlock (blockIndex));
 
@@ -92,6 +119,9 @@ void MultiFxEditor::resized()
     // Sagda preset secici.
     presetBar.setBounds (header.removeFromRight (440).withSizeKeepingCentre (440, 26));
 
+    header.removeFromLeft (12);
+    tunerButton.setBounds (header.removeFromLeft (70).withSizeKeepingCentre (70, 26));
+
     constexpr int meterWidth  = 18;
     constexpr int knobColumn  = 110;
 
@@ -105,6 +135,8 @@ void MultiFxEditor::resized()
 
     if (blockPanel != nullptr)
         blockPanel->setBounds (blockPanelArea);
+    if (tunerView != nullptr)
+        tunerView->setBounds (blockPanelArea);
 
     // Ust kisim: input knob | zincir | output knob
     auto layoutKnob = [] (juce::Rectangle<int> column, juce::Label& label, juce::Slider& knob)

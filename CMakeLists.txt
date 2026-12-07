@@ -62,7 +62,8 @@ set(MULTIFX_CORE_SOURCES
     Source/preset/PresetManager.cpp
     Source/reverb/FdnReverb.cpp
     Source/reverb/PlateReverb.cpp
-    Source/reverb/ReverbAlgorithms.cpp)
+    Source/reverb/ReverbAlgorithms.cpp
+    Source/tuner/PitchDetector.cpp)
 
 target_sources(MultiFX
     PRIVATE
@@ -77,7 +78,8 @@ target_sources(MultiFX
         Source/ui/EqCurveView.cpp
         Source/ui/IrLoaderView.cpp
         Source/ui/LevelMeter.cpp
-        Source/ui/PresetBar.cpp)
+        Source/ui/PresetBar.cpp
+        Source/ui/TunerView.cpp)
 
 target_include_directories(MultiFX PRIVATE Source)
 
@@ -128,6 +130,7 @@ if(MULTIFX_BUILD_TESTS)
             Tests/PresetTests.cpp
             Tests/OfflineRenderTests.cpp
             Tests/RobustnessTests.cpp
+            Tests/TunerTests.cpp
             Tools/OfflineRender/RenderCore.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source Tools/OfflineRender)
