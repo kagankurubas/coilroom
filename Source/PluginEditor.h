@@ -7,6 +7,7 @@
 #include "ui/ChainView.h"
 #include "ui/BlockExtras.h"
 #include "ui/LevelMeter.h"
+#include "ui/PresetBar.h"
 
 // DragAndDropContainer: ChainView'daki blok kutucuklarinin suruklenebilmesi icin.
 class MultiFxEditor final : public juce::AudioProcessorEditor,
@@ -32,6 +33,7 @@ private:
 
     LevelMeter inputMeter, outputMeter;
     ChainView chainView;
+    PresetBar presetBar;
     std::unique_ptr<BlockParameterPanel> blockPanel; // secili blogun kontrolleri
     juce::Rectangle<int> blockPanelArea;
 

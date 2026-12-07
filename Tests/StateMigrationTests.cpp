@@ -11,7 +11,7 @@ namespace
 {
     juce::ValueTree makeState (std::initializer_list<std::pair<const char*, float>> values)
     {
-        juce::ValueTree state ("STATE");
+        juce::ValueTree state ("PARAMETERS");
         for (const auto& [id, value] : values)
         {
             juce::ValueTree param ("PARAM");

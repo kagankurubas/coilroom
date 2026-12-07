@@ -7,6 +7,7 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
       inputMeter  (p.getInputMeter()),
       outputMeter (p.getOutputMeter()),
       chainView (p),
+      presetBar (p.getPresetManager()),
       inputAttachment  (p.getValueTreeState(), Params::ID::inputGain.getParamID(),  inputKnob),
       outputAttachment (p.getValueTreeState(), Params::ID::outputGain.getParamID(), outputKnob)
 {
@@ -16,7 +17,7 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
     for (auto* c : std::initializer_list<juce::Component*> { &inputKnob, &inputLabel,
                                                               &outputKnob, &outputLabel,
                                                               &inputMeter, &outputMeter,
-                                                              &chainView })
+                                                              &chainView, &presetBar })
         addAndMakeVisible (c);
 
     chainView.onBlockSelected = [this] (int blockIndex) { showBlockPanel (blockIndex); };
@@ -87,6 +88,9 @@ void MultiFxEditor::resized()
     auto inputSelector = header.removeFromLeft (220).withSizeKeepingCentre (220, 24);
     inputChannelLabel.setBounds (inputSelector.removeFromLeft (100));
     inputChannelBox.setBounds (inputSelector);
+
+    // Sagda preset secici.
+    presetBar.setBounds (header.removeFromRight (380).withSizeKeepingCentre (380, 26));
 
     constexpr int meterWidth  = 18;
     constexpr int knobColumn  = 110;

@@ -80,6 +80,22 @@ kayitta olmayan parametreler varsayilana doner (JUCE bunlari oldugu degerde bira
 aninda henuz yazilmamis bloklar (sadece `_enabled` parametresi kayitli, ya da hic yok) kapali
 gelir. Boylece eski bir kaydin sesi, sonradan eklenen bir efekt yuzunden degismez.
 
+## Preset'ler
+
+Editorun sag ustundeki secici: **Factory** (kodda tanimli, salt okunur; `Source/preset/FactoryPresets.cpp`,
+her amp modeli icin en az bir tane) ve **Kullanici** preset'leri. Secmek yukler; **Kaydet** ad sorar
+(ayni ad varsa uzerine yazmayi onaylatir); **Sil** sadece kullanici preset'inde, dosyayi Geri Donusum
+Kutusu'na tasir.
+
+- Kullanici preset'leri: `%APPDATA%\MultiFX\Presets\<ad>.mfxpreset` (her biri ayri XML dosyasi;
+  dosya adi = preset adi, Explorer'dan kopyalanip paylasilabilir).
+- Preset'e girenler: tum blok parametreleri, blok on/off'lari, zincir sirasi, blok ayarlari (cab IR yolu).
+  Girmeyenler: Input/Output gain ve giris kanali (kurulum ayari; preset degisince korunur).
+- Host proje kaydi ve preset'ler ayni kodu kullanir (`Source/preset/ChainState.*`); ikisi de
+  yuklenirken `StateMigration`'dan gecer: eski bir preset'te olmayan blok kapali gelir.
+- Yeni factory preset: `FactoryPresets.cpp`'deki listeye ekle; acik bloklari ve varsayilandan farkli
+  degerleri (gercek birimlerle) yaz. `PresetTests` tum ID'leri ve araliklari dogrular.
+
 ## Gate
 
 `GateBlock` (`Source/dsp/NoiseGate.h`): envelope detektor, 4 dB hysteresis, hold, 0.5 ms attack,
@@ -133,5 +149,6 @@ state'ine kaydedilir; dosya tasinirsa dahili IR'a dusulur.
 
 1. `EffectBlock`'tan turet (`Source/chain/EffectBlock.h`), parametrelerini `addParameters` /
    `attachParameters` ile tanimla.
-2. `PluginProcessor.cpp` icindeki `createDefaultBlocks()` listesinde ilgili `PassThroughBlock`'u
-   degistir. Blok ID'leri state'e girer: yayinlandiktan sonra degistirme.
+2. `PluginProcessor.cpp` icindeki `createDefaultBlocks()` listesine ekle. Blok ID'leri state'e
+   ve preset'lere girer: yayinlandiktan sonra degistirme. Eski kayit ve preset'lerde yeni blok
+   kapali gelir (`StateMigration`).

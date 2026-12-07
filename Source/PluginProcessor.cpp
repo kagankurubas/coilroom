@@ -1,7 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Parameters.h"
-#include "chain/StateMigration.h"
+#include "preset/ChainState.h"
 #include "dsp/OutputLimiter.h"
 #include "blocks/AmpBlock.h"
 #include "blocks/CabBlock.h"
@@ -14,13 +14,8 @@
 
 namespace
 {
-    // State XML'inde zincir sirasinin tutuldugu attribute.
-    const juce::Identifier chainOrderProperty { "chainOrder" };
-
-    // Bloklarin parametre olmayan ayarlari: <BLOCKS><BLOCK id="cab" irFile="..."/></BLOCKS>
-    const juce::Identifier blocksTag { "BLOCKS" };
-    const juce::Identifier blockTag  { "BLOCK" };
-    const juce::Identifier blockIdProperty { "id" };
+    // Host state'inde son yuklenen/kaydedilen preset'in adi (sadece gosterim icin).
+    const juce::Identifier presetNameProperty { "presetName" };
 
     // Varsayilan zincir. ID'ler parametre ID'lerine ve kayitli state'e girer:
     // yayinlandiktan sonra degistirmeyin. Liste sirasi = varsayilan sinyal sirasi.
@@ -57,7 +52,9 @@ juce::AudioProcessor::BusesProperties MultiFxProcessor::makeBuses()
 MultiFxProcessor::MultiFxProcessor()
     : AudioProcessor (makeBuses()),
       chain (createDefaultBlocks()),
-      parameters (*this, nullptr, "PARAMETERS", Params::createLayout (chain))
+      parameters (*this, nullptr, "PARAMETERS", Params::createLayout (chain)),
+      presetManager (parameters, chain, [this] (const ChainOrder& order) { setChainOrder (order); },
+                     PresetManager::getDefaultUserDirectory())
 {
     inputGainDb  = parameters.getRawParameterValue (Params::ID::inputGain.getParamID());
     outputGainDb = parameters.getRawParameterValue (Params::ID::outputGain.getParamID());
@@ -148,24 +145,13 @@ juce::AudioProcessorEditor* MultiFxProcessor::createEditor()
 }
 
 //==============================================================================
-// Host'un projeyi kaydedip geri yuklemesi icin (preset sistemi degil).
+// Host'un projeyi kaydedip geri yuklemesi icin. Preset'lerle ayni format
+// (ChainState), ama global ayarlar (input/output gain, giris kanali) dahil.
 // Audio thread'de cagrilmaz; allocation serbest.
 void MultiFxProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    // copyState() derin kopya dondurur: sira bilgisini paylasilan state'e degil
-    // bu kopyaya yaziyoruz, boylece baska thread'lerle yaris olmaz.
-    auto state = parameters.copyState();
-    state.setProperty (chainOrderProperty, chain.getRequestedOrder().toString (chain.getBlockIds()), nullptr);
-
-    juce::ValueTree blocks (blocksTag);
-    for (int i = 0; i < chain.getNumBlocks(); ++i)
-    {
-        juce::ValueTree blockState (blockTag);
-        blockState.setProperty (blockIdProperty, chain.getBlock (i).getId(), nullptr);
-        chain.getBlock (i).saveState (blockState);
-        blocks.appendChild (blockState, nullptr);
-    }
-    state.appendChild (blocks, nullptr);
+    auto state = ChainState::capture (parameters, chain, ChainState::Scope::everything);
+    state.setProperty (presetNameProperty, presetManager.getCurrentPresetName(), nullptr);
 
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -174,28 +160,18 @@ void MultiFxProcessor::getStateInformation (juce::MemoryBlock& destData)
 void MultiFxProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     auto xml = getXmlFromBinary (data, sizeInBytes);
-    if (xml == nullptr || ! xml->hasTagName (parameters.state.getType()))
+    if (xml == nullptr)
         return;
 
     auto state = juce::ValueTree::fromXml (*xml);
+    const auto presetName = state.getProperty (presetNameProperty).toString();
+    state.removeProperty (presetNameProperty, nullptr);
 
-    // Eski/eksik/bozuk sira bilgisi de gecerli bir siraya donusur (fromString).
-    const auto orderText = state.getProperty (chainOrderProperty).toString();
-    state.removeProperty (chainOrderProperty, nullptr);
-
-    // Blok ayarlarini APVTS state'ine karistirmadan ayir.
-    const auto blocks = state.getChildWithName (blocksTag);
-    state.removeChild (blocks, nullptr);
-
-    // Eksik parametreler varsayilana; kayit aninda yazilmamis bloklar kapali.
-    StateMigration::prepareForLoad (state, parameters, chain);
-
-    parameters.replaceState (state);
-    setChainOrder (ChainOrder::fromString (orderText, chain.getBlockIds()));
-
-    // Eski projede blogun kaydi yoksa gecersiz ValueTree gider: blok varsayilana doner.
-    for (int i = 0; i < chain.getNumBlocks(); ++i)
-        chain.getBlock (i).loadState (blocks.getChildWithProperty (blockIdProperty, chain.getBlock (i).getId()));
+    if (const auto order = ChainState::restore (state, parameters, chain, ChainState::Scope::everything))
+    {
+        setChainOrder (*order);
+        presetManager.setCurrentPresetName (presetName);
+    }
 }
 
 //==============================================================================

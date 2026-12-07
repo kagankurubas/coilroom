@@ -57,6 +57,9 @@ set(MULTIFX_CORE_SOURCES
     Source/eq/GuitarEq.cpp
     Source/mod/ModulationEffects.cpp
     Source/mod/RotaryEffect.cpp
+    Source/preset/ChainState.cpp
+    Source/preset/FactoryPresets.cpp
+    Source/preset/PresetManager.cpp
     Source/reverb/FdnReverb.cpp
     Source/reverb/PlateReverb.cpp
     Source/reverb/ReverbAlgorithms.cpp)
@@ -73,7 +76,8 @@ target_sources(MultiFX
         Source/ui/GateMeterView.cpp
         Source/ui/EqCurveView.cpp
         Source/ui/IrLoaderView.cpp
-        Source/ui/LevelMeter.cpp)
+        Source/ui/LevelMeter.cpp
+        Source/ui/PresetBar.cpp)
 
 target_include_directories(MultiFX PRIVATE Source)
 
@@ -120,7 +124,8 @@ if(MULTIFX_BUILD_TESTS)
             Tests/StateMigrationTests.cpp
             Tests/PerformanceTests.cpp
             Tests/OutputLimiterTests.cpp
-            Tests/EqTests.cpp)
+            Tests/EqTests.cpp
+            Tests/PresetTests.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source)
 

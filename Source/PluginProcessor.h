@@ -5,6 +5,7 @@
 #include "chain/EffectChain.h"
 #include "dsp/GainStage.h"
 #include "dsp/PeakMeterSource.h"
+#include "preset/PresetManager.h"
 
 class MultiFxProcessor final : public juce::AudioProcessor
 {
@@ -60,6 +61,8 @@ public:
     void setChainOrder (const ChainOrder& newOrder);
     juce::ChangeBroadcaster chainOrderChanged;
 
+    PresetManager& getPresetManager() noexcept { return presetManager; }
+
 private:
     static BusesProperties makeBuses();
 
@@ -67,6 +70,7 @@ private:
     // icin 'chain', 'parameters'dan ONCE tanimlanmali (once o olusturulur).
     EffectChain chain;
     juce::AudioProcessorValueTreeState parameters;
+    PresetManager presetManager; // parameters ve chain'den SONRA
 
     // APVTS'in parametre degerlerini tuttugu atomic'lere constructor'da bir kez
     // pointer aliyoruz. processBlock icinde string ile arama (getRawParameterValue)

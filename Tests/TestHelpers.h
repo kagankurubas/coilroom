@@ -17,7 +17,7 @@ namespace TestHelpers
     struct ParameterHost final : juce::AudioProcessor
     {
         explicit ParameterHost (EffectChain& chain)
-            : state (*this, nullptr, "STATE", makeLayout (chain))
+            : state (*this, nullptr, "PARAMETERS", makeLayout (chain)) // plugin ile ayni agac tipi
         {
             chain.attachParameters (state);
         }
@@ -25,6 +25,11 @@ namespace TestHelpers
         static juce::AudioProcessorValueTreeState::ParameterLayout makeLayout (EffectChain& chain)
         {
             juce::AudioProcessorValueTreeState::ParameterLayout layout;
+
+            // Plugin'deki gibi bir global (hicbir bloga ait olmayan) parametre.
+            layout.add (std::make_unique<juce::AudioParameterFloat> (
+                juce::ParameterID { "inputGain", 1 }, "Input Gain", juce::NormalisableRange<float> (-24.0f, 24.0f, 0.1f), 0.0f));
+
             chain.addParametersTo (layout);
             return layout;
         }
