@@ -43,6 +43,17 @@ public:
 
     juce::Result load (const Preset&);
 
+    // getPresets() sirasindaki index ile yukler (MIDI Program Change: 0 = ilk factory).
+    juce::Result loadByIndex (int index);
+
+    // Listede gecerli preset'ten 'step' kadar ileri/geri (sondan basa doner).
+    // Gecerli preset listede yoksa: ileri -> ilk, geri -> son.
+    juce::Result loadAdjacent (int step);
+
+    // Gecerli preset'in listedeki yeri, yoksa -1. Ayni ad hem factory hem
+    // kullanicida varsa kullanici preset'i (kaydedilen ad gecerli preset olur).
+    int indexOfCurrent (const std::vector<Preset>&) const;
+
     // Ayni adda kullanici preset'i varsa uzerine yazar (onayi GUI sorar).
     juce::Result saveUserPreset (const juce::String& name);
     bool userPresetExists (const juce::String& name) const;
@@ -53,7 +64,15 @@ public:
 
     // Son yuklenen/kaydedilen preset (host state'ine de yazilir).
     const juce::String& getCurrentPresetName() const noexcept { return currentName; }
-    void setCurrentPresetName (const juce::String&);
+
+    // Gecerli preset yuklendigi/kaydedildigi andan beri degisti mi (bir knob
+    // degisip eski degerine donerse "degismedi" sayilir). Preset yoksa false.
+    // Durumu yakalayip karsilastirir: GUI'den ~5 Hz yoklamak icin yeterince ucuz.
+    bool isModified();
+
+    // Host projesi yuklenince: o anki state'i referans al. Proje kaydedilirken
+    // preset degistirilmis idiyse (wasModified) yeniden yukleme/kayda kadar "degisti" kalir.
+    void restoreSession (const juce::String& presetName, bool wasModified);
 
     // Testler icin: silinen dosya Geri Donusum Kutusu'na degil dogrudan silinir.
     void setUseRecycleBin (bool shouldUse) noexcept { useRecycleBin = shouldUse; }
@@ -61,11 +80,15 @@ public:
 private:
     juce::File fileFor (const juce::String& sanitisedName) const;
     juce::Result apply (const juce::ValueTree& state, const juce::String& name);
+    void setCurrent (const juce::String& name, bool forceModified);
+    juce::ValueTree captureBlocks();
 
     juce::AudioProcessorValueTreeState& parameters;
     EffectChain& chain;
     OrderSetter setOrder;
     juce::File userDirectory;
     juce::String currentName;
+    juce::ValueTree reference;     // gecerli preset yuklendigi/kaydedildigi andaki state
+    bool forcedModified = false;
     bool useRecycleBin = true;
 };

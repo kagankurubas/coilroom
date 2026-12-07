@@ -90,7 +90,7 @@ void MultiFxEditor::resized()
     inputChannelBox.setBounds (inputSelector);
 
     // Sagda preset secici.
-    presetBar.setBounds (header.removeFromRight (380).withSizeKeepingCentre (380, 26));
+    presetBar.setBounds (header.removeFromRight (440).withSizeKeepingCentre (440, 26));
 
     constexpr int meterWidth  = 18;
     constexpr int knobColumn  = 110;

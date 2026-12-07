@@ -6,6 +6,7 @@
 #include "preset/ChainState.h"
 #include "preset/FactoryPresets.h"
 #include "preset/PresetManager.h"
+#include "preset/ProgramChange.h"
 
 namespace
 {
@@ -251,5 +252,146 @@ public:
     }
 };
 
+class PresetNavigationTests final : public juce::UnitTest
+{
+public:
+    PresetNavigationTests() : juce::UnitTest ("Preset gezinme", "Preset") {}
+
+    void runTest() override
+    {
+        const auto numFactory = (int) FactoryPresets::getAll().size();
+
+        beginTest ("< >: gecerli preset yokken ileri = ilk, geri = son; uclarda basa/sona doner");
+        {
+            Fixture f;
+            expect (f.manager.saveUserPreset ("Kullanici 1").wasOk()); // gecerli = listenin sonu
+            const auto presets = f.manager.getPresets();
+            const auto count = (int) presets.size();
+            expectEquals (count, numFactory + 1);
+
+            expect (f.manager.loadAdjacent (+1).wasOk());
+            expectEquals (f.manager.getCurrentPresetName(), presets[0].name, "son -> ilk (basa doner)");
+
+            expect (f.manager.loadAdjacent (-1).wasOk());
+            expectEquals (f.manager.getCurrentPresetName(), juce::String ("Kullanici 1"), "ilk -> son (sona doner)");
+
+            expect (f.manager.loadAdjacent (-1).wasOk());
+            expectEquals (f.manager.getCurrentPresetName(), presets[(size_t) count - 2].name);
+
+            // Hic gecerli preset yokken
+            Fixture empty;
+            expect (empty.manager.loadAdjacent (+1).wasOk());
+            expectEquals (empty.manager.getCurrentPresetName(), presets[0].name, "yokken ileri = ilk");
+            Fixture empty2;
+            expect (empty2.manager.loadAdjacent (-1).wasOk());
+            expectEquals (empty2.manager.getCurrentPresetName(), presets[(size_t) numFactory - 1].name, "yokken geri = son");
+        }
+
+        beginTest ("loadByIndex: listedeki sira; aralik disi hata verir, ayarlar degismez");
+        {
+            Fixture f;
+            expect (f.manager.loadByIndex (2).wasOk());
+            expectEquals (f.manager.getCurrentPresetName(), FactoryPresets::getAll()[2].name);
+
+            f.host.set ("amp_gain", 7.5f);
+            expect (f.manager.loadByIndex (numFactory + 5).failed());
+            expect (f.manager.loadByIndex (-1).failed());
+            expectEquals (f.host.get ("amp_gain"), 7.5f);
+            expectEquals (f.manager.getCurrentPresetName(), FactoryPresets::getAll()[2].name);
+        }
+
+        beginTest ("Ayni ad factory ve kullanicida varsa gecerli preset kullanicininki");
+        {
+            Fixture f;
+            const auto factoryName = FactoryPresets::getAll()[0].name;
+            expect (f.manager.saveUserPreset (factoryName).wasOk());
+            const auto presets = f.manager.getPresets();
+            const auto index = f.manager.indexOfCurrent (presets);
+            expect (juce::isPositiveAndBelow (index, (int) presets.size()) && ! presets[(size_t) index].isFactory);
+        }
+
+        beginTest ("Degisti (*): knob, enable, sira degisince evet; eski degere donunce hayir; kayit/yukleme sifirlar");
+        {
+            Fixture f;
+            expect (! f.manager.isModified(), "preset yokken hayir");
+            f.host.set ("amp_gain", 9.0f);
+            expect (! f.manager.isModified(), "preset yokken degisiklik de hayir");
+
+            expect (f.manager.loadByIndex (0).wasOk());
+            expect (! f.manager.isModified(), "yuklenince hayir");
+
+            const auto gain = f.host.get ("amp_gain");
+            f.host.set ("amp_gain", gain + 1.0f);
+            expect (f.manager.isModified(), "knob");
+            f.host.set ("amp_gain", gain);
+            expect (! f.manager.isModified(), "knob eski degerine dondu");
+
+            f.host.set ("reverb_enabled", 1.0f - f.host.get ("reverb_enabled"));
+            expect (f.manager.isModified(), "enable");
+            expect (f.manager.loadByIndex (0).wasOk());
+            expect (! f.manager.isModified(), "yeniden yukleme sifirlar");
+
+            f.chain.requestOrder (ChainOrder::identity (f.chain.getNumBlocks()).withMove (0, 7));
+            expect (f.manager.isModified(), "zincir sirasi");
+
+            f.host.set ("inputGain", 5.0f);
+            expect (f.manager.saveUserPreset ("Benim").wasOk());
+            expect (! f.manager.isModified(), "kayit sifirlar");
+            f.host.set ("inputGain", -5.0f);
+            expect (! f.manager.isModified(), "global ayar preset'i degistirmez");
+
+            f.host.set ("delay_mix", 77.0f);
+            expect (f.manager.isModified());
+            f.manager.deleteUserPreset (*f.find ("Benim"));
+            expect (! f.manager.isModified(), "gecerli preset silinince hayir");
+        }
+
+        beginTest ("Proje yuklenince: kayitta 'degisti' ise yeniden yukleme/kayda kadar degisti kalir");
+        {
+            Fixture f;
+            f.manager.restoreSession ("Clean - Sparkle", true);
+            expect (f.manager.isModified());
+            f.manager.restoreSession ("Clean - Sparkle", false);
+            expect (! f.manager.isModified());
+            f.manager.restoreSession ("Clean - Sparkle", true);
+            expect (f.manager.loadByIndex (0).wasOk());
+            expect (! f.manager.isModified());
+            f.manager.restoreSession ({}, true);
+            expect (! f.manager.isModified(), "preset adi yoksa hayir");
+        }
+
+        beginTest ("MIDI: block'taki son Program Change bulunur (tum kanallar), yoksa -1");
+        {
+            juce::MidiBuffer midi;
+            expectEquals (ProgramChange::findLast (midi), -1);
+
+            midi.addEvent (juce::MidiMessage::noteOn (1, 40, 0.8f), 0);
+            midi.addEvent (juce::MidiMessage::controllerEvent (1, 7, 100), 1);
+            expectEquals (ProgramChange::findLast (midi), -1, "nota ve CC program degil");
+
+            midi.addEvent (juce::MidiMessage::programChange (1, 5), 2);
+            midi.addEvent (juce::MidiMessage::programChange (10, 9), 30);
+            midi.addEvent (juce::MidiMessage::noteOff (1, 40), 40);
+            expectEquals (ProgramChange::findLast (midi), 9);
+
+            juce::MidiBuffer highest;
+            highest.addEvent (juce::MidiMessage::programChange (16, 127), 0);
+            expectEquals (ProgramChange::findLast (highest), 127);
+        }
+
+        beginTest ("Bekleyen program: son istek kazanir, alininca temizlenir, -1 yok sayilir");
+        {
+            ProgramChange::Pending pending;
+            expectEquals (pending.take(), -1);
+            pending.push (3);
+            pending.push (-1);
+            pending.push (7);
+            expectEquals (pending.take(), 7);
+            expectEquals (pending.take(), -1);
+        }
+    }
+};
+
 static PresetTests presetTests;
 static FactoryPresetTests factoryPresetTests;
+static PresetNavigationTests presetNavigationTests;

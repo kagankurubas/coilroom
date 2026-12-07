@@ -16,6 +16,7 @@ namespace
 {
     // Host state'inde son yuklenen/kaydedilen preset'in adi (sadece gosterim icin).
     const juce::Identifier presetNameProperty { "presetName" };
+    const juce::Identifier presetModifiedProperty { "presetModified" };
 
     // Varsayilan zincir. ID'ler parametre ID'lerine ve kayitli state'e girer:
     // yayinlandiktan sonra degistirmeyin. Liste sirasi = varsayilan sinyal sirasi.
@@ -62,6 +63,62 @@ MultiFxProcessor::MultiFxProcessor()
     jassert (inputGainDb != nullptr && outputGainDb != nullptr && inputChannel != nullptr);
 
     chain.attachParameters (parameters);
+
+    presetManager.addChangeListener (this);
+    refreshProgramCache();
+    startTimerHz (20); // Program Change gecikmesi en fazla ~50 ms
+}
+
+MultiFxProcessor::~MultiFxProcessor()
+{
+    stopTimer();
+    presetManager.removeChangeListener (this);
+}
+
+//==============================================================================
+// Preset'ler = host program'lari.
+void MultiFxProcessor::setCurrentProgram (int index)
+{
+    // Host projeyi acarken kayitli program'i tekrar secebilir: ayni preset'i
+    // yeniden yuklemek projede kaydedilmis degisiklikleri silerdi.
+    if (index != currentProgramIndex.load())
+        pendingProgram.push (index);
+}
+
+const juce::String MultiFxProcessor::getProgramName (int index)
+{
+    const juce::ScopedLock lock (programNamesLock);
+    return programNames[index]; // aralik disi: bos string
+}
+
+void MultiFxProcessor::timerCallback()
+{
+    // Basarisizsa (bos yuva) sessizce yok sayilir: canli calarken dialog acilmaz.
+    if (const auto program = pendingProgram.take(); program >= 0)
+        presetManager.loadByIndex (program);
+}
+
+void MultiFxProcessor::changeListenerCallback (juce::ChangeBroadcaster*)
+{
+    refreshProgramCache();
+    updateHostDisplay (ChangeDetails().withProgramChanged (true));
+}
+
+void MultiFxProcessor::refreshProgramCache()
+{
+    const auto presets = presetManager.getPresets();
+
+    juce::StringArray names;
+    for (const auto& preset : presets)
+        if (names.size() < numPrograms)
+            names.add (preset.name);
+
+    {
+        const juce::ScopedLock lock (programNamesLock);
+        programNames.swapWith (names);
+    }
+
+    currentProgramIndex.store (presetManager.indexOfCurrent (presets));
 }
 
 //==============================================================================
@@ -86,8 +143,11 @@ bool MultiFxProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 //==============================================================================
 // AUDIO THREAD. Burada: allocation yok (new, vector::push_back, String olusturma),
 // lock yok (mutex, MessageManagerLock), sistem cagrisi / dosya / log yok.
-void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
+    // Program Change: sadece numarayi kaydet; yukleme message thread'de (timerCallback).
+    pendingProgram.push (ProgramChange::findLast (midi));
+
     // Cok kucuk float'lar (denormal) CPU'da 100x yavas islenir; FTZ/DAZ aciyoruz.
     juce::ScopedNoDenormals noDenormals;
 
@@ -152,6 +212,7 @@ void MultiFxProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = ChainState::capture (parameters, chain, ChainState::Scope::everything);
     state.setProperty (presetNameProperty, presetManager.getCurrentPresetName(), nullptr);
+    state.setProperty (presetModifiedProperty, presetManager.isModified(), nullptr);
 
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -165,12 +226,18 @@ void MultiFxProcessor::setStateInformation (const void* data, int sizeInBytes)
 
     auto state = juce::ValueTree::fromXml (*xml);
     const auto presetName = state.getProperty (presetNameProperty).toString();
+    const auto presetModified = (bool) state.getProperty (presetModifiedProperty, false);
     state.removeProperty (presetNameProperty, nullptr);
+    state.removeProperty (presetModifiedProperty, nullptr);
 
     if (const auto order = ChainState::restore (state, parameters, chain, ChainState::Scope::everything))
     {
+        // Proje yuklenmeden once gelmis bir program istegi projenin uzerine yazmasin.
+        pendingProgram.take();
+
         setChainOrder (*order);
-        presetManager.setCurrentPresetName (presetName);
+        presetManager.restoreSession (presetName, presetModified);
+        refreshProgramCache(); // hemen: host hemen ardindan getCurrentProgram sorabilir
     }
 }
 

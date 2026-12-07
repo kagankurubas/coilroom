@@ -63,8 +63,43 @@ juce::Result PresetManager::apply (const juce::ValueTree& state, const juce::Str
         return juce::Result::fail ("Preset bu plugin'e ait degil.");
 
     setOrder (*order);
-    setCurrentPresetName (name);
+    setCurrent (name, false);
     return juce::Result::ok();
+}
+
+juce::Result PresetManager::loadByIndex (int index)
+{
+    const auto presets = getPresets();
+    if (! juce::isPositiveAndBelow (index, (int) presets.size()))
+        return juce::Result::fail ("Preset yok: " + juce::String (index + 1) + ". sirada preset bulunmuyor.");
+
+    return load (presets[(size_t) index]);
+}
+
+juce::Result PresetManager::loadAdjacent (int step)
+{
+    const auto presets = getPresets();
+    const auto count = (int) presets.size();
+    if (count == 0)
+        return juce::Result::fail ("Hic preset yok.");
+
+    const auto current = indexOfCurrent (presets);
+    const auto next = current < 0 ? (step > 0 ? 0 : count - 1)
+                                  : ((current + step) % count + count) % count;
+    return load (presets[(size_t) next]);
+}
+
+int PresetManager::indexOfCurrent (const std::vector<Preset>& presets) const
+{
+    if (currentName.isEmpty())
+        return -1;
+
+    int found = -1;
+    for (int i = 0; i < (int) presets.size(); ++i)
+        if (presets[(size_t) i].name == currentName)
+            found = i; // kullanici preset'leri sonda: ayni adda olan onu tercih eder
+
+    return found;
 }
 
 juce::Result PresetManager::load (const Preset& preset)
@@ -113,7 +148,7 @@ juce::Result PresetManager::saveUserPreset (const juce::String& name)
     if (xml == nullptr || ! xml->writeTo (file))
         return juce::Result::fail ("Preset kaydedilemedi: " + file.getFullPathName());
 
-    setCurrentPresetName (sanitised); // liste de degisti: bildirim burada
+    setCurrent (sanitised, false); // liste de degisti: bildirim burada
     return juce::Result::ok();
 }
 
@@ -127,14 +162,38 @@ juce::Result PresetManager::deleteUserPreset (const Preset& preset)
         return juce::Result::fail ("Preset silinemedi: " + preset.file.getFullPathName());
 
     if (currentName == preset.name)
+    {
         currentName.clear();
+        reference = {};
+        forcedModified = false;
+    }
 
     sendChangeMessage();
     return juce::Result::ok();
 }
 
-void PresetManager::setCurrentPresetName (const juce::String& name)
+juce::ValueTree PresetManager::captureBlocks()
+{
+    return ChainState::capture (parameters, chain, ChainState::Scope::blocksOnly);
+}
+
+void PresetManager::setCurrent (const juce::String& name, bool forceModified)
 {
     currentName = name;
+    reference = name.isNotEmpty() ? captureBlocks() : juce::ValueTree();
+    forcedModified = name.isNotEmpty() && forceModified;
     sendChangeMessage();
+}
+
+void PresetManager::restoreSession (const juce::String& presetName, bool wasModified)
+{
+    setCurrent (presetName, wasModified);
+}
+
+bool PresetManager::isModified()
+{
+    if (currentName.isEmpty() || ! reference.isValid())
+        return false;
+
+    return forcedModified || ! captureBlocks().isEquivalentTo (reference);
 }

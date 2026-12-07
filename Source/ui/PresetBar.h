@@ -4,12 +4,14 @@
 
 #include "preset/PresetManager.h"
 
-// Basit preset secici: liste (factory + kullanici), Kaydet, Sil.
+// Preset secici: < > (onceki/sonraki), liste (factory + kullanici), "*"
+// (kaydedilmemis degisiklik), Kaydet, Sil.
 // Secmek yukler; Kaydet ad sorar (ayni ad varsa uzerine yazmayi onaylatir);
 // Sil sadece kullanici preset'inde acik, onay ister, dosyayi Geri Donusum
 // Kutusu'na tasir.
 class PresetBar final : public juce::Component,
-                        private juce::ChangeListener
+                        private juce::ChangeListener,
+                        private juce::Timer
 {
 public:
     explicit PresetBar (PresetManager&);
@@ -19,6 +21,8 @@ public:
 
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
+    void timerCallback() override; // "*" isaretini gunceller
+    void step (int direction);
     void refresh();
     void loadSelected();
     void askNameAndSave();
@@ -31,6 +35,8 @@ private:
     std::vector<PresetManager::Preset> presets; // ComboBox item ID = index + 1
 
     juce::ComboBox presetBox;
+    juce::TextButton previousButton { "<" }, nextButton { ">" };
+    juce::Label modifiedLabel;
     juce::TextButton saveButton { "Kaydet" }, deleteButton { "Sil" };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PresetBar)

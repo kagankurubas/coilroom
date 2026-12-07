@@ -7,27 +7,60 @@ PresetBar::PresetBar (PresetManager& managerToUse)
     presetBox.onChange = [this] { loadSelected(); };
     saveButton.onClick = [this] { askNameAndSave(); };
     deleteButton.onClick = [this] { askAndDelete(); };
+    previousButton.onClick = [this] { step (-1); };
+    nextButton.onClick = [this] { step (+1); };
+    previousButton.setTooltip ("Onceki preset");
+    nextButton.setTooltip ("Sonraki preset");
 
+    modifiedLabel.setJustificationType (juce::Justification::centred);
+    modifiedLabel.setColour (juce::Label::textColourId, juce::Colours::orange);
+    modifiedLabel.setFont (juce::FontOptions (18.0f, juce::Font::bold));
+    modifiedLabel.setTooltip ("Preset degistirildi, kaydedilmedi");
+
+    addAndMakeVisible (previousButton);
+    addAndMakeVisible (nextButton);
+    addAndMakeVisible (modifiedLabel);
     addAndMakeVisible (presetBox);
     addAndMakeVisible (saveButton);
     addAndMakeVisible (deleteButton);
 
     manager.addChangeListener (this);
     refresh();
+    startTimerHz (5);
 }
 
 PresetBar::~PresetBar()
 {
+    stopTimer();
     manager.removeChangeListener (this);
+}
+
+void PresetBar::timerCallback()
+{
+    const auto text = manager.isModified() ? "*" : "";
+    if (modifiedLabel.getText() != text)
+        modifiedLabel.setText (text, juce::dontSendNotification);
+}
+
+void PresetBar::step (int direction)
+{
+    if (const auto result = manager.loadAdjacent (direction); result.failed())
+        showError (result.getErrorMessage());
 }
 
 void PresetBar::resized()
 {
     auto area = getLocalBounds();
+    previousButton.setBounds (area.removeFromLeft (26));
+    area.removeFromLeft (2);
+    nextButton.setBounds (area.removeFromLeft (26));
+    area.removeFromLeft (6);
     deleteButton.setBounds (area.removeFromRight (50));
     area.removeFromRight (6);
     saveButton.setBounds (area.removeFromRight (70));
-    area.removeFromRight (6);
+    area.removeFromRight (4);
+    modifiedLabel.setBounds (area.removeFromRight (14));
+    area.removeFromRight (2);
     presetBox.setBounds (area);
 }
 
@@ -65,10 +98,7 @@ void PresetBar::refresh()
     // Ayni ad hem factory hem kullanicida olabilir: kullanici preset'ini tercih et
     // (kaydedilen preset'in adi gecerli preset olur).
     const auto& current = manager.getCurrentPresetName();
-    int selectedId = 0;
-    for (size_t i = 0; i < presets.size(); ++i)
-        if (presets[i].name == current)
-            selectedId = (int) i + 1;
+    const auto selectedId = manager.indexOfCurrent (presets) + 1;
 
     presetBox.setSelectedId (selectedId, juce::dontSendNotification);
     if (selectedId == 0 && current.isNotEmpty())
@@ -76,6 +106,7 @@ void PresetBar::refresh()
 
     const auto* selected = currentPreset();
     deleteButton.setEnabled (selected != nullptr && ! selected->isFactory);
+    timerCallback(); // "*" hemen guncellensin
 }
 
 void PresetBar::loadSelected()

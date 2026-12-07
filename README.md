@@ -138,6 +138,15 @@ her amp modeli icin en az bir tane) ve **Kullanici** preset'leri. Secmek yukler;
 (ayni ad varsa uzerine yazmayi onaylatir); **Sil** sadece kullanici preset'inde, dosyayi Geri Donusum
 Kutusu'na tasir.
 
+- **< >**: onceki/sonraki preset (listenin sonundan basa doner).
+- **\*** (turuncu): gecerli preset yuklendikten/kaydedildikten sonra degistirildi. Knob eski degerine
+  donerse kaybolur. Global ayarlar (input/output gain) saymaz. DAW projesine de yazilir.
+- **MIDI Program Change**: program N = listedeki N+1. preset (0 = ilk factory; once factory'ler, sonra
+  kullanici preset'leri alfabetik). Tum MIDI kanallari dinlenir; listede olmayan numara yok sayilir.
+  Standalone'da Options > Audio/MIDI Settings'ten MIDI girisini (or. pedal board) acin. VST3'te DAW
+  program change'i plugin'in program listesine (128 yuva, adlar = preset adlari) yollar.
+  Audio thread sadece numarayi bir atomic'e yazar; yukleme message thread'de (~50 ms icinde) olur.
+
 - Kullanici preset'leri: `%APPDATA%\MultiFX\Presets\<ad>.mfxpreset` (her biri ayri XML dosyasi;
   dosya adi = preset adi, Explorer'dan kopyalanip paylasilabilir).
 - Preset'e girenler: tum blok parametreleri, blok on/off'lari, zincir sirasi, blok ayarlari (cab IR yolu).
