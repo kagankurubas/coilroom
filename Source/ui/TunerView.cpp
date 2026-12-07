@@ -86,7 +86,8 @@ void TunerView::paint (juce::Graphics& g)
 
         g.setColour (accent);
         g.setFont (juce::FontOptions (72.0f, juce::Font::bold));
-        const auto name = hasReading ? note.getName() : juce::String ("-");
+        // Okuma yokken nota yerine uzun cizgi (em dash): kisa "-" 72 pt'de kayboluyordu.
+        const auto name = hasReading ? note.getName() : juce::String (juce::CharPointer_UTF8 ("\xe2\x80\x94"));
         g.drawText (name, area.removeFromLeft (110), juce::Justification::centredRight);
 
         if (hasReading)

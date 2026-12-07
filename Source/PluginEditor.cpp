@@ -66,6 +66,8 @@ void MultiFxEditor::setTunerVisible (bool shouldShow)
 
     if (blockPanel != nullptr)
         blockPanel->setVisible (! shouldShow);
+
+    chainView.setSelectionVisible (! shouldShow);
 }
 
 void MultiFxEditor::showBlockPanel (int blockIndex)

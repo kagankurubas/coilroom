@@ -91,11 +91,23 @@ ChainView::ChainView (MultiFxProcessor& p)
 
 void ChainView::setSelectedBlock (int blockIndex)
 {
-    for (auto& tile : tiles)
-        tile->setSelected (tile->getBlockIndex() == blockIndex);
+    selectedBlock = blockIndex;
+    updateTileSelection();
 
     if (onBlockSelected != nullptr)
         onBlockSelected (blockIndex);
+}
+
+void ChainView::setSelectionVisible (bool shouldBeVisible)
+{
+    selectionVisible = shouldBeVisible;
+    updateTileSelection();
+}
+
+void ChainView::updateTileSelection()
+{
+    for (auto& tile : tiles)
+        tile->setSelected (selectionVisible && tile->getBlockIndex() == selectedBlock);
 }
 
 ChainView::~ChainView()

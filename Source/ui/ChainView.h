@@ -52,6 +52,10 @@ public:
     void setSelectedBlock (int blockIndex);
     std::function<void (int blockIndex)> onBlockSelected;
 
+    // Secili blogun cercevesini gizler/gosterir; secim korunur
+    // (Tuner acikken blok paneli gorunmedigi icin cerceve gizlenir).
+    void setSelectionVisible (bool shouldBeVisible);
+
     void paint (juce::Graphics&) override;
     void paintOverChildren (juce::Graphics&) override;
     void resized() override;
@@ -72,6 +76,10 @@ private:
     std::vector<std::unique_ptr<BlockTile>> tiles; // blok index'ine gore
     ChainOrder displayedOrder;
     int dropInsertionIndex = -1;
+    int selectedBlock = -1;
+    bool selectionVisible = true;
+
+    void updateTileSelection();
 
     static constexpr int gap = 22;
 
