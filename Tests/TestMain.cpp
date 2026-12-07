@@ -1,12 +1,22 @@
 // Tum test siniflari kendilerini statik olarak kaydeder; burada hepsi calisir.
+// Tek kategori: MultiFXTests <kategori>  (or. Robustness, Preset, Tools)
 #include <juce_core/juce_core.h>
 #include <iostream>
 
-int main()
+int main (int argc, char* argv[])
 {
     juce::UnitTestRunner runner;
     runner.setAssertOnFailure (false);
-    runner.runAllTests();
+    if (argc > 1)
+        runner.runTestsInCategory (argv[1]);
+    else
+        runner.runAllTests();
+
+    if (runner.getNumResults() == 0)
+    {
+        std::cout << "Test bulunamadi. Kategoriler: " << juce::UnitTest::getAllCategories().joinIntoString (", ") << std::endl;
+        return 1;
+    }
 
     int failures = 0;
     for (int i = 0; i < runner.getNumResults(); ++i)

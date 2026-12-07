@@ -9,9 +9,32 @@
 #include <vector>
 
 #include "chain/EffectChain.h"
+#include "blocks/AmpBlock.h"
+#include "blocks/CabBlock.h"
+#include "blocks/DelayBlock.h"
+#include "blocks/DriveBlock.h"
+#include "blocks/EqBlock.h"
+#include "blocks/GateBlock.h"
+#include "blocks/ModulationBlock.h"
+#include "blocks/ReverbBlock.h"
 
 namespace TestHelpers
 {
+    // Plugin'deki varsayilan zincir (PluginProcessor.cpp createDefaultBlocks ile ayni).
+    inline EffectChain::BlockList makeDefaultBlocks()
+    {
+        EffectChain::BlockList blocks;
+        blocks.push_back (std::make_unique<GateBlock>());
+        blocks.push_back (std::make_unique<DriveBlock>());
+        blocks.push_back (std::make_unique<AmpBlock>());
+        blocks.push_back (std::make_unique<CabBlock>());
+        blocks.push_back (std::make_unique<EqBlock>());
+        blocks.push_back (std::make_unique<ModulationBlock>());
+        blocks.push_back (std::make_unique<DelayBlock>());
+        blocks.push_back (std::make_unique<ReverbBlock>());
+        return blocks;
+    }
+
     // APVTS icin en kucuk AudioProcessor: parametreler plugin'deki ile ayni
     // yoldan (EffectChain::addParametersTo + attachParameters) olusur.
     struct ParameterHost final : juce::AudioProcessor

@@ -127,6 +127,7 @@ if(MULTIFX_BUILD_TESTS)
             Tests/EqTests.cpp
             Tests/PresetTests.cpp
             Tests/OfflineRenderTests.cpp
+            Tests/RobustnessTests.cpp
             Tools/OfflineRender/RenderCore.cpp)
 
     target_include_directories(MultiFXTests PRIVATE Source Tools/OfflineRender)

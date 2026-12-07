@@ -117,6 +117,27 @@ void CabBlock::useBuiltInImpulseResponse()
 
 void CabBlock::setPending (PendingIr&& ir, const juce::File& file, const juce::String& displayName)
 {
+    // Normalizasyonu burada, IR'in KENDI sample rate'inde yapiyoruz (JUCE'unki ile
+    // ayni olcek: enerji -> 0.125). JUCE'a birakilirsa IR once plugin'in rate'ine
+    // resample edilip SONRA normalize ediliyor: 96 kHz'de ayni enerji iki kat
+    // bant genisligine yayildigi icin gitar bandi ~3 dB yuksek cikiyordu.
+    // Normalise::no ile JUCE resample ederken kendi kazanc duzeltmesini
+    // (kaynak rate / hedef rate) uygular: ton ve seviye her rate'te ayni.
+    {
+        double sumSquares = 0.0;
+        for (int ch = 0; ch < ir.buffer.getNumChannels(); ++ch)
+        {
+            const auto* data = ir.buffer.getReadPointer (ch);
+            double channelSum = 0.0;
+            for (int i = 0; i < ir.buffer.getNumSamples(); ++i)
+                channelSum += (double) data[i] * data[i];
+            sumSquares = juce::jmax (sumSquares, channelSum);
+        }
+
+        if (sumSquares >= 1.0e-8)
+            ir.buffer.applyGain ((float) (0.125 / std::sqrt (sumSquares)));
+    }
+
     {
         const std::lock_guard<std::mutex> lock (infoMutex);
         irFile = file;
@@ -148,11 +169,11 @@ void CabBlock::applyPendingImpulseResponse() noexcept
         return;
 
     // Buffer'in sahipligi Convolution'a gecer (move): kopya/allocation yok.
-    // Normalise: farkli IR'lar arasinda seviye kabaca esit kalir.
+    // IR setPending'de (message thread) normalize edildi; bkz. orasi.
     convolution.loadImpulseResponse (std::move (pending->buffer), pending->sampleRate,
                                      juce::dsp::Convolution::Stereo::no,
                                      juce::dsp::Convolution::Trim::yes,
-                                     juce::dsp::Convolution::Normalise::yes);
+                                     juce::dsp::Convolution::Normalise::no);
     pending.reset(); // tasinmis (bos) buffer: bellek iadesi yok
     hasPending.store (false, std::memory_order_release);
 }

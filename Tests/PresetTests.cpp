@@ -3,40 +3,17 @@
 #include <juce_core/juce_core.h>
 
 #include "TestHelpers.h"
-#include "blocks/AmpBlock.h"
-#include "blocks/CabBlock.h"
-#include "blocks/DelayBlock.h"
-#include "blocks/DriveBlock.h"
-#include "blocks/EqBlock.h"
-#include "blocks/GateBlock.h"
-#include "blocks/ModulationBlock.h"
-#include "blocks/ReverbBlock.h"
 #include "preset/ChainState.h"
 #include "preset/FactoryPresets.h"
 #include "preset/PresetManager.h"
 
 namespace
 {
-    // Plugin'deki varsayilan zincir (PluginProcessor.cpp createDefaultBlocks ile ayni).
-    EffectChain::BlockList makeDefaultBlocks()
-    {
-        EffectChain::BlockList blocks;
-        blocks.push_back (std::make_unique<GateBlock>());
-        blocks.push_back (std::make_unique<DriveBlock>());
-        blocks.push_back (std::make_unique<AmpBlock>());
-        blocks.push_back (std::make_unique<CabBlock>());
-        blocks.push_back (std::make_unique<EqBlock>());
-        blocks.push_back (std::make_unique<ModulationBlock>());
-        blocks.push_back (std::make_unique<DelayBlock>());
-        blocks.push_back (std::make_unique<ReverbBlock>());
-        return blocks;
-    }
-
     // Zincir + APVTS + gecici klasorde PresetManager.
     struct Fixture
     {
         Fixture()
-            : chain (makeDefaultBlocks()),
+            : chain (TestHelpers::makeDefaultBlocks()),
               host (chain),
               directory (juce::File::getSpecialLocation (juce::File::tempDirectory)
                              .getChildFile ("MultiFXPresetTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))),

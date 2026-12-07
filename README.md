@@ -55,6 +55,18 @@ varsayilan olarak **mute** eder: pencerenin ustundeki uyari cubugundan veya ayar
 ctest --preset debug
 ```
 
+Ayrintili rapor (seviye, CPU, aliasing tablolari) icin exe'yi dogrudan calistirin; tek kategori
+icin adini verin (bos/yanlis ad verilirse kategoriler listelenir):
+
+```powershell
+.\build\vs2026\MultiFXTests_artefacts\Release\MultiFXTests.exe
+.\build\vs2026\MultiFXTests_artefacts\Release\MultiFXTests.exe Robustness
+```
+
+`RobustnessTests` tum zinciri 44.1-192 kHz ve 32-2048 buffer'da calistirir: cikis sonlu/sinirli,
+her cagrida farkli buffer boyutu ayni sonucu verir, sample rate degisince ton (amp/drive/EQ),
+delay suresi (ms) ve reverb sonumu ayni kalir, calisirken yeniden prepare eski state birakmaz.
+
 ## Sinyal akisi
 
 ```
@@ -183,6 +195,8 @@ Kontroller: Type, Decay (RT60, 0.2-20 sn), Pre-Delay, Tone (kuyrugun tizi), Low 
 Varsayilan IR filtrelerden uretilmis basit bir 4x12 taklididir; gercekci ses icin panelden
 **IR Yukle...** ile mono bir cab IR'i (WAV/AIFF/FLAC, en fazla 1 sn) secin. Dosya yolu proje
 state'ine kaydedilir; dosya tasinirsa dahili IR'a dusulur.
+IR'lar yuklenirken kendi sample rate'lerinde normalize edilir (enerji sabit): ayni IR 44.1 ve
+96 kHz'de ayni seviyede ve tonda calar.
 
 ## Yeni blok eklemek
 
