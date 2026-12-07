@@ -125,9 +125,11 @@ if(MULTIFX_BUILD_TESTS)
             Tests/PerformanceTests.cpp
             Tests/OutputLimiterTests.cpp
             Tests/EqTests.cpp
-            Tests/PresetTests.cpp)
+            Tests/PresetTests.cpp
+            Tests/OfflineRenderTests.cpp
+            Tools/OfflineRender/RenderCore.cpp)
 
-    target_include_directories(MultiFXTests PRIVATE Source)
+    target_include_directories(MultiFXTests PRIVATE Source Tools/OfflineRender)
 
     target_compile_definitions(MultiFXTests
         PRIVATE
@@ -143,4 +145,32 @@ if(MULTIFX_BUILD_TESTS)
             juce::juce_recommended_warning_flags)
 
     add_test(NAME MultiFXTests COMMAND MultiFXTests)
+endif()
+
+# Offline render araci: DI wav -> her amp modeli (varsayilan ayarlar) -> Renders/*.wav + rapor.
+option(MULTIFX_BUILD_TOOLS "Offline render aracini (MultiFXRender) derle" ON)
+
+if(MULTIFX_BUILD_TOOLS)
+    juce_add_console_app(MultiFXRender PRODUCT_NAME "MultiFXRender")
+
+    target_sources(MultiFXRender
+        PRIVATE
+            ${MULTIFX_CORE_SOURCES}
+            Tools/OfflineRender/RenderCore.cpp
+            Tools/OfflineRender/RenderMain.cpp)
+
+    target_include_directories(MultiFXRender PRIVATE Source Tools/OfflineRender)
+
+    target_compile_definitions(MultiFXRender
+        PRIVATE
+            JUCE_WEB_BROWSER=0
+            JUCE_USE_CURL=0)
+
+    target_link_libraries(MultiFXRender
+        PRIVATE
+            juce::juce_audio_processors
+            juce::juce_audio_formats
+            juce::juce_dsp
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
 endif()

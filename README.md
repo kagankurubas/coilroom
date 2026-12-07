@@ -97,6 +97,28 @@ kayitta olmayan parametreler varsayilana doner (JUCE bunlari oldugu degerde bira
 aninda henuz yazilmamis bloklar (sadece `_enabled` parametresi kayitli, ya da hic yok) kapali
 gelir. Boylece eski bir kaydin sesi, sonradan eklenen bir efekt yuzunden degismez.
 
+## Offline render (MultiFXRender)
+
+Bir DI kaydini (gitarin islenmemis sesi) her amp modelinden **varsayilan ayarlarla** gecirir:
+plugin ile ayni `AmpBlock` + `CabBlock` kodu, ayni 64 orneklik block'lar. Ses kartsiz, gercek
+zamandan hizli; modelleri kulakla ve sayilarla karsilastirmak icin.
+
+```powershell
+cmake --build --preset release --target MultiFXRender
+.\build\vs2026\MultiFXRender_artefacts\Release\MultiFXRender.exe di.wav            # -> .\Renders\
+.\build\vs2026\MultiFXRender_artefacts\Release\MultiFXRender.exe di.wav --out X --ir cab.wav
+.\build\vs2026\MultiFXRender_artefacts\Release\MultiFXRender.exe di.wav --no-cab   # sadece amp
+```
+
+Cikti (`Renders/` git'e girmez):
+- `<di>_<Model>.wav`: 32-bit float mono (0 dBFS ustu kirpilmaz; plugin'de output limiter olurdu),
+  sonuna 0.3 sn kuyruk eklenir.
+- `<di>_<Model>.txt`: RMS, peak, crest factor, spektral merkez ("parlaklik") ve 7 bantta enerji dagilimi.
+- `<di>_ozet.txt`: hepsi tek tabloda (konsola da yazilir). Stereo DI'de sadece 1. kanal kullanilir.
+
+Kod `Tools/OfflineRender/` altinda; `RenderCore` testlerde de derlenir (`OfflineRenderTests`).
+Hedefi kapatmak: `-DMULTIFX_BUILD_TOOLS=OFF`.
+
 ## Preset'ler
 
 Editorun sag ustundeki secici: **Factory** (kodda tanimli, salt okunur; `Source/preset/FactoryPresets.cpp`,

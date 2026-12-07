@@ -29,3 +29,6 @@ CMakeFiles/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Offline render ciktilari
+/Renders/
