@@ -190,6 +190,14 @@ gosterir: esigi, calmazken cubugun hemen ustune ayarlayin.
 Ping-Pong ve Trails. Sure degisince okuma noktasi hiz sinirli kayar (tape benzeri pitch
 kaymasi, tik yok). Kapali ve kuyrugu sonmus delay CPU harcamaz.
 
+**Tempo senkronu:** Sync kapaliyken sure Time knob'u (ms). Sync acikken sure = Division
+(1/2, 1/4., 1/4, 1/4T, 1/8., 1/8, 1/8T, 1/16., 1/16) x tempo. Tempo DAW'dan gelir
+(`AudioPlayHead`, processBlock'ta okunur); DAW tempo vermiyorsa (Standalone) BPM knob'u
+kullanilir. Kullanilmayan knob'lar soluk gorunur. Paneldeki **TAP** dugmesi (en az iki vurus,
+son 4 araligin ortalamasi; 2 sn ara ya da %35'ten buyuk degisim yeni seri baslatir) BPM'i,
+Sync kapaliysa Time'i da ayarlar. Altindaki yazi kullanilan sureyi ve tempo kaynagini gosterir.
+DAW'da tempo degisince sure, knob cevrilmis gibi kayarak yeni degere gider. `TempoTests`.
+
 ## EQ
 
 `EqBlock` (`Source/eq/GuitarEq.*`), varsayilan yeri cab'in arkasi. 5 bant, RBJ biquad'lar:

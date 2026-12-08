@@ -75,7 +75,7 @@ void MultiFxEditor::showBlockPanel (int blockIndex)
     setTunerVisible (false); // blok secmek tuner'i kapatir
 
     // Parametreyle ifade edilemeyen bloga ozel kontroller (bkz. BlockExtras.cpp).
-    auto extra = createBlockExtra (processorRef.getChain().getBlock (blockIndex));
+    auto extra = createBlockExtra (processorRef.getChain().getBlock (blockIndex), processorRef.getValueTreeState());
 
     blockPanel = std::make_unique<BlockParameterPanel> (processorRef, blockIndex,
                                                         std::move (extra.component), extra.label, extra.width);

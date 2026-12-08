@@ -1,5 +1,7 @@
 #include "blocks/DelayBlock.h"
 
+#include "tempo/NoteDivision.h"
+
 namespace
 {
     float readOr (const std::atomic<float>* source, float fallback) noexcept
@@ -30,6 +32,31 @@ DelayBlock::DelayBlock()
 {
 }
 
+float DelayBlock::computeTimeMs (bool sync, float timeMs, int division, double parameterBpm, double hostTempo) noexcept
+{
+    const auto ms = sync ? NoteDivision::toMs (division, hostTempo > 0.0 ? hostTempo : parameterBpm)
+                         : (double) timeMs;
+    return (float) juce::jlimit (20.0, (double) EchoDelay::maxTimeMs, ms);
+}
+
+bool DelayBlock::isSynced() const noexcept
+{
+    return readOr (parameterSources.sync, 0.0f) >= 0.5f;
+}
+
+bool DelayBlock::isParameterRelevant (const juce::String& parameterId) const
+{
+    const auto synced = isSynced();
+
+    if (parameterId == makeParameterId ("time").getParamID())
+        return ! synced;
+    if (parameterId == makeParameterId ("division").getParamID())
+        return synced;
+    if (parameterId == makeParameterId ("bpm").getParamID())
+        return synced && getHostTempo() <= 0.0; // host tempo verince BPM knob'u kullanilmaz
+    return true;
+}
+
 //==============================================================================
 void DelayBlock::addParameters (juce::AudioProcessorParameterGroup& group)
 {
@@ -38,6 +65,13 @@ void DelayBlock::addParameters (juce::AudioProcessorParameterGroup& group)
     group.addChild (std::make_unique<juce::AudioParameterFloat> (
         makeParameterId ("time"), "Delay Time",
         skewed (20.0f, EchoDelay::maxTimeMs, 1.0f, 400.0f), defaults.timeMs, withUnit ("ms", 0)));
+    group.addChild (std::make_unique<juce::AudioParameterBool> (
+        makeParameterId ("sync"), "Delay Sync", false));
+    group.addChild (std::make_unique<juce::AudioParameterChoice> (
+        makeParameterId ("division"), "Delay Division", NoteDivision::names(), NoteDivision::defaultIndex));
+    group.addChild (std::make_unique<juce::AudioParameterFloat> (
+        makeParameterId ("bpm"), "Delay BPM",
+        juce::NormalisableRange<float> (40.0f, 240.0f, 0.1f), 120.0f, withUnit ("BPM", 1)));
     group.addChild (std::make_unique<juce::AudioParameterFloat> (
         makeParameterId ("feedback"), "Delay Feedback",
         juce::NormalisableRange<float> (0.0f, EchoDelay::maxFeedback * 100.0f, 0.5f), defaults.feedback * 100.0f,
@@ -67,19 +101,24 @@ void DelayBlock::attachParameters (juce::AudioProcessorValueTreeState& state)
     };
 
     bindParameters ({ get ("time"), get ("feedback"), get ("mix"), get ("lowcut"), get ("highcut"),
-                      get ("pingpong"), get ("trails") });
+                      get ("pingpong"), get ("trails"), get ("sync"), get ("division"), get ("bpm") });
 }
 
 EchoDelay::Settings DelayBlock::readSettings() const noexcept
 {
     EchoDelay::Settings settings;
-    settings.timeMs    = readOr (parameterSources.timeMs,          settings.timeMs);
+    settings.timeMs    = computeTimeMs (isSynced(),
+                                        readOr (parameterSources.timeMs, settings.timeMs),
+                                        juce::roundToInt (readOr (parameterSources.division, (float) NoteDivision::defaultIndex)),
+                                        readOr (parameterSources.bpm, 120.0f),
+                                        getHostTempo());
     settings.feedback  = readOr (parameterSources.feedbackPercent, settings.feedback * 100.0f) * 0.01f;
     settings.mix       = readOr (parameterSources.mixPercent,      settings.mix * 100.0f) * 0.01f;
     settings.lowCutHz  = readOr (parameterSources.lowCutHz,        settings.lowCutHz);
     settings.highCutHz = readOr (parameterSources.highCutHz,       settings.highCutHz);
     settings.pingPong  = readOr (parameterSources.pingPong, settings.pingPong ? 1.0f : 0.0f) >= 0.5f;
     settings.trails    = readOr (parameterSources.trails,   settings.trails   ? 1.0f : 0.0f) >= 0.5f;
+    effectiveTimeMs.store (settings.timeMs, std::memory_order_relaxed);
     return settings;
 }
 

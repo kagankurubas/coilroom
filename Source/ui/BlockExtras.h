@@ -1,5 +1,6 @@
 #pragma once
 
+#include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "chain/EffectBlock.h"
@@ -13,4 +14,4 @@ struct BlockExtra
     int width = 0;
 };
 
-BlockExtra createBlockExtra (EffectBlock& block);
+BlockExtra createBlockExtra (EffectBlock& block, juce::AudioProcessorValueTreeState& state);

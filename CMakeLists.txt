@@ -80,7 +80,8 @@ target_sources(MultiFX
         Source/ui/IrLoaderView.cpp
         Source/ui/LevelMeter.cpp
         Source/ui/PresetBar.cpp
-        Source/ui/TunerView.cpp)
+        Source/ui/TunerView.cpp
+        Source/ui/TapTempoView.cpp)
 
 target_include_directories(MultiFX PRIVATE Source)
 
@@ -123,6 +124,7 @@ if(MULTIFX_BUILD_TESTS)
             Tests/DelayTests.cpp
             Tests/ModulationTests.cpp
             Tests/ChorusTests.cpp
+            Tests/TempoTests.cpp
             Tests/ReverbTests.cpp
             Tests/DriveTests.cpp
             Tests/StateMigrationTests.cpp

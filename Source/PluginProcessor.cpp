@@ -183,6 +183,17 @@ void MultiFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     inputGain.process (buffer.getWritePointer (0), numSamples);
     inputMeter.pushPeak (buffer.getMagnitude (0, 0, numSamples));
 
+    // Host tempo'su (delay sync). getPosition() processBlock icinden cagrilmak
+    // icin tasarlanmis: lock/allocation yok. Standalone'da play head yok -> 0.
+    double hostBpm = 0.0;
+    if (auto* currentPlayHead = getPlayHead())
+        if (const auto position = currentPlayHead->getPosition())
+            if (const auto bpm = position->getBpm())
+                hostBpm = *bpm;
+
+    for (int i = 0; i < chain.getNumBlocks(); ++i)
+        chain.getBlock (i).setHostTempo (hostBpm);
+
     // Zincir mono baslar, cikisi her zaman ilk 2 kanala yazar (mono -> stereo dahil).
     chain.process (buffer);
 
