@@ -65,7 +65,8 @@ icin adini verin (bos/yanlis ad verilirse kategoriler listelenir):
 
 **CI:** `.github/workflows/ci.yml` her push/pull request'te GitHub'in Windows runner'inda Release
 build alir ve tum test'leri calistirir. Basarili run'larin sayfasinda build edilen VST3 + Standalone
-"artifact" olarak indirilebilir (14 gun saklanir).
+"artifact" olarak indirilebilir (14 gun saklanir). CI, Ninja + sccache kullanir: derlenmis dosyalar
+run'lar arasinda onbellekte tutulur, sadece degisen kaynaklar yeniden derlenir.
 
 `RobustnessTests` tum zinciri 44.1-192 kHz ve 32-2048 buffer'da calistirir: cikis sonlu/sinirli,
 her cagrida farkli buffer boyutu ayni sonucu verir, sample rate degisince ton (amp/drive/EQ),
