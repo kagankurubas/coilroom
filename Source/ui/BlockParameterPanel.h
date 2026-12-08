@@ -10,7 +10,12 @@
 //   digerleri -> rotary knob.
 // Blogun parametreleri "<blockId>_" onekiyle bulunur ("_enabled" haric; o
 // zincir kutucugunda). Yeni bloklar boylece ek UI kodu olmadan gorunur.
-class BlockParameterPanel final : public juce::Component
+//
+// Blok bir parametreyi secili tipte kullanmiyorsa (EffectBlock::isParameterRelevant,
+// or. Mod=Rotary iken Rate/Mix) kontrol soluk ve devre disi gosterilir; 5 Hz
+// timer tip degisimini izler.
+class BlockParameterPanel final : public juce::Component,
+                                  private juce::Timer
 {
 public:
     // extraComponent: parametreyle ifade edilemeyen bir kontrol (or. IR dosya
@@ -28,11 +33,15 @@ private:
         std::unique_ptr<juce::Component> component;
         std::unique_ptr<juce::Label> label;
         int width = 0;
+        juce::String parameterId; // ozel bilesende bos
     };
+
+    void timerCallback() override;
 
     void addControlFor (juce::RangedAudioParameter&, const juce::String& blockName,
                         juce::AudioProcessorValueTreeState&);
 
+    const EffectBlock& block;
     juce::String title;
     std::vector<Control> controls;
 

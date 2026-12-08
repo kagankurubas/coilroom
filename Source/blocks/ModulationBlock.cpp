@@ -34,9 +34,22 @@ void ModulationBlock::addParameters (juce::AudioProcessorParameterGroup& group)
     group.addChild (std::make_unique<juce::AudioParameterChoice> (makeParameterId ("type"), "Mod Type", typeNames, 0));
     group.addChild (std::make_unique<juce::AudioParameterChoice> (makeParameterId ("speed"), "Mod Speed",
                                                                   juce::StringArray { "Slow", "Fast" }, defaults.fast ? 1 : 0));
+
+    // Chorus LFO hizi. Skew: knob'un ortasi 1 Hz (yavas ayarlar hassas).
+    juce::NormalisableRange<float> rateRange (0.1f, 5.0f, 0.01f);
+    rateRange.setSkewForCentre (1.0f);
+    group.addChild (std::make_unique<juce::AudioParameterFloat> (
+        makeParameterId ("rate"), "Mod Rate", rateRange, defaults.rateHz,
+        juce::AudioParameterFloatAttributes()
+            .withLabel ("Hz")
+            .withStringFromValueFunction ([] (float value, int) { return juce::String (value, 2) + " Hz"; })));
+
     group.addChild (std::make_unique<juce::AudioParameterFloat> (
         makeParameterId ("depth"), "Mod Depth", juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f),
         defaults.depth * 100.0f, percent()));
+    group.addChild (std::make_unique<juce::AudioParameterFloat> (
+        makeParameterId ("mix"), "Mod Mix", juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f),
+        defaults.mix * 100.0f, percent()));
 }
 
 void ModulationBlock::attachParameters (juce::AudioProcessorValueTreeState& state)
@@ -48,15 +61,30 @@ void ModulationBlock::attachParameters (juce::AudioProcessorValueTreeState& stat
         return value;
     };
 
-    bindParameters ({ get ("type"), get ("speed"), get ("depth") });
+    bindParameters ({ get ("type"), get ("speed"), get ("depth"), get ("rate"), get ("mix") });
+}
+
+bool ModulationBlock::isParameterRelevant (const juce::String& parameterId) const
+{
+    const auto prefix = getId() + "_";
+    if (! parameterId.startsWith (prefix))
+        return true;
+
+    const auto suffix = parameterId.substring (prefix.length());
+    if (suffix == "type")
+        return true;
+
+    return effects[(size_t) readRequestedType()].effect->usesParameter (suffix);
 }
 
 //==============================================================================
 ModulationControls ModulationBlock::readControls() const noexcept
 {
     ModulationControls controls;
-    controls.fast  = readOr (parameterSources.speed, controls.fast ? 1.0f : 0.0f) >= 0.5f;
-    controls.depth = readOr (parameterSources.depthPercent, controls.depth * 100.0f) * 0.01f;
+    controls.fast   = readOr (parameterSources.speed, controls.fast ? 1.0f : 0.0f) >= 0.5f;
+    controls.depth  = readOr (parameterSources.depthPercent, controls.depth * 100.0f) * 0.01f;
+    controls.rateHz = readOr (parameterSources.rateHz, controls.rateHz);
+    controls.mix    = readOr (parameterSources.mixPercent, controls.mix * 100.0f) * 0.01f;
     return controls;
 }
 

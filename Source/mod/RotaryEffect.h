@@ -31,6 +31,11 @@ public:
     void setControls (const ModulationControls&) noexcept override;
     void process (const juce::dsp::AudioBlock<float>& stereoBlock) noexcept override;
 
+    bool usesParameter (const juce::String& suffix) const override
+    {
+        return suffix == "speed" || suffix == "depth";
+    }
+
     // Test/teshis icin (audio thread degeri).
     float getHornSpeedHz() const noexcept { return (float) horn.speedHz; }
     float getDrumSpeedHz() const noexcept { return (float) drum.speedHz; }

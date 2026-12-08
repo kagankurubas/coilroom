@@ -53,6 +53,15 @@ namespace
                 { "amp_model", 3.0f }, { "amp_gain", 7.0f }, { "amp_bass", 6.0f }, { "amp_mid", 4.0f }, { "amp_treble", 6.0f },
                 { "eq_lowcut", 80.0f }, { "eq_mid_freq", 500.0f }, { "eq_mid_gain", -3.0f }, { "eq_highcut", 8000.0f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 0.8f }, { "reverb_mix", 10.0f } } },
+
+            // Yeni factory preset'ler SONA: MIDI Program Change numaralari kaymasin.
+            { "Clean - Chorus",
+              { "gate", "amp", "cab", "mod", "delay", "reverb" },
+              { { "gate_threshold", -70.0f },
+                { "amp_model", 0.0f }, { "amp_gain", 3.0f }, { "amp_treble", 6.0f },
+                { "mod_type", 1.0f }, { "mod_rate", 0.8f }, { "mod_depth", 60.0f }, { "mod_mix", 50.0f },
+                { "delay_time", 420.0f }, { "delay_feedback", 20.0f }, { "delay_mix", 12.0f },
+                { "reverb_type", 1.0f }, { "reverb_decay", 2.2f }, { "reverb_mix", 20.0f } } },
         };
     }
 }

@@ -57,6 +57,7 @@ set(MULTIFX_CORE_SOURCES
     Source/eq/GuitarEq.cpp
     Source/mod/ModulationEffects.cpp
     Source/mod/RotaryEffect.cpp
+    Source/mod/ChorusEffect.cpp
     Source/preset/ChainState.cpp
     Source/preset/FactoryPresets.cpp
     Source/preset/PresetManager.cpp
@@ -121,6 +122,7 @@ if(MULTIFX_BUILD_TESTS)
             Tests/GateTests.cpp
             Tests/DelayTests.cpp
             Tests/ModulationTests.cpp
+            Tests/ChorusTests.cpp
             Tests/ReverbTests.cpp
             Tests/DriveTests.cpp
             Tests/StateMigrationTests.cpp

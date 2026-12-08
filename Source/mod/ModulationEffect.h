@@ -5,15 +5,17 @@
 #include <memory>
 #include <vector>
 
-// Modulation blogundaki tum efekt tiplerinin (rotary; ileride chorus,
-// flanger, phaser) paylastigi kontroller.
+// Modulation blogundaki tum efekt tiplerinin (rotary, chorus; ileride
+// flanger, phaser) paylastigi kontroller. Her tip kendi kullandiklarini okur
+// (bkz. usesParameter).
 struct ModulationControls
 {
-    bool  fast  = false; // rotary: Slow/Fast
-    float depth = 0.8f;  // 0..1
-    // Mix bilerek yok: rotary'de dry ile Doppler'li sesi karistirmak chorus/
-    // flanger benzeri sondurmeler uretir. Chorus eklenince (orada anlamli)
-    // yeni bir parametre olarak eklenecek.
+    bool  fast   = false; // rotary: Slow/Fast
+    float depth  = 0.8f;  // 0..1 (rotary, chorus)
+    float rateHz = 0.8f;  // chorus LFO hizi
+    float mix    = 0.5f;  // chorus: 0 = dry, 1 = sadece wet
+    // Rotary'de Mix bilerek yok: dry ile Doppler'li sesi karistirmak chorus/
+    // flanger benzeri sondurmeler uretir.
 };
 
 // Modulation efekti interface'i (AmpModel ile ayni fikir). Efektler her zaman
@@ -36,6 +38,10 @@ public:
 
     // 2 kanal, in-place.
     virtual void process (const juce::dsp::AudioBlock<float>& stereoBlock) noexcept = 0;
+
+    // Bu tip, blogun "<id>_<suffix>" parametresini kullaniyor mu? UI kullanilmayan
+    // knob'lari soluk gosterir. Message thread (audio thread'de cagrilmaz).
+    virtual bool usesParameter (const juce::String& suffix) const = 0;
 };
 
 struct ModulationEffectEntry

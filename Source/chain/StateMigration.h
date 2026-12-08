@@ -7,6 +7,8 @@
 // Kayitli bir state'i (APVTS agaci), yuklemeden ONCE bugunku parametre setine
 // uyarlar. Message thread'de, replaceState'ten once cagrilir.
 //
+// 0. Bugun olmayan (silinmis/bilinmeyen) parametreler agactan atilir.
+//
 // 1. Kayitta olmayan parametreler VARSAYILAN degerle eklenir. (JUCE'un
 //    replaceState'i eksik parametreyi oldugu degerde birakir: ayni state'i
 //    yuklemek, o anki ayarlara gore farkli sonuc verirdi.)

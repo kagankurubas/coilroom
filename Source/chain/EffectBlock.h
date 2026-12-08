@@ -64,6 +64,15 @@ public:
     virtual bool handlesOwnBypass() const noexcept { return false; }
     virtual void setEnabled (bool shouldBeEnabled) noexcept { juce::ignoreUnused (shouldBeEnabled); }
 
+    // Tip secen bloklarda (Mod) bazi parametreler secili tipte kullanilmaz;
+    // UI onlari soluk gosterir. parameterId tam ID'dir ("mod_rate").
+    // Message thread; parametre degerlerini atomic'lerden okur.
+    virtual bool isParameterRelevant (const juce::String& parameterId) const
+    {
+        juce::ignoreUnused (parameterId);
+        return true;
+    }
+
     // Parametre OLMAYAN ayarlar (or. yuklenen IR dosyasinin yolu) icin.
     // Host state kaydederken/yuklerken cagrilir: message thread ya da host'un
     // baska bir thread'i, ama ASLA audio thread. Eski projelerde blockState

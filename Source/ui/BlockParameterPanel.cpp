@@ -3,8 +3,8 @@
 BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int blockIndex,
                                           std::unique_ptr<juce::Component> extraComponent,
                                           const juce::String& extraLabel, int extraWidth)
+    : block (processor.getChain().getBlock (blockIndex))
 {
-    const auto& block = processor.getChain().getBlock (blockIndex);
     title = block.getName();
 
     if (extraComponent != nullptr)
@@ -28,6 +28,26 @@ BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int block
         if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (parameter))
             if (ranged->getParameterID().startsWith (prefix) && ranged->getParameterID() != enabledId)
                 addControlFor (*ranged, block.getName(), processor.getValueTreeState());
+
+    timerCallback();
+    startTimerHz (5);
+}
+
+void BlockParameterPanel::timerCallback()
+{
+    for (auto& control : controls)
+    {
+        if (control.parameterId.isEmpty())
+            continue;
+
+        const auto relevant = block.isParameterRelevant (control.parameterId);
+        if (control.component->isEnabled() != relevant)
+        {
+            control.component->setEnabled (relevant);
+            control.component->setAlpha (relevant ? 1.0f : 0.35f);
+            control.label->setAlpha (relevant ? 1.0f : 0.35f);
+        }
+    }
 }
 
 void BlockParameterPanel::addControlFor (juce::RangedAudioParameter& parameter, const juce::String& blockName,
@@ -35,6 +55,7 @@ void BlockParameterPanel::addControlFor (juce::RangedAudioParameter& parameter, 
 {
     const auto id = parameter.getParameterID();
     Control control;
+    control.parameterId = id;
 
     if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (&parameter))
     {

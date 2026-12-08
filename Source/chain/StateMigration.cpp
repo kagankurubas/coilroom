@@ -63,6 +63,17 @@ void StateMigration::prepareForLoad (juce::ValueTree& state,
             blocksToDisable.add (enabledId);
     }
 
+    // 0. Bugun olmayan parametreler atilir. APVTS bilinmeyen PARAM'lari agacta
+    //    tasir ve bir sonraki kayda geri yazar; ayni ID ileride yeniden
+    //    eklenirse eski deger "dirilirdi" (varsayilan yerine).
+    for (int i = state.getNumChildren(); --i >= 0;)
+    {
+        const auto child = state.getChild (i);
+        if (child.hasType (paramTag)
+            && parameters.getParameter (child.getProperty (idProperty).toString()) == nullptr)
+            state.removeChild (i, nullptr);
+    }
+
     // 1. Eksik parametreler varsayilanla.
     for (auto* parameter : parameters.processor.getParameters())
         if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (parameter))

@@ -6,7 +6,7 @@
 
 #include <atomic>
 
-// Modulation blogu: tip secici (su an Rotary) + ortak kontroller.
+// Modulation blogu: tip secici (Rotary, Chorus) + ortak kontroller.
 // AmpBlock ile ayni duzen: tum tipler prepare'de hazirlanir, sadece aktif olan
 // islenir; tip degisimi TransitionFader ile kis-degistir-ac.
 class ModulationBlock final : public EffectBlock
@@ -23,11 +23,16 @@ public:
 
     bool producesStereo() const noexcept override { return true; }
 
+    // "mod_type" hep; digerleri secili tipin usesParameter()'ina gore.
+    bool isParameterRelevant (const juce::String& parameterId) const override;
+
     struct ParameterSources
     {
         const std::atomic<float>* type         = nullptr;
         const std::atomic<float>* speed        = nullptr; // choice: 0 = Slow, 1 = Fast
         const std::atomic<float>* depthPercent = nullptr;
+        const std::atomic<float>* rateHz       = nullptr; // chorus
+        const std::atomic<float>* mixPercent   = nullptr; // chorus
     };
 
     void bindParameters (const ParameterSources& sources) noexcept { parameterSources = sources; }

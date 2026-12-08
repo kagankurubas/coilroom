@@ -112,6 +112,8 @@ Kontroller: Type, Gain, Tone, Level (0-10). Level 5 = bypass seviyesi (`DriveTes
 kayitta olmayan parametreler varsayilana doner (JUCE bunlari oldugu degerde birakir) ve kayit
 aninda henuz yazilmamis bloklar (sadece `_enabled` parametresi kayitli, ya da hic yok) kapali
 gelir. Boylece eski bir kaydin sesi, sonradan eklenen bir efekt yuzunden degismez.
+Bugun olmayan parametreler de agactan atilir: APVTS bilinmeyen `PARAM`'lari tasiyip sonraki kayda
+geri yazar; ayni ID ileride yeniden eklenirse eski deger varsayilanin yerine gecerdi.
 
 ## Offline render (MultiFXRender)
 
@@ -198,11 +200,22 @@ islenen sesin egriyle ayni oldugunu olcer. Knob'lar 30 ms'de kaymadan yeni ayara
 
 ## Mod (Modulation)
 
-`ModulationBlock` tip secer (`Source/mod/`, `ModulationEffect` interface'i). Su an tek tip:
+`ModulationBlock` tip secer (`Source/mod/`, `ModulationEffect` interface'i). Secili tipte
+kullanilmayan knob'lar panelde soluk ve devre disi gorunur (`EffectBlock::isParameterRelevant`).
+
 **Rotary** (Leslie tipi donen hoparlor): 800 Hz crossover, horn ve drum rotorlari icin Doppler
 (kesirli delay) + yon bagli seviye dalgalanmasi, iki mikrofonla stereo, Slow/Fast arasi
-ivmelenme (horn hizli, drum agir). Rotary'de bilerek Mix yok: dry ile Doppler'li sesi
-karistirmak chorus benzeri sondurmeler uretir; Mix, Chorus eklenince gelecek. Yeni tip: `createModulationEffects()` listesinin SONUNA.
+ivmelenme (horn hizli, drum agir). Kontroller: Speed, Depth. Rotary'de bilerek Mix yok: dry ile
+Doppler'li sesi karistirmak chorus benzeri sondurmeler uretir.
+
+**Chorus** (`ChorusEffect`): sinyalin 4-10 ms arasinda gezen gecikmeli kopyasi dry ile karisir.
+Base 7 ms, Depth %100'de +-3 ms; LFO sinus, Rate 0.1-5 Hz. Sol ve sag ayni tampondan, LFO fazlari
+90 derece farkli okunur (stereo genislik, mono'da kayip yok). Mix esit guc (equal-power):
+%0 dry, %50 klasik chorus, %100 sadece wet (vibrato). Depth ve Mix yumusatilir (tik yok).
+`ChorusTests` gecikme egrisini (4.00-10.00 ms, 44.1/48/96 kHz), Rate periyodunu, seviyeyi
+(+-1.5 dB) ve tiksiz ayar degisimini olcer. Factory preset: "Clean - Chorus".
+
+Yeni tip: `createModulationEffects()` listesinin SONUNA (tip index'i state'e girer).
 
 ## Reverb
 

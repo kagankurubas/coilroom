@@ -93,6 +93,36 @@ public:
             expectEquals (host.get ("mod_enabled"), 0.0f);
             expectEquals (host.get ("drive_enabled"), 1.0f);
         }
+
+        beginTest ("Chorus oncesi Mod kaydi: Rate/Mix varsayilan (0.8 Hz, %50), tip Rotary kalir");
+        {
+            auto chain = makeChain();
+            TestHelpers::ParameterHost host (chain);
+            host.set ("mod_mix", 100.0f);
+            host.set ("mod_rate", 4.0f);
+
+            auto state = makeState ({ { "mod_enabled", 1.0f }, { "mod_type", 0.0f }, { "mod_speed", 1.0f }, { "mod_depth", 60.0f } });
+            StateMigration::prepareForLoad (state, host.state, chain);
+            host.state.replaceState (state);
+
+            expectEquals (host.get ("mod_type"), 0.0f);
+            expectEquals (host.get ("mod_mix"), 50.0f);
+            expectWithinAbsoluteError (host.get ("mod_rate"), 0.8f, 0.01f);
+        }
+
+        beginTest ("Bilinmeyen (eski/silinmis) parametre agactan atilir, sonraki kayda tasinmaz");
+        {
+            auto chain = makeChain();
+            TestHelpers::ParameterHost host (chain);
+
+            auto state = makeState ({ { "mod_enabled", 1.0f }, { "mod_depth", 60.0f }, { "mod_feedback", 75.0f } });
+            StateMigration::prepareForLoad (state, host.state, chain);
+            expect (! state.getChildWithProperty ("id", "mod_feedback").isValid());
+
+            host.state.replaceState (state);
+            expect (! host.state.copyState().getChildWithProperty ("id", "mod_feedback").isValid());
+            expectEquals (host.get ("mod_depth"), 60.0f);
+        }
     }
 };
 
