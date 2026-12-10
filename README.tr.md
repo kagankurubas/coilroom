@@ -1,0 +1,133 @@
+# MultiFX
+
+**Bilgisayarınız için ücretsiz gitar amfisi ve efektleri.** Gitarınızı ses kartına takın,
+MultiFX'i açın ve çalın: amfiler, pedallar, kabinler, chorus, delay, reverb ve tuner tek bir
+pencerede. Abonelik yok, reklam yok, hesap açmak yok. Sonsuza kadar ücretsiz.
+
+[English](README.md) · [Yapay zekâdan ton isteyin](docs/PRESET_PROMPT.md) ·
+[Paylaşılan sesler](presets/README.md) · [Geliştiriciler için](CONTRIBUTING.md)
+
+> MultiFX henüz genç (sürüm 0.1) ve Windows'ta çalışıyor. Şimdiden iyi çalıyor, özenle test
+> ediliyor ve gelişmeye devam ediyor.
+
+## İçinde neler var
+
+- **Amfiler:** Clean, Blues, Crunch ve Metal.
+- **Pedallar:** Overdrive, Distortion ve Boost.
+- **Kabin:** yerleşik bir hoparlör kabini ya da kendi kabin dosyalarınız (impulse response).
+- Tonunuzu şekillendiren **EQ**; ne yaptığınızı gösteren bir eğriyle.
+- **Chorus** ve **Rotary** (orglardaki dönen hoparlörün dalgalanan sesi).
+- Şarkının temposunu takip edebilen, **TAP** düğmeli **Delay**.
+- **Reverb:** Room, Hall ve Vintage.
+- **Tuner** ve kulaklarınızı ani yüksek seslerden koruyan bir limiter.
+- **Preset'ler:** hazır sesler, kendi sesleriniz ve bir yapay zekâya kendi cümlelerinizle tarif
+  ettiğiniz sesler.
+
+Efektleri sürükleyerek istediğiniz sıraya koyun, her birini tek tıkla açıp kapatın.
+
+## Neye ihtiyacınız var
+
+- Windows 10 ya da 11 yüklü (64-bit) bir bilgisayar.
+- Bir **ses kartı** (gitarınızı taktığınız, USB ile bağlanan küçük kutu); tercihen ASIO
+  sürücüsüyle. Çoğu ses kartında vardır, üreticinin sitesine bakın.
+- Ses kartına bağlı kulaklık ya da hoparlör.
+
+## Kurulum
+
+Kolay bir kurulum dosyası yolda. O zamana kadar:
+
+1. [İndirme sayfasını](https://github.com/kagankurubas/multi-effect-processor/actions) açın
+   (ücretsiz bir GitHub hesabı gerekir), yeşil tikli en yeni satıra tıklayın ve *Artifacts*
+   altındaki **MultiFX** dosyasını indirin.
+2. Zip'i açın. İçinden iki şey çıkar:
+   - **MultiFX.exe**: uygulama. İstediğiniz yere koyun (ör. masaüstü), çift tıklayın. Windows
+     uygulamayı tanımadığını söyleyebilir: **Ek bilgi** > **Yine de çalıştır**.
+   - **MultiFX.vst3**: kayıt programları (Cubase, Reaper, Studio One, ...) için plugin. Bu klasörü
+     `C:\Program Files\Common Files\VST3` içine kopyalayın, sonra kayıt programınızda yeni
+     plugin'leri taratın.
+
+## İlk sesiniz (5 dakika)
+
+1. Başlamadan önce kulaklık ya da hoparlör sesini **kısın**.
+2. **MultiFX.exe**'yi açın. Sol üstte **Options** > **Audio/MIDI Settings**:
+   - Audio device type: **ASIO**, ardından ses kartınızı seçin.
+   - Girişlerini ve çıkışlarını açın. Buffer size için **128** iyi bir başlangıç.
+3. Ayarları kapatın. Girişin susturulduğunu söyleyen bir çubuk görürseniz **Mute audio input**'u
+   kapatın. (Mikrofon ve hoparlör kullanırken feedback'e karşı koruma içindir.)
+4. Sol üstte **Gitar girisi**: gitarın takılı olduğu girişi seçin.
+5. Sağ üstteki listeden bir ses seçin, ör. **Crunch - Classic Rock**, ve çalın. Sesi yavaşça açın.
+
+Zincirdeki bir efekte tıklayınca knob'ları görünür. Sırasını değiştirmek için sürükleyin.
+
+## Sesler ve preset'ler
+
+- **Seçmek:** preset listesini ya da **<** ve **>** düğmelerini kullanın.
+- **Kendi sesinizi kaydetmek:** beğenene kadar knob'ları çevirin, **Kaydet**'e basın. Adın
+  yanındaki turuncu **\***, bir şeyi değiştirdiğinizi ama henüz kaydetmediğinizi gösterir.
+- **Yapay zekâya sormak:** bir sesi kendi cümlelerinizle tarif edin ("70'lerin sıcak blues lead
+  sesi", "en sevdiğim şarkının girişi"); Claude ya da ChatGPT gibi bir asistan preset'i sizin
+  için yazsın:
+  1. Preset listesinin yanındaki **...** > **AI prompt'unu kopyala**.
+  2. Yapay zekâ sohbetine yapıştırın ve en sona istediğiniz sesi yazın.
+  3. Cevabın tamamını kopyalayın, MultiFX'te **...** > **Panodan ice aktar**'a tıklayın ve bir ad
+     verin. Bu kadar.
+
+  MultiFX yapay zekânın preset'inde bir hata bulursa size söyler ve bir **Kopyala** düğmesi
+  sunar: bunu yapay zekâya yapıştırıp düzeltmesini isteyin. Daha fazla ipucu (İngilizce):
+  [docs/PRESET_PROMPT.md](docs/PRESET_PROMPT.md).
+- En iyi seslerinizi başkalarıyla **paylaşın** ya da onlarınkini deneyin:
+  [paylaşılan sesler](presets/README.md).
+- **Ayak kontrolcüsü:** MultiFX, MIDI Program Change mesajı aldığında preset değiştirir
+  (program 0 listedeki ilk preset'tir).
+
+## Cubase, Reaper ve diğer programlarda kayıt
+
+1. Önce MultiFX uygulamasını kapatın: ASIO sürücüsünü aynı anda tek program kullanabilir.
+2. Gitar girişinizi kaydeden bir **audio track** açın (**mono** track en kolayı).
+3. O track'e insert efekti olarak **MultiFX**'i ekleyin.
+4. Kendinizi duymak için track'in **monitor** düğmesini, kaydetmek için **record** düğmesini açın.
+
+Bilmekte fayda var:
+
+- Kayıt programınız gitarın **temiz** halini kaydeder, MultiFX sesi çalarken ekler. Bu bir
+  avantaj: kayıttan sonra sesi değiştirebilirsiniz. Farklı bölümlere farklı ses vermek için her
+  bölümü kendi MultiFX'i olan ayrı bir track'e koyun.
+- Kaydı dinlerken track'in **monitor** düğmesini kapatın; yoksa kaydı değil canlı girişi
+  duyarsınız.
+- **Stereo** track mi kullanıyorsunuz? MultiFX'teki **Gitar girisi**'ni gitarın bağlı olduğu
+  girişe ayarlayın.
+
+## Bir sorun mu var?
+
+| Sorun | Şunu deneyin |
+|---|---|
+| Hiç ses yok | Çalarken soldaki giriş göstergesi hareket ediyor mu? Etmiyorsa: **Mute audio input** kapalı mı, **Gitar girisi**'nde doğru giriş seçili mi? Göstergeler hareket ediyor ama ses yoksa: **Audio/MIDI Settings**'teki çıkışlara bakın. |
+| Efektlerle birlikte temiz gitar da duyuyorum | Ses kartınızın **direct monitoring** özelliği açık. Kapatın (ses kartındaki bir düğme ya da knob, veya kontrol yazılımı). |
+| Çıtırtı, tık ya da kesilmeler | Sağdaki çıkış göstergesi kırmızıya çıkıyor mu? **OUTPUT**'u kısın. Çıkmıyorsa buffer size'ı yükseltin (128, sonra 256) ve diğer programları kapatın. |
+| Çalmakla duymak arasında gecikme var | Buffer size'ı düşürün (64 ya da 128) ve "Windows Audio" yerine ASIO sürücüsünü kullanın. |
+| Cubase/Reaper'daki kaydım temiz çıkıyor | MultiFX track'te insert olarak durmalı; yukarıdaki kayıt bölümüne bakın. |
+| Windows uygulamayı tanımadığını söylüyor | MultiFX henüz dijital olarak imzalı değil: **Ek bilgi** > **Yine de çalıştır**. |
+
+Hâlâ takıldınız mı? Bir [issue açın](https://github.com/kagankurubas/multi-effect-processor/issues);
+ses kartınızı, buffer size'ı ve ne gördüğünüzü yazın. Sorularınızı da bekliyoruz.
+
+## Bu proje hakkında
+
+MultiFX bir tutku projesi: bir gitarist tarafından, gitaristler için yapılıyor. Amaç, hiçbir
+ücreti olmayan, kullanımı kolay ve iyi sesli bir gitar sistemi. Hep ücretsiz ve açık kaynak
+kalacak.
+
+Sırada neler var: kolay bir kurulum dosyası ve bir web sitesi, güçsüz bilgisayarlar için hafif bir
+mod, gerçek hoparlör kabinleri, sesinizle çalışan bir talkbox, yapay zekâya sesi doğrudan
+MultiFX'in içinden tarif etmek, İngilizce arayüz ve Mac ve Linux sürümleri.
+
+Yardım etmek ister misiniz? Preset paylaşmak, sorun bildirmek ve fikir önermek de katkıdır;
+programlama bilmenize gerek yok. Geliştiriciler: [CONTRIBUTING.md](CONTRIBUTING.md) ve
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (İngilizce).
+
+## Lisans
+
+MultiFX, [GNU AGPL v3](LICENSE) lisanslı özgür bir yazılımdır. Müziğinizde ve sahnede dahil her
+şey için kullanabilirsiniz. Programın değiştirilmiş bir sürümünü paylaşırsanız kaynak kodunu da
+paylaşmanız gerekir. Üçüncü taraf bileşenler ve markalar için:
+[CONTRIBUTING.md](CONTRIBUTING.md#license-and-third-party-components).
