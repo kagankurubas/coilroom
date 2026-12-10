@@ -2,14 +2,7 @@
 
 #include "preset/ChainState.h"
 #include "preset/FactoryPresets.h"
-
-namespace
-{
-    // Dosya bicimi: <MultiFXPreset formatVersion="1"><PARAMETERS ...>...</PARAMETERS></MultiFXPreset>
-    const juce::Identifier presetTag { "MultiFXPreset" };
-    const juce::Identifier formatVersionProperty { "formatVersion" };
-    constexpr int formatVersion = 1;
-}
+#include "preset/PresetFormat.h"
 
 PresetManager::PresetManager (juce::AudioProcessorValueTreeState& parametersToUse, EffectChain& chainToUse,
                               OrderSetter orderSetter, juce::File userDirectoryToUse)
@@ -115,7 +108,7 @@ juce::Result PresetManager::load (const Preset& preset)
     }
 
     const auto xml = juce::XmlDocument::parse (preset.file);
-    if (xml == nullptr || ! xml->hasTagName (presetTag.toString()))
+    if (xml == nullptr || ! xml->hasTagName (PresetFormat::rootTag.toString()))
         return juce::Result::fail ("Preset dosyasi okunamadi: " + preset.file.getFileName());
 
     const auto root = juce::ValueTree::fromXml (*xml);
@@ -137,19 +130,83 @@ juce::Result PresetManager::saveUserPreset (const juce::String& name)
     if (const auto created = userDirectory.createDirectory(); created.failed())
         return created;
 
-    juce::ValueTree root (presetTag);
-    root.setProperty (formatVersionProperty, formatVersion, nullptr);
+    if (const auto written = writePresetFile (fileFor (sanitised)); written.failed())
+        return written;
+
+    setCurrent (sanitised, false); // liste de degisti: bildirim burada
+    return juce::Result::ok();
+}
+
+juce::Result PresetManager::writePresetFile (const juce::File& file)
+{
+    juce::ValueTree root (PresetFormat::rootTag);
+    root.setProperty (PresetFormat::versionAttribute, PresetFormat::currentVersion, nullptr);
     root.appendChild (ChainState::capture (parameters, chain, ChainState::Scope::blocksOnly), nullptr);
 
     const auto xml = root.createXml();
-    const auto file = fileFor (sanitised);
 
     // writeTo once gecici dosyaya yazar, sonra yerine koyar: yarim dosya kalmaz.
     if (xml == nullptr || ! xml->writeTo (file))
         return juce::Result::fail ("Preset kaydedilemedi: " + file.getFullPathName());
 
-    setCurrent (sanitised, false); // liste de degisti: bildirim burada
     return juce::Result::ok();
+}
+
+juce::Result PresetManager::exportCurrent (const juce::File& destination)
+{
+    return writePresetFile (destination.withFileExtension (fileExtension));
+}
+
+juce::File PresetManager::importDestinationFor (const juce::File& source) const
+{
+    return fileFor (sanitiseName (source.getFileNameWithoutExtension()));
+}
+
+PresetValidator::Report PresetManager::check (const juce::File& file) const
+{
+    return PresetValidator::checkFile (file, parameters, chain);
+}
+
+PresetValidator::Report PresetManager::check (const juce::String& xmlText) const
+{
+    return PresetValidator::checkText (xmlText, parameters, chain);
+}
+
+juce::Result PresetManager::importPresetText (const juce::String& name, const juce::String& xmlText)
+{
+    const auto sanitised = sanitiseName (name);
+    if (sanitised.isEmpty())
+        return juce::Result::fail ("Preset adi bos olamaz.");
+
+    if (const auto created = userDirectory.createDirectory(); created.failed())
+        return created;
+
+    const auto file = fileFor (sanitised);
+    if (! file.replaceWithText (xmlText))
+        return juce::Result::fail ("Preset kaydedilemedi: " + file.getFullPathName());
+
+    return importPreset (file);
+}
+
+juce::Result PresetManager::importPreset (const juce::File& source)
+{
+    // Dogrulama (PresetValidator) GUI'nin isi: hatalari kullaniciya gosterir.
+    const auto name = sanitiseName (source.getFileNameWithoutExtension());
+    if (name.isEmpty())
+        return juce::Result::fail ("Dosya adi preset adi olarak kullanilamiyor.");
+
+    if (const auto created = userDirectory.createDirectory(); created.failed())
+        return created;
+
+    const auto destination = fileFor (name);
+    if (source != destination && ! source.copyFileTo (destination))
+        return juce::Result::fail ("Preset kopyalanamadi: " + destination.getFullPathName());
+
+    for (const auto& preset : getPresets())
+        if (! preset.isFactory && preset.file == destination)
+            return load (preset);
+
+    return juce::Result::fail ("Kopyalanan preset listede bulunamadi.");
 }
 
 juce::Result PresetManager::deleteUserPreset (const Preset& preset)

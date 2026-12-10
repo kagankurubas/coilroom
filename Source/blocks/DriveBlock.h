@@ -15,6 +15,10 @@ public:
     DriveBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Pedal in front of the amp. Overdrive = Tube Screamer style mid boost, Distortion = RAT style, Boost = clean level boost. Level 5 = same loudness as bypassed.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;

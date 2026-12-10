@@ -43,6 +43,10 @@ public:
     // Blogun parametrelerini host'a bildirmek icin gruba ekler.
     virtual void addParameters (juce::AudioProcessorParameterGroup&) {}
 
+    // One or two sentences for users and AI preset authors: what the block does
+    // and how its controls behave. Shown in docs/PRESET_PROMPT.md (generated).
+    virtual juce::String getDescription() const { return {}; }
+
     // APVTS olustuktan sonra: parametrelerin std::atomic<float>* pointer'larini al.
     virtual void attachParameters (juce::AudioProcessorValueTreeState&) {}
 

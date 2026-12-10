@@ -17,6 +17,10 @@ public:
     AmpBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Amp model. Clean, Blues (edge of breakup), Crunch (classic rock), Metal (high gain). Gain = amount of distortion; Bass/Mid/Treble = tone stack; Master = output level.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;

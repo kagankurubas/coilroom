@@ -13,6 +13,10 @@ public:
     EqBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Post-cab EQ: low cut, low shelf, parametric mid (frequency, gain, Q), high shelf, high cut, output level.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;

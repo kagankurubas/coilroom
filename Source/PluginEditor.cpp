@@ -99,7 +99,10 @@ void MultiFxEditor::paint (juce::Graphics& g)
 
     g.setColour (juce::Colours::white);
     g.setFont (juce::FontOptions (20.0f, juce::Font::bold));
-    g.drawText ("MultiFX", getLocalBounds().removeFromTop (40), juce::Justification::centred);
+    // Tuner dugmesi ile preset bar arasindaki bosluga ortalanir (preset bar genis).
+    const auto titleArea = juce::Rectangle<int>::leftTopRightBottom (tunerButton.getRight(), tunerButton.getY(),
+                                                                     presetBar.getX(), tunerButton.getBottom());
+    g.drawText ("MultiFX", titleArea, juce::Justification::centred);
 
     g.setColour (juce::Colours::white.withAlpha (0.4f));
     g.setFont (juce::FontOptions (12.0f));
@@ -119,7 +122,7 @@ void MultiFxEditor::resized()
     inputChannelBox.setBounds (inputSelector);
 
     // Sagda preset secici.
-    presetBar.setBounds (header.removeFromRight (440).withSizeKeepingCentre (440, 26));
+    presetBar.setBounds (header.removeFromRight (476).withSizeKeepingCentre (476, 26));
 
     header.removeFromLeft (12);
     tunerButton.setBounds (header.removeFromLeft (70).withSizeKeepingCentre (70, 26));

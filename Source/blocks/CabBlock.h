@@ -27,6 +27,10 @@ public:
     CabBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Speaker cabinet (impulse response). Low/High Cut trim the speaker's range; Level in dB.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;

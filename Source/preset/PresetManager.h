@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "chain/EffectChain.h"
+#include "preset/PresetFormat.h"
+#include "preset/PresetValidator.h"
 
 // Preset'ler: kodda tanimli factory preset'ler (salt okunur) + kullanicinin
 // kaydettikleri. Kullanici preset'i, kullanici klasorunde (varsayilan:
@@ -36,7 +38,7 @@ public:
     PresetManager (juce::AudioProcessorValueTreeState&, EffectChain&, OrderSetter, juce::File userDirectory);
 
     static juce::File getDefaultUserDirectory();
-    static inline const juce::String fileExtension { ".mfxpreset" };
+    static inline const juce::String fileExtension = PresetFormat::fileExtension;
 
     // Once factory preset'ler (tanim sirasinda), sonra kullanici preset'leri (alfabetik).
     std::vector<Preset> getPresets() const;
@@ -59,6 +61,25 @@ public:
     bool userPresetExists (const juce::String& name) const;
     juce::Result deleteUserPreset (const Preset&);
 
+    // Disaridan bir .mfxpreset: kullanici klasorune (dosya adiyla) kopyalar ve
+    // yukler. Ayni adda preset varsa uzerine yazar (onayi GUI sorar; hedefi
+    // importDestinationFor verir). Dosyayi once PresetValidator ile kontrol edin.
+    juce::Result importPreset (const juce::File& source);
+    juce::File importDestinationFor (const juce::File& source) const;
+
+    // Disaridan gelen metin (or. AI'nin cevabi, PresetFormat::extractFromText ile
+    // ayiklanmis XML): 'name' adiyla kullanici klasorune yazar ve yukler.
+    juce::Result importPresetText (const juce::String& name, const juce::String& xmlText);
+
+    // Import'tan once: bu plugin'in parametrelerine gore kontrol (bkz. PresetValidator).
+    PresetValidator::Report check (const juce::File&) const;
+    PresetValidator::Report check (const juce::String& xmlText) const;
+
+    // Su anki ayarlari (gecerli preset'i degistirmeden) istenen dosyaya yazar.
+    juce::Result exportCurrent (const juce::File& destination);
+
+    const juce::File& getUserDirectory() const noexcept { return userDirectory; }
+
     // Dosya adi olarak gecerli hale getirilmis, bos olabilen ad.
     static juce::String sanitiseName (const juce::String& name);
 
@@ -79,6 +100,7 @@ public:
 
 private:
     juce::File fileFor (const juce::String& sanitisedName) const;
+    juce::Result writePresetFile (const juce::File&);
     juce::Result apply (const juce::ValueTree& state, const juce::String& name);
     void setCurrent (const juce::String& name, bool forceModified);
     juce::ValueTree captureBlocks();

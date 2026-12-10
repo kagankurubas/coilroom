@@ -61,6 +61,8 @@ set(MULTIFX_CORE_SOURCES
     Source/preset/ChainState.cpp
     Source/preset/FactoryPresets.cpp
     Source/preset/PresetManager.cpp
+    Source/preset/PresetReference.cpp
+    Source/preset/PresetValidator.cpp
     Source/reverb/FdnReverb.cpp
     Source/reverb/PlateReverb.cpp
     Source/reverb/ReverbAlgorithms.cpp
@@ -85,6 +87,13 @@ target_sources(MultiFX
 
 target_include_directories(MultiFX PRIVATE Source)
 
+# Plugin'e gomulu dosyalar. PRESET_PROMPT.md: preset menusundeki "AI prompt'unu
+# kopyala" (Docs testi dosyayi parametrelerle guncel tutar).
+juce_add_binary_data(MultiFXBinaryData
+    HEADER_NAME BinaryData.h
+    NAMESPACE BinaryData
+    SOURCES docs/PRESET_PROMPT.md)
+
 target_compile_definitions(MultiFX
     PUBLIC
         JUCE_WEB_BROWSER=0
@@ -96,6 +105,7 @@ target_compile_definitions(MultiFX
 
 target_link_libraries(MultiFX
     PRIVATE
+        MultiFXBinaryData
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -132,6 +142,8 @@ if(MULTIFX_BUILD_TESTS)
             Tests/OutputLimiterTests.cpp
             Tests/EqTests.cpp
             Tests/PresetTests.cpp
+            Tests/PresetValidatorTests.cpp
+            Tests/DocsTests.cpp
             Tests/OfflineRenderTests.cpp
             Tests/RobustnessTests.cpp
             Tests/TunerTests.cpp
@@ -142,7 +154,9 @@ if(MULTIFX_BUILD_TESTS)
     target_compile_definitions(MultiFXTests
         PRIVATE
             JUCE_WEB_BROWSER=0
-            JUCE_USE_CURL=0)
+            JUCE_USE_CURL=0
+            # DocsTests: docs/ ve presets/ repodan okunur.
+            MULTIFX_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
     target_link_libraries(MultiFXTests
         PRIVATE

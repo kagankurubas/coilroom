@@ -14,6 +14,10 @@ public:
     GateBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Noise gate: silences hiss and hum between notes. Lower threshold = opens for quieter playing; Range = how far it turns down.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;

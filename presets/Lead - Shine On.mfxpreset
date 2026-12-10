@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<MultiFXPreset formatVersion="1">
+  <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
+    <PARAM id="gate_enabled" value="1"/>
+    <PARAM id="gate_threshold" value="-72"/>
+    <PARAM id="gate_release" value="400"/>
+    <PARAM id="drive_enabled" value="1"/>
+    <PARAM id="drive_type" value="0"/>
+    <PARAM id="drive_gain" value="3.5"/>
+    <PARAM id="drive_tone" value="4.5"/>
+    <PARAM id="drive_level" value="6"/>
+    <PARAM id="amp_enabled" value="1"/>
+    <PARAM id="amp_model" value="1"/>
+    <PARAM id="amp_gain" value="4.5"/>
+    <PARAM id="amp_bass" value="4.5"/>
+    <PARAM id="amp_mid" value="6.5"/>
+    <PARAM id="amp_treble" value="4.5"/>
+    <PARAM id="amp_master" value="5"/>
+    <PARAM id="cab_enabled" value="1"/>
+    <PARAM id="cab_level" value="0"/>
+    <PARAM id="eq_enabled" value="1"/>
+    <PARAM id="eq_lowcut" value="90"/>
+    <PARAM id="eq_mid_freq" value="800"/>
+    <PARAM id="eq_mid_gain" value="2"/>
+    <PARAM id="eq_highcut" value="7000"/>
+    <PARAM id="mod_enabled" value="1"/>
+    <PARAM id="mod_type" value="1"/>
+    <PARAM id="mod_rate" value="0.4"/>
+    <PARAM id="mod_depth" value="25"/>
+    <PARAM id="mod_mix" value="20"/>
+    <PARAM id="delay_enabled" value="1"/>
+    <PARAM id="delay_time" value="440"/>
+    <PARAM id="delay_sync" value="0"/>
+    <PARAM id="delay_feedback" value="35"/>
+    <PARAM id="delay_mix" value="24"/>
+    <PARAM id="delay_lowcut" value="150"/>
+    <PARAM id="delay_highcut" value="3500"/>
+    <PARAM id="delay_trails" value="1"/>
+    <PARAM id="reverb_enabled" value="1"/>
+    <PARAM id="reverb_type" value="1"/>
+    <PARAM id="reverb_decay" value="4.5"/>
+    <PARAM id="reverb_predelay" value="30"/>
+    <PARAM id="reverb_tone" value="5000"/>
+    <PARAM id="reverb_lowcut" value="150"/>
+    <PARAM id="reverb_mix" value="30"/>
+    <PARAM id="reverb_trails" value="1"/>
+  </PARAMETERS>
+</MultiFXPreset>

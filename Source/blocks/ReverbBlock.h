@@ -24,6 +24,10 @@ public:
     ReverbBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Reverb. Room, Hall, or Vintage (plate-like). Decay in seconds, Pre-Delay before the reverb starts, Tone = high-frequency damping, Low Cut, Mix.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;

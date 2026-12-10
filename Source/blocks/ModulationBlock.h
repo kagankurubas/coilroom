@@ -15,6 +15,10 @@ public:
     ModulationBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Modulation. Rotary = Leslie speaker (Speed Slow/Fast, Depth). Chorus = stereo chorus (Rate, Depth, Mix). Knobs the selected type does not use are ignored.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;

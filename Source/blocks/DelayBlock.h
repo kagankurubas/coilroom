@@ -18,6 +18,10 @@ public:
     DelayBlock();
 
     void addParameters (juce::AudioProcessorParameterGroup&) override;
+    juce::String getDescription() const override
+    {
+        return "Stereo echo. Time in ms, or Sync on to follow the tempo with Division (BPM knob when the host gives no tempo). Feedback = repeats; Low/High Cut darken the repeats; Ping-Pong bounces left/right; Trails keeps echoes ringing when switched off.";
+    }
     void attachParameters (juce::AudioProcessorValueTreeState&) override;
 
     void prepare (const juce::dsp::ProcessSpec&) override;
