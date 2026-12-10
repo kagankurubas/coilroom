@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "PluginProcessor.h"
+#include "ui/AiToneView.h"
 #include "ui/BlockParameterPanel.h"
 #include "ui/ChainView.h"
 #include "ui/BlockExtras.h"
@@ -27,6 +28,7 @@ private:
     static void setUpKnob (juce::Slider&, juce::Label&, const juce::String& name);
     void showBlockPanel (int blockIndex);
     void setTunerVisible (bool shouldShow); // tuner, blok panelinin yerinde
+    void showAiTone();                      // "AI ile ton" karti, editorun ustunde
 
     MultiFxProcessor& processorRef;
 
@@ -39,6 +41,8 @@ private:
     std::unique_ptr<BlockParameterPanel> blockPanel; // secili blogun kontrolleri
     juce::TextButton tunerButton { "Tuner" };
     std::unique_ptr<TunerView> tunerView;            // varken tuner girisi acik
+    juce::TextButton aiToneButton { "AI ile ton" };
+    std::unique_ptr<AiToneView> aiToneView;          // acikken tum editoru kaplar
     juce::Rectangle<int> blockPanelArea;
 
     // Gitarin hangi giriste oldugu (sadece giris stereo iken gorunur).

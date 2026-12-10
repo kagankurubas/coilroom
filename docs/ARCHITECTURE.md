@@ -126,7 +126,7 @@ them. User presets live in `%APPDATA%\MultiFX\Presets`, one file per preset.
 **Documentation that cannot drift:** the parameter tables in `docs/PRESET_PROMPT.md` are generated
 from the real parameter layout and each block's `getDescription()`. The `Docs` test fails when
 they are out of date; the same test validates the example preset there and every file in
-`presets/`. The plug-in embeds the file (`MultiFXBinaryData`) for its "copy AI prompt" menu item.
+`presets/`. The plug-in embeds the file (`MultiFXBinaryData`) for the "AI ile ton" [AI tone] guide (`ui/AiToneView`).
 
 ## Blocks and their DSP
 

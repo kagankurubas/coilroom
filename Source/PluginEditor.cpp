@@ -28,6 +28,13 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
     tunerButton.onClick = [this] { setTunerVisible (tunerButton.getToggleState()); };
     addAndMakeVisible (tunerButton);
 
+    aiToneButton.setTooltip ("Sesi bir yapay zekaya tarif edin, preset'i o yazsin");
+    aiToneButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff4fa3d1).darker (0.45f));
+    aiToneButton.setWantsKeyboardFocus (false);
+    aiToneButton.onClick = [this] { showAiTone(); };
+    addAndMakeVisible (aiToneButton);
+    presetBar.onShowAiTone = [this] { showAiTone(); };
+
     if (p.getTotalNumInputChannels() > 1)
     {
         // Ogeler attachment'tan ONCE eklenmeli (ID'ler 1'den baslar).
@@ -47,6 +54,31 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
     // Acilista Amp blogunu sec (yoksa ilk blogu).
     const auto ampIndex = p.getChain().getBlockIds().indexOf ("amp");
     chainView.setSelectedBlock (juce::jmax (0, ampIndex));
+}
+
+void MultiFxEditor::showAiTone()
+{
+    if (aiToneView != nullptr)
+        return;
+
+    AiToneView::Actions actions;
+    actions.promptText = [] { return PresetBar::aiPromptText(); };
+    actions.importFromClipboard = [this] { presetBar.importFromClipboard(); };
+    // Kart kendi dugmesinin onClick'i icinden kapatilir: silme bir sonraki
+    // mesaj dongusune birakilir (kendi callback'i icinde silinmesin).
+    actions.close = [safe = juce::Component::SafePointer<MultiFxEditor> (this)]
+    {
+        juce::MessageManager::callAsync ([safe]
+        {
+            if (safe != nullptr)
+                safe->aiToneView.reset();
+        });
+    };
+
+    aiToneView = std::make_unique<AiToneView> (std::move (actions));
+    addAndMakeVisible (*aiToneView);
+    aiToneView->setBounds (getLocalBounds());
+    aiToneView->grabKeyboardFocus(); // Esc karti kapatsin (bkz. AiToneView.h)
 }
 
 void MultiFxEditor::setTunerVisible (bool shouldShow)
@@ -99,8 +131,8 @@ void MultiFxEditor::paint (juce::Graphics& g)
 
     g.setColour (juce::Colours::white);
     g.setFont (juce::FontOptions (20.0f, juce::Font::bold));
-    // Tuner dugmesi ile preset bar arasindaki bosluga ortalanir (preset bar genis).
-    const auto titleArea = juce::Rectangle<int>::leftTopRightBottom (tunerButton.getRight(), tunerButton.getY(),
+    // AI dugmesi ile preset bar arasindaki bosluga ortalanir (preset bar genis).
+    const auto titleArea = juce::Rectangle<int>::leftTopRightBottom (aiToneButton.getRight(), tunerButton.getY(),
                                                                      presetBar.getX(), tunerButton.getBottom());
     g.drawText ("MultiFX", titleArea, juce::Justification::centred);
 
@@ -126,6 +158,8 @@ void MultiFxEditor::resized()
 
     header.removeFromLeft (12);
     tunerButton.setBounds (header.removeFromLeft (70).withSizeKeepingCentre (70, 26));
+    header.removeFromLeft (8);
+    aiToneButton.setBounds (header.removeFromLeft (90).withSizeKeepingCentre (90, 26));
 
     constexpr int meterWidth  = 18;
     constexpr int knobColumn  = 110;
@@ -142,6 +176,8 @@ void MultiFxEditor::resized()
         blockPanel->setBounds (blockPanelArea);
     if (tunerView != nullptr)
         tunerView->setBounds (blockPanelArea);
+    if (aiToneView != nullptr)
+        aiToneView->setBounds (getLocalBounds());
 
     // Ust kisim: input knob | zincir | output knob
     auto layoutKnob = [] (juce::Rectangle<int> column, juce::Label& label, juce::Slider& knob)

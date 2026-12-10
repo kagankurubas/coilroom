@@ -4,18 +4,18 @@
 
 namespace
 {
-    // docs/PRESET_PROMPT.md, from the "## Prompt" heading to the end: the part
-    // users paste into an AI chat. The Docs test keeps the file in step with
-    // the parameters, so the embedded copy matches this build.
-    juce::String aiPromptText()
-    {
-        const juce::String document (juce::CharPointer_UTF8 (BinaryData::PRESET_PROMPT_md),
-                                     (size_t) BinaryData::PRESET_PROMPT_mdSize);
-        const auto start = document.indexOf ("## Prompt");
-        return (start >= 0 ? document.substring (start) : document).replace ("\r\n", "\n");
-    }
-
     constexpr int maxIssuesShown = 12;
+}
+
+// docs/PRESET_PROMPT.md, from the "## Prompt" heading to the end: the part
+// users paste into an AI chat. The Docs test keeps the file in step with the
+// parameters, so the embedded copy matches this build.
+juce::String PresetBar::aiPromptText()
+{
+    const juce::String document (juce::CharPointer_UTF8 (BinaryData::PRESET_PROMPT_md),
+                                 (size_t) BinaryData::PRESET_PROMPT_mdSize);
+    const auto start = document.indexOf ("## Prompt");
+    return (start >= 0 ? document.substring (start) : document).replace ("\r\n", "\n");
 }
 
 PresetBar::PresetBar (PresetManager& managerToUse)
@@ -30,7 +30,7 @@ PresetBar::PresetBar (PresetManager& managerToUse)
     previousButton.setTooltip ("Onceki preset");
     nextButton.setTooltip ("Sonraki preset");
     menuButton.onClick = [this] { showMenu(); };
-    menuButton.setTooltip ("Ice/disa aktar, preset klasoru, AI ile preset");
+    menuButton.setTooltip ("AI ile ton, ice/disa aktar, preset klasoru");
 
     modifiedLabel.setJustificationType (juce::Justification::centred);
     modifiedLabel.setColour (juce::Label::textColourId, juce::Colours::orange);
@@ -225,12 +225,13 @@ void PresetBar::showError (const juce::String& message)
 void PresetBar::showMenu()
 {
     juce::PopupMenu menu;
+    menu.addItem ("AI ile ton...", onShowAiTone != nullptr, false, [this] { if (onShowAiTone) onShowAiTone(); });
+    menu.addSeparator();
     menu.addItem ("Dosyadan ice aktar...", [this] { importFromFile(); });
     menu.addItem ("Panodan ice aktar (AI cevabi)", [this] { importFromClipboard(); });
     menu.addItem ("Disa aktar...", [this] { exportToFile(); });
     menu.addSeparator();
     menu.addItem ("Preset klasorunu ac", [this] { openPresetFolder(); });
-    menu.addItem ("AI prompt'unu kopyala", [this] { copyAiPrompt(); });
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (menuButton));
 }
@@ -328,16 +329,6 @@ void PresetBar::openPresetFolder()
     }
 
     folder.startAsProcess();
-}
-
-void PresetBar::copyAiPrompt()
-{
-    juce::SystemClipboard::copyTextToClipboard (aiPromptText());
-    showInfo ("AI ile preset",
-              "Prompt panoya kopyalandi.\n\n"
-              "1. Claude, ChatGPT gibi bir AI sohbetine yapistirin.\n"
-              "2. En sondaki \"My request:\" satirina istediginiz sesi yazin.\n"
-              "3. AI'nin cevabini kopyalayin, sonra bu menuden \"Panodan ice aktar\".");
 }
 
 //==============================================================================

@@ -9,13 +9,14 @@ file for you. No account, API key or plug-in setting is needed: it is a copy-pas
 The quickest way, with no files involved (MultiFX's menus are currently in Turkish; the
 English meaning is in brackets):
 
-1. In MultiFX, open the **...** menu next to the preset list and choose
-   **AI prompt'unu kopyala** [copy AI prompt]. The prompt below is now on your clipboard.
+1. In MultiFX, click the blue **AI ile ton** [AI tone] button at the top and press
+   **Prompt'u kopyala** [copy prompt]. The prompt below is now on your clipboard.
 2. Paste it into a new chat with an AI assistant. Replace the last line
    (`My request: ...`) with the sound you want: name songs, players or genres, and mention your
    guitar and pickups if you like.
 3. Copy the assistant's whole answer (prose around the XML is fine).
-4. In MultiFX: **...** > **Panodan ice aktar** [import from clipboard], and give the preset a
+4. In MultiFX: **AI ile ton** > **Panodan ice aktar** [import from clipboard] (also in the
+   **...** menu next to the preset list), and give the preset a
    name. It is checked, saved to your preset list and loaded.
    - If MultiFX lists problems, press **Kopyala** [copy] and paste them back into the chat with
      "Please fix these". Then import the corrected answer.

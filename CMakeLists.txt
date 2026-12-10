@@ -81,6 +81,7 @@ target_sources(MultiFX
         Source/ui/EqCurveView.cpp
         Source/ui/IrLoaderView.cpp
         Source/ui/LevelMeter.cpp
+        Source/ui/AiToneView.cpp
         Source/ui/PresetBar.cpp
         Source/ui/TunerView.cpp
         Source/ui/TapTempoView.cpp)

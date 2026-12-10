@@ -67,10 +67,11 @@ Zincirdeki bir efekte tıklayınca knob'ları görünür. Sırasını değiştir
 - **Yapay zekâya sormak:** bir sesi kendi cümlelerinizle tarif edin ("70'lerin sıcak blues lead
   sesi", "en sevdiğim şarkının girişi"); Claude ya da ChatGPT gibi bir asistan preset'i sizin
   için yazsın:
-  1. Preset listesinin yanındaki **...** > **AI prompt'unu kopyala**.
-  2. Yapay zekâ sohbetine yapıştırın ve en sona istediğiniz sesi yazın.
-  3. Cevabın tamamını kopyalayın, MultiFX'te **...** > **Panodan ice aktar**'a tıklayın ve bir ad
-     verin. Bu kadar.
+  1. Üstteki mavi **AI ile ton** düğmesine tıklayın. Kısa bir rehber açılır.
+  2. **Prompt'u kopyala**'ya basın, yapay zekâ sohbetine yapıştırın (rehberde Claude ve ChatGPT
+     bağlantıları var) ve en sona istediğiniz sesi yazın.
+  3. Cevabın tamamını kopyalayın, rehberdeki **Panodan ice aktar**'a basın ve bir ad verin. Bu
+     kadar.
 
   MultiFX yapay zekânın preset'inde bir hata bulursa size söyler ve bir **Kopyala** düğmesi
   sunar: bunu yapay zekâya yapıştırıp düzeltmesini isteyin. Daha fazla ipucu (İngilizce):

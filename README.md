@@ -67,10 +67,11 @@ Click any effect in the chain to see its knobs. Drag effects to change their ord
   **\*** next to the name means you changed something and have not saved yet.
 - **Ask an AI:** describe a sound in your own words ("warm bluesy lead like the 70s", "the intro of
   my favourite song") and an AI assistant such as Claude or ChatGPT writes the preset for you:
-  1. Click **...** next to the preset list > **AI prompt'unu kopyala** (copy AI prompt).
-  2. Paste it into the AI chat and write the sound you want at the very end.
-  3. Copy the AI's whole answer, then in MultiFX click **...** > **Panodan ice aktar** (import
-     from clipboard) and give it a name. Done.
+  1. Click the blue **AI ile ton** (AI tone) button at the top. A short guide opens.
+  2. Press **Prompt'u kopyala** (copy prompt), paste it into the AI chat (the guide has links to
+     Claude and ChatGPT) and write the sound you want at the very end.
+  3. Copy the AI's whole answer, press **Panodan ice aktar** (import from clipboard) in the guide
+     and give the preset a name. Done.
 
   If MultiFX finds a mistake in the AI's preset, it tells you and offers a **Kopyala** (copy)
   button: paste that back to the AI and ask it to fix it. More tips:

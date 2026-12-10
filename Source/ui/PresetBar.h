@@ -11,9 +11,9 @@
 // Kutusu'na tasir.
 //
 // "..." menusu (paylasim ve AI ile preset, bkz. docs/PRESET_PROMPT.md):
-// dosyadan / panodan ice aktar (once PresetValidator: hatalar gosterilir ve
-// AI'ya geri yapistirmak icin kopyalanabilir), disa aktar, preset klasorunu ac,
-// AI prompt'unu panoya kopyala.
+// "AI ile ton" karti, dosyadan / panodan ice aktar (once PresetValidator:
+// hatalar gosterilir ve AI'ya geri yapistirmak icin kopyalanabilir), disa
+// aktar, preset klasorunu ac.
 class PresetBar final : public juce::Component,
                         private juce::ChangeListener,
                         private juce::Timer
@@ -23,6 +23,11 @@ public:
     ~PresetBar() override;
 
     void resized() override;
+
+    // "AI ile ton" karti (ui/AiToneView) icin.
+    static juce::String aiPromptText(); // docs/PRESET_PROMPT.md, "## Prompt"tan sonuna
+    void importFromClipboard();         // AI cevabini dogrular, ad sorar, kaydeder ve yukler
+    std::function<void()> onShowAiTone; // menudeki "AI ile ton..."
 
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
@@ -38,10 +43,8 @@ private:
 
     void showMenu();
     void importFromFile();
-    void importFromClipboard();
     void exportToFile();
     void openPresetFolder();
-    void copyAiPrompt();
 
     // Hata varsa raporu gosterir (kopyalanabilir) ve durur; sadece uyari varsa
     // onay ister; sorun yoksa dogrudan devam eder.
