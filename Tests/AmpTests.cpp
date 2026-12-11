@@ -4,6 +4,8 @@
 
 #include "amp/AmpModel.h"
 #include "blocks/AmpBlock.h"
+#include "blocks/CabBlock.h"
+#include "TestHelpers.h"
 #include "dsp/Biquad.h"
 
 #include <iostream>
@@ -188,6 +190,63 @@ public:
             };
 
             expectGreaterThan (levelWithBass (10.0f), levelWithBass (0.0f) * 4.0f);
+        }
+
+        beginTest ("Ton knob'lari amp + kabinden sonra gitarin bandinda duyulur (0 -> 10 farki)");
+        {
+            // Gercek kullanim: power chord (E2 + B2 + E3), amp, sonra varsayilan kabin.
+            // Kabin ~80 Hz altini zaten keser: Bass knob'u asil 100-300 Hz'i (gitarin
+            // "govdesi"/camuru) degistirmeli, yoksa kullanici fark duymaz.
+            auto chord = [] (int i)
+            {
+                double x = 0.0;
+                for (auto f0 : { 82.4, 123.5, 164.8 })
+                    for (int n = 1; n <= 12; ++n)
+                        x += std::sin (juce::MathConstants<double>::twoPi * f0 * n * i / rate) / n;
+                return (float) (0.25 * x / 9.0);
+            };
+
+            const auto length = TestHelpers::Aliasing::fftSize + (int) rate / 2;
+            auto bandDb = [] (const std::vector<double>& power, double from, double to)
+            {
+                double sum = 0.0;
+                for (auto k = (size_t) (from * TestHelpers::Aliasing::fftSize / rate);
+                     k < (size_t) (to * TestHelpers::Aliasing::fftSize / rate); ++k)
+                    sum += power[k];
+                return 10.0 * std::log10 (sum + 1.0e-30);
+            };
+
+            struct Knob { const char* name; float AmpControls::* member; double from, to; double minimumDb; };
+            const Knob knobs[] { { "Bass",   &AmpControls::bass,   100.0,  300.0, 15.0 },
+                                 { "Mid",    &AmpControls::mid,    400.0, 1200.0, 15.0 },
+                                 { "Treble", &AmpControls::treble, 2000.0, 5000.0, 10.0 } };
+
+            for (auto& entry : models)
+            {
+                juce::String line;
+                for (const auto& knob : knobs)
+                {
+                    auto band = [&] (float value)
+                    {
+                        AmpControls controls;
+                        controls.*(knob.member) = value;
+                        entry.model->setControls (controls);
+                        entry.model->reset();
+                        CabBlock cab;
+                        cab.prepare (stereoSpec);
+                        const auto out = render (length, chord, [&] (const auto& ctx)
+                        {
+                            entry.model->process (ctx);
+                            cab.process (ctx);
+                        });
+                        return bandDb (TestHelpers::Aliasing::powerSpectrum (out), knob.from, knob.to);
+                    };
+                    const auto difference = band (10.0f) - band (0.0f);
+                    line << "  " << knob.name << " " << juce::String (difference, 1) << " dB";
+                    expectGreaterThan (difference, knob.minimumDb, entry.name + " " + knob.name);
+                }
+                std::cout << "       " << entry.name.paddedRight (' ', 7) << line << "\n";
+            }
         }
     }
 };

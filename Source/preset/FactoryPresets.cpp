@@ -70,10 +70,12 @@ namespace
                 { "reverb_type", 1.0f }, { "reverb_decay", 2.2f }, { "reverb_mix", 20.0f } } },
 
             // Fuzz klasik olarak temiz ya da hafif kirli bir amp'e girer: distortion'u pedal yapar.
+            // Level: DI ile olculen seviye diger preset'lerle ayni bantta olsun diye (Muff'in
+            // orta cukuru algilanan sesi dusurur; Level 5'te ~6 dB kisik kaliyordu).
             { "Fuzz - Thick Lead",
               { "gate", "fuzz", "amp", "cab", "delay", "reverb" },
               { { "gate_threshold", -60.0f },
-                { "fuzz_type", 1.0f }, { "fuzz_gain", 7.0f }, { "fuzz_tone", 6.0f }, { "fuzz_level", 5.0f },
+                { "fuzz_type", 1.0f }, { "fuzz_gain", 7.0f }, { "fuzz_tone", 6.0f }, { "fuzz_level", 7.0f },
                 { "amp_model", 0.0f }, { "cab_model", 2.0f }, { "amp_gain", 4.0f }, { "amp_mid", 6.0f },
                 { "delay_time", 450.0f }, { "delay_feedback", 30.0f }, { "delay_mix", 15.0f },
                 { "reverb_type", 1.0f }, { "reverb_decay", 2.5f }, { "reverb_mix", 18.0f } } },
@@ -81,7 +83,7 @@ namespace
             { "Fuzz - Vintage",
               { "gate", "fuzz", "amp", "cab", "reverb" },
               { { "gate_threshold", -65.0f },
-                { "fuzz_type", 0.0f }, { "fuzz_gain", 6.5f }, { "fuzz_tone", 5.5f }, { "fuzz_level", 5.0f },
+                { "fuzz_type", 0.0f }, { "fuzz_gain", 6.5f }, { "fuzz_tone", 5.5f }, { "fuzz_level", 6.0f },
                 { "amp_model", 1.0f }, { "cab_model", 0.0f }, { "amp_gain", 4.0f }, { "amp_treble", 5.5f },
                 { "reverb_type", 2.0f }, { "reverb_decay", 1.6f }, { "reverb_mix", 15.0f } } },
         };

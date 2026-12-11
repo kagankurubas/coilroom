@@ -7,8 +7,11 @@ namespace
 
     constexpr float toneRangeDb = 12.0f;          // ton knob'lari +-12 dB
     constexpr float masterRangeDb = 15.0f;        // master knob'u +-15 dB
-    constexpr double bassShelfHz = 120.0;
-    constexpr double trebleShelfHz = 3200.0;
+    // Shelf koseleri gitarin, kabinden SONRA duyulan bandina gore: kabin ~80 Hz
+    // altini ve ~5 kHz ustunu zaten keser. 120 Hz / 3.2 kHz'te knob'lar o kesik
+    // bolgeleri degistiriyordu (Bass 0 -> 10, 100-300 Hz'te sadece ~7 dB).
+    constexpr double bassShelfHz = 250.0;
+    constexpr double trebleShelfHz = 2200.0;
     constexpr double toneQ = 0.707;
 
     // 0..10 knob -> +-range dB (5 = 0 dB)
