@@ -43,11 +43,14 @@ namespace
                 { "delay_time", 320.0f }, { "delay_feedback", 20.0f }, { "delay_mix", 12.0f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 1.0f }, { "reverb_mix", 15.0f } } },
 
+            // Master 3.3: delay + reverb kuru sesin ustune biner; master 5'te gercek bir DI
+            // (tepe -0.3 dBFS) ile cikis +0.8 dBFS'e cikip limiter'i surekli calistiriyordu
+            // (bend'lerde citirti).
             { "Crunch - Vintage Lead",
               { "gate", "drive", "amp", "cab", "delay", "reverb" },
               { { "gate_threshold", -60.0f },
                 { "drive_type", 0.0f }, { "drive_gain", 4.0f }, { "drive_level", 6.0f },
-                { "amp_model", 2.0f }, { "cab_model", 0.0f }, { "amp_gain", 7.5f }, { "amp_mid", 6.5f },
+                { "amp_model", 2.0f }, { "cab_model", 0.0f }, { "amp_gain", 7.5f }, { "amp_mid", 6.5f }, { "amp_master", 3.3f },
                 { "delay_time", 480.0f }, { "delay_feedback", 35.0f }, { "delay_mix", 25.0f },
                 { "reverb_type", 2.0f }, { "reverb_decay", 3.5f }, { "reverb_mix", 30.0f } } },
 

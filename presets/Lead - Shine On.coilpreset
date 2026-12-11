@@ -16,7 +16,7 @@
     <PARAM id="amp_bass" value="4.5"/>
     <PARAM id="amp_mid" value="6.5"/>
     <PARAM id="amp_treble" value="4.5"/>
-    <PARAM id="amp_master" value="5"/>
+    <PARAM id="amp_master" value="3.2"/>
     <PARAM id="cab_enabled" value="1"/>
     <PARAM id="cab_level" value="0"/>
     <PARAM id="eq_enabled" value="1"/>
