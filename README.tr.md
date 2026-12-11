@@ -108,6 +108,7 @@ Bilmekte fayda var:
 | Sorun | Şunu deneyin |
 |---|---|
 | Hiç ses yok | Çalarken soldaki giriş göstergesi hareket ediyor mu? Etmiyorsa: **Mute audio input** kapalı mı, **Gitar girişi**'nde doğru giriş seçili mi? Göstergeler hareket ediyor ama ses yoksa: **Audio/MIDI Settings**'teki çıkışlara bakın. |
+| Pencere çok büyük ya da çok küçük | Kenarından ya da köşesinden sürükleyin: her şey birlikte ölçeklenir. Coilroom boyutu hatırlar. |
 | Efektlerle birlikte temiz gitar da duyuyorum | Ses kartınızın **direct monitoring** özelliği açık. Kapatın (ses kartındaki bir düğme ya da knob, veya kontrol yazılımı). |
 | Çıtırtı, tık ya da kesilmeler | Sağdaki çıkış göstergesi kırmızı yanıyor mu? **OUTPUT**'u kısın. Çıkmıyorsa buffer size'ı yükseltin (128, sonra 256) ve diğer programları kapatın. |
 | Çalmakla duymak arasında gecikme var | Buffer size'ı düşürün (64 ya da 128) ve "Windows Audio" yerine ASIO sürücüsünü kullanın. |

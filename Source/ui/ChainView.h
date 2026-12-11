@@ -22,7 +22,7 @@ public:
 
     // Pedal govdesinin cevresinde golge ve secim isigi icin birakilan pay.
     static constexpr int margin = 8;
-    static constexpr int pedalWidth = 72, pedalHeight = 134;
+    static constexpr int pedalHeight = 134; // genislik: PedalLayout (pedal sayisina gore)
 
     int getBlockIndex() const noexcept { return blockIndex; }
 

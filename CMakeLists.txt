@@ -77,6 +77,7 @@ target_sources(Coilroom
         Source/Parameters.cpp
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
+        Source/ui/MainView.cpp
         Source/ui/BlockParameterPanel.cpp
         Source/ui/CoilroomLookAndFeel.cpp
         Source/ui/Theme.cpp
@@ -153,6 +154,7 @@ if(COILROOM_BUILD_TESTS)
             Tests/OfflineRenderTests.cpp
             Tests/RobustnessTests.cpp
             Tests/TunerTests.cpp
+            Tests/PedalLayoutTests.cpp
             Tools/OfflineRender/RenderCore.cpp)
 
     target_include_directories(CoilroomTests PRIVATE Source Tools/OfflineRender)

@@ -1,4 +1,5 @@
 #include "ui/ChainView.h"
+#include "ui/PedalLayout.h"
 #include "Utf8.h"
 
 #include "ui/CoilroomLookAndFeel.h"
@@ -130,7 +131,10 @@ void BlockTile::paint (juce::Graphics& g)
 
     // Isim (onay kutusunun yaninda).
     const auto nameArea = juce::Rectangle<float> (pedal.getX() + 24.0f, pedal.getY() + 6.0f, pedal.getWidth() - 26.0f, 18.0f);
-    g.setFont (Theme::serif (13.5f));
+    auto nameFont = Theme::serif (13.5f);
+    if (const auto w = juce::GlyphArrangement::getStringWidth (nameFont, name); w > nameArea.getWidth())
+        nameFont = Theme::serif (juce::jmax (9.5f, 13.5f * nameArea.getWidth() / w)); // dar pedal (9+ blok)
+    g.setFont (nameFont);
     g.setColour (juce::Colours::black.withAlpha (0.6f));
     g.drawText (name, nameArea.translated (0.0f, 1.0f), juce::Justification::centredLeft, false);
     g.setColour (style.ink);
@@ -158,8 +162,9 @@ void BlockTile::resized()
     powerButton.setBounds (pedal.getX() + 6, pedal.getY() + 8, 14, 14);
 
     const auto knobY = pedal.getY() + 27;
-    knobs[0].slider.setBounds (pedal.getCentreX() - 16 - 11, knobY, 22, 22);
-    knobs[1].slider.setBounds (pedal.getCentreX() + 16 - 11, knobY, 22, 22);
+    const auto offset = juce::jmin (16, (pedal.getWidth() - 22) / 2 - 2); // dar pedalda yaklasir
+    knobs[0].slider.setBounds (pedal.getCentreX() - offset - 11, knobY, 22, 22);
+    knobs[1].slider.setBounds (pedal.getCentreX() + offset - 11, knobY, 22, 22);
 }
 
 void BlockTile::mouseDown (const juce::MouseEvent& e)
@@ -279,13 +284,12 @@ void ChainView::changeListenerCallback (juce::ChangeBroadcaster*)
 //==============================================================================
 juce::Rectangle<int> ChainView::pedalBounds (int position) const
 {
-    const auto count = juce::jmax (1, displayedOrder.size());
-    const auto area  = getLocalBounds().reduced (BlockTile::margin, 0);
-    const auto spacing = count > 1 ? (area.getWidth() - BlockTile::pedalWidth * count) / (count - 1) : 0;
+    const auto area   = getLocalBounds().reduced (BlockTile::margin, 0);
+    const auto layout = PedalLayout::compute (area.getWidth(), displayedOrder.size());
 
-    return { area.getX() + position * (BlockTile::pedalWidth + spacing),
+    return { area.getX() + layout.x (position),
              area.getCentreY() - BlockTile::pedalHeight / 2,
-             BlockTile::pedalWidth, BlockTile::pedalHeight };
+             layout.pedalWidth, BlockTile::pedalHeight };
 }
 
 juce::Rectangle<int> ChainView::tileBounds (int position) const

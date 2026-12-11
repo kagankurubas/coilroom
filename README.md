@@ -109,6 +109,7 @@ Good to know:
 | Problem | Try this |
 |---|---|
 | No sound at all | Check the input meter (left edge) moves when you play. If not: is **Mute audio input** off, and is the right input chosen in **Gitar girişi**? If the meters move but you hear nothing: check the outputs in **Audio/MIDI Settings**. |
+| The window is too big or too small | Drag its edge or corner: everything scales together. Coilroom remembers the size. |
 | I hear a clean guitar along with the effects | Your audio interface's **direct monitoring** is on. Turn it off (a knob or button on the interface, or in its control software). |
 | Crackles, clicks or dropouts | Does the output meter (right edge) glow red? Turn **OUTPUT** down. Otherwise raise the buffer size (128, then 256) and close other programs. |
 | There is a delay between playing and hearing | Lower the buffer size (64 or 128), and use the ASIO driver rather than "Windows Audio". |

@@ -13,13 +13,13 @@ mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> Output Limiter -> st
 | Folder | What lives there |
 |---|---|
 | `Source/PluginProcessor.*` | The `AudioProcessor`: buses, `processBlock`, host state, program changes |
-| `Source/PluginEditor.*` | Main window layout |
+| `Source/PluginEditor.*` | The window: scales `ui/MainView` (always laid out at 1040x600) to the window size, keeps the aspect ratio, remembers the size in `%APPDATA%\Coilroom\Ui.settings` and opens small enough for the screen |
 | `Source/chain/` | `EffectBlock` interface, `EffectChain` (order, bypass, stereo), `ChainOrder`, `StateMigration` |
 | `Source/blocks/` | One `EffectBlock` per slot: parameters + glue to the DSP |
 | `Source/amp/`, `drive/`, `cab/`, `eq/`, `mod/`, `reverb/`, `dsp/` | The DSP itself, independent of JUCE parameters |
 | `Source/preset/` | Presets: file format, manager, factory presets, validator, generated reference |
 | `Source/tuner/`, `Source/tempo/` | Pitch detection; tap tempo and note divisions |
-| `Source/ui/` | Components: chain view (pedals), parameter panels, block extras, preset bar, tuner. `Theme` (colours, textures, icons, logo) and `CoilroomLookAndFeel` (knobs, buttons, LEDs) hold the look. Each block's pedal colour, icon and mini knobs come from `Theme::blockStyle`, `drawBlockIcon` and `pedalKnobSuffixes`, keyed by block id |
+| `Source/ui/` | Components: chain view (pedals), parameter panels, block extras, preset bar, tuner. `MainView` (the whole interface), `PedalLayout` (pedal widths: narrower when more than 8 blocks), `Theme` (colours, textures, icons, logo) and `CoilroomLookAndFeel` (knobs, buttons, LEDs) hold the look. Each block's pedal colour, icon and mini knobs come from `Theme::blockStyle`, `drawBlockIcon` and `pedalKnobSuffixes`, keyed by block id |
 | `Tests/` | `CoilroomTests` console app (JUCE `UnitTest`) |
 | `Tools/OfflineRender/` | `CoilroomRender`: renders a DI file through every amp model |
 | `docs/`, `presets/` | User docs (partly generated) and community presets, both checked by tests |
