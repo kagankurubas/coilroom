@@ -44,7 +44,7 @@ void EffectChain::addParametersTo (juce::AudioProcessorValueTreeState::Parameter
         // Grup: host'ta parametreler blok blok listelenir ("Delay | Delay On").
         auto group = std::make_unique<juce::AudioProcessorParameterGroup> (block.getId(), block.getName(), " | ");
         group->addChild (std::make_unique<juce::AudioParameterBool> (enabledParameterId (block),
-                                                                     block.getName() + " On", true));
+                                                                     block.getName() + " On", block.isOnByDefault()));
         block.addParameters (*group);
         layout.add (std::move (group));
     }

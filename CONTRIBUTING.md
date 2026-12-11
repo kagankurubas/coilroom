@@ -166,5 +166,5 @@ Coilroom is licensed under the [GNU AGPL v3](LICENSE). Third-party components:
   not part of the AGPLv3 code.
 
 VST is a registered trademark and ASIO a trademark of Steinberg Media Technologies GmbH. Other
-product names (e.g. Tube Screamer, RAT, Leslie) are used only to describe sound character and
+product names (e.g. Tube Screamer, RAT, Fuzz Face, Big Muff, Leslie) are used only to describe sound character and
 belong to their owners; Coilroom is not affiliated with them.

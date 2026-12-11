@@ -5,6 +5,7 @@
 namespace
 {
     // Amp model index'leri (createAmpModels sirasi): 0 Clean, 1 Blues, 2 Crunch, 3 Metal.
+    // Fuzz tipleri: 0 Face, 1 Muff.
     // Drive tipleri: 0 Overdrive, 1 Distortion, 2 Boost. Reverb: 0 Room, 1 Hall, 2 Vintage.
     // Cab modelleri (CabModels): 0 1x12 SM57, 1 1x12 Ribbon, 2 1x12 Mix, 3 4x12 Grit.
     // Kullanicinin dinleyip sectigi eslesme: Clean -> Mix, Blues/Crunch -> SM57, Metal -> Mix.
@@ -32,10 +33,13 @@ namespace
                 { "amp_model", 1.0f }, { "cab_model", 0.0f }, { "amp_gain", 5.5f }, { "amp_mid", 6.0f }, { "amp_treble", 5.5f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 1.2f }, { "reverb_mix", 20.0f } } },
 
+            // Amp'in onunde hafif Overdrive: basi clipping'e sokmaz, ses sikilasir. Onsuz
+            // (sadece amp) DI ile spektral merkez 440 Hz'di (camurlu), boyle ~710 Hz.
             { "Crunch - Classic Rock",
-              { "gate", "amp", "cab", "delay", "reverb" },
+              { "gate", "drive", "amp", "cab", "delay", "reverb" },
               { { "gate_threshold", -60.0f },
-                { "amp_model", 2.0f }, { "cab_model", 0.0f }, { "amp_gain", 6.0f }, { "amp_bass", 5.5f }, { "amp_mid", 6.5f }, { "amp_treble", 6.0f },
+                { "drive_type", 0.0f }, { "drive_gain", 2.0f }, { "drive_level", 6.0f },
+                { "amp_model", 2.0f }, { "cab_model", 0.0f }, { "amp_gain", 5.5f }, { "amp_bass", 5.5f }, { "amp_mid", 6.5f }, { "amp_treble", 6.0f },
                 { "delay_time", 320.0f }, { "delay_feedback", 20.0f }, { "delay_mix", 12.0f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 1.0f }, { "reverb_mix", 15.0f } } },
 
@@ -64,6 +68,22 @@ namespace
                 { "mod_type", 1.0f }, { "mod_rate", 0.8f }, { "mod_depth", 60.0f }, { "mod_mix", 50.0f },
                 { "delay_time", 420.0f }, { "delay_feedback", 20.0f }, { "delay_mix", 12.0f },
                 { "reverb_type", 1.0f }, { "reverb_decay", 2.2f }, { "reverb_mix", 20.0f } } },
+
+            // Fuzz klasik olarak temiz ya da hafif kirli bir amp'e girer: distortion'u pedal yapar.
+            { "Fuzz - Thick Lead",
+              { "gate", "fuzz", "amp", "cab", "delay", "reverb" },
+              { { "gate_threshold", -60.0f },
+                { "fuzz_type", 1.0f }, { "fuzz_gain", 7.0f }, { "fuzz_tone", 6.0f }, { "fuzz_level", 5.0f },
+                { "amp_model", 0.0f }, { "cab_model", 2.0f }, { "amp_gain", 4.0f }, { "amp_mid", 6.0f },
+                { "delay_time", 450.0f }, { "delay_feedback", 30.0f }, { "delay_mix", 15.0f },
+                { "reverb_type", 1.0f }, { "reverb_decay", 2.5f }, { "reverb_mix", 18.0f } } },
+
+            { "Fuzz - Vintage",
+              { "gate", "fuzz", "amp", "cab", "reverb" },
+              { { "gate_threshold", -65.0f },
+                { "fuzz_type", 0.0f }, { "fuzz_gain", 6.5f }, { "fuzz_tone", 5.5f }, { "fuzz_level", 5.0f },
+                { "amp_model", 1.0f }, { "cab_model", 0.0f }, { "amp_gain", 4.0f }, { "amp_treble", 5.5f },
+                { "reverb_type", 2.0f }, { "reverb_decay", 1.6f }, { "reverb_mix", 15.0f } } },
         };
     }
 }

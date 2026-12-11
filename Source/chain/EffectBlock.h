@@ -62,6 +62,9 @@ public:
     // Mono girisi stereo'ya acan bloklar (stereo delay, reverb) true dondurur.
     virtual bool producesStereo() const noexcept { return false; }
 
+    // "<id>_enabled" parametresinin varsayilani (yeni proje / sifir state).
+    virtual bool isOnByDefault() const noexcept { return true; }
+
     // true ise: blok kapaliyken de process() edilir; kapali halde girisini
     // tiksiz kesmek ve dry'i gecirmek blogun isidir. Kuyruk bittiyse process()
     // hicbir sey yapmadan donebilir (CPU tasarrufu).

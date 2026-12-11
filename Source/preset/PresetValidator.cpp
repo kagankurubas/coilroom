@@ -207,9 +207,20 @@ namespace
                     listed.add (token);
             }
 
+            // Sadece preset'in ACTIGI bloklar: kapali (ya da hic yazilmamis, yani kapali
+            // yuklenen) bir blogun yeri sesi degistirmez. Yeni eklenen bloklar
+            // (or. fuzz) eski preset'lerde boylece uyari uretmez.
+            auto isSwitchedOn = [&] (const juce::String& blockId)
+            {
+                for (auto* param : state.getChildIterator())
+                    if (param->getStringAttribute ("id") == blockId + "_enabled")
+                        return param->getDoubleAttribute ("value") != 0.0;
+                return false;
+            };
+
             juce::StringArray missing;
             for (const auto& id : blockIds)
-                if (! listed.contains (id))
+                if (! listed.contains (id) && isSwitchedOn (id))
                     missing.add (id);
 
             if (! missing.isEmpty())

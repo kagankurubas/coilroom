@@ -7,7 +7,7 @@ contribution workflow see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ```
 mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> Output Limiter -> stereo out
-                          Gate -> Drive -> Amp -> Cab -> EQ -> Mod -> Delay -> Reverb   (default order)
+                          Gate -> Fuzz -> Drive -> Amp -> Cab -> EQ -> Mod -> Delay -> Reverb   (default order)
 ```
 
 | Folder | What lives there |
@@ -16,7 +16,7 @@ mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> Output Limiter -> st
 | `Source/PluginEditor.*` | The window: scales `ui/MainView` (always laid out at 1040x600) to the window size, keeps the aspect ratio, remembers the size in `%APPDATA%\Coilroom\Ui.settings` and opens small enough for the screen |
 | `Source/chain/` | `EffectBlock` interface, `EffectChain` (order, bypass, stereo), `ChainOrder`, `StateMigration` |
 | `Source/blocks/` | One `EffectBlock` per slot: parameters + glue to the DSP |
-| `Source/amp/`, `drive/`, `cab/`, `eq/`, `mod/`, `reverb/`, `dsp/` | The DSP itself, independent of JUCE parameters |
+| `Source/amp/`, `fuzz/`, `drive/`, `cab/`, `eq/`, `mod/`, `reverb/`, `dsp/` | The DSP itself, independent of JUCE parameters |
 | `Source/preset/` | Presets: file format, manager, factory presets, validator, generated reference |
 | `Source/tuner/`, `Source/tempo/` | Pitch detection; tap tempo and note divisions |
 | `Source/ui/` | Components: chain view (pedals), parameter panels, block extras, preset bar, tuner. `MainView` (the whole interface), `PedalLayout` (pedal widths: narrower when more than 8 blocks), `Theme` (colours, textures, icons, logo) and `CoilroomLookAndFeel` (knobs, buttons, LEDs) hold the look. Each block's pedal colour, icon and mini knobs come from `Theme::blockStyle`, `drawBlockIcon` and `pedalKnobSuffixes`, keyed by block id |
@@ -112,7 +112,7 @@ A preset file (`.coilpreset`) is XML:
 
 ```xml
 <CoilroomPreset formatVersion="1">
-  <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
+  <PARAMETERS chainOrder="gate,fuzz,drive,amp,cab,eq,mod,delay,reverb">
     <PARAM id="amp_gain" value="6.5"/>
     ...
     <BLOCKS><BLOCK id="cab" irFile=""/></BLOCKS>
@@ -136,6 +136,11 @@ they are out of date; the same test validates the example preset there and every
 
 - **Gate** (`dsp/NoiseGate.h`): envelope detector, 4 dB hysteresis, hold, 0.5 ms attack,
   adjustable release and range. The panel meter shows the detector level against the threshold.
+- **Fuzz** (`fuzz/FuzzPedal.*`): same building blocks as Drive (4x oversampling, ADAA clipper) but
+  far more gain and no clean blend. Face: one asymmetric stage (germanium style, even harmonics),
+  cleans up when the input drops. Muff: two clipping stages with a 100 Hz - 3 kHz band between
+  them, then a tone control that blends a 400 Hz low-pass and a 1.2 kHz high-pass (mid scoop).
+  Off by default in new projects (`EffectBlock::isOnByDefault`), so it does not stack on Drive.
 - **Drive** (`drive/DrivePedal.*`): pedal types as voicings of one design: 4x oversampling and
   an ADAA (antiderivative anti-aliasing) clipper (`dsp/AdaaClipper.h`, shared with the amp).
   Overdrive: ~720 Hz high-pass before clipping plus clean blend (Tube Screamer style).

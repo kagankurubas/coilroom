@@ -13,7 +13,7 @@ pencerede. Abonelik yok, reklam yok, hesap açmak yok. Sonsuza kadar ücretsiz.
 ## İçinde neler var
 
 - **Amfiler:** Clean, Blues, Crunch ve Metal.
-- **Pedallar:** Overdrive, Distortion ve Boost.
+- **Pedallar:** Fuzz (Face ve Muff), Overdrive, Distortion ve Boost.
 - **Kabin:** dördü yerleşik hoparlör kabini; üçü gerçek, mikrofonla kaydedilmiş bir 1x12
   (impulse response'lar Zach Weeks ve Darwin's Cat'ten, bkz. [CREDITS.md](CREDITS.md)) ya da
   kendi kabin dosyalarınız.

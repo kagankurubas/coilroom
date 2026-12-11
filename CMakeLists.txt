@@ -50,12 +50,14 @@ set(COILROOM_CORE_SOURCES
     Source/blocks/CabBlock.cpp
     Source/blocks/DelayBlock.cpp
     Source/blocks/DriveBlock.cpp
+    Source/blocks/FuzzBlock.cpp
     Source/blocks/EqBlock.cpp
     Source/blocks/GateBlock.cpp
     Source/blocks/ModulationBlock.cpp
     Source/blocks/ReverbBlock.cpp
     Source/dsp/EchoDelay.cpp
     Source/drive/DrivePedal.cpp
+    Source/fuzz/FuzzPedal.cpp
     Source/eq/GuitarEq.cpp
     Source/mod/ModulationEffects.cpp
     Source/mod/RotaryEffect.cpp
@@ -155,6 +157,7 @@ if(COILROOM_BUILD_TESTS)
             Tests/TempoTests.cpp
             Tests/ReverbTests.cpp
             Tests/DriveTests.cpp
+            Tests/FuzzTests.cpp
             Tests/StateMigrationTests.cpp
             Tests/PerformanceTests.cpp
             Tests/OutputLimiterTests.cpp

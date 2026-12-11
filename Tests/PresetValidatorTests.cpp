@@ -92,8 +92,8 @@ public:
             expect (mentions (report, true, "amp_presence is not a parameter"));
             expect (mentions (report, true, "amp_treble"), report.toText());
 
-            report = f.check (ValidatorFixture::param ("fuzz_gain", "5"));
-            expect (mentions (report, true, "starts with a block id: gate, drive, amp"), report.toText());
+            report = f.check (ValidatorFixture::param ("wah_depth", "5"));
+            expect (mentions (report, true, "starts with a block id: gate, fuzz, drive, amp"), report.toText());
         }
 
         beginTest ("Values: range, whole-number choices, 0/1 switches, numbers only, no duplicates");
@@ -139,8 +139,10 @@ public:
             report = f.check ("<KNOB id=\"x\"/>" + p ("amp_gain", "5"));
             expect (! report.hasErrors() && mentions (report, false, "<KNOB> is not part of the format"));
 
-            report = f.check (p ("amp_gain", "5"), "amp,cab");
-            expect (! report.hasErrors() && mentions (report, false, "does not list gate, drive, eq"), report.toText());
+            report = f.check (p ("amp_gain", "5") + p ("drive_enabled", "1") + p ("drive_gain", "5")
+                              + p ("eq_enabled", "0"), "amp,cab");
+            expect (! report.hasErrors() && mentions (report, false, "does not list drive;"), report.toText());
+            expect (f.check (p ("amp_gain", "5"), "amp,cab").issues.empty(), "unlisted blocks that are off: no warning");
 
             report = PresetValidator::checkText ("<CoilroomPreset formatVersion=\"7\"><PARAMETERS/></CoilroomPreset>", f.host.state, f.chain);
             expect (! report.hasErrors() && mentions (report, false, "formatVersion 7 is newer"));
@@ -149,8 +151,8 @@ public:
         beginTest ("Chain order errors: unknown and repeated blocks");
         {
             ValidatorFixture f;
-            auto report = f.check (ValidatorFixture::param ("amp_gain", "5"), "gate,amp,fuzz,cab");
-            expect (mentions (report, true, "\"fuzz\" is not a block"));
+            auto report = f.check (ValidatorFixture::param ("amp_gain", "5"), "gate,amp,wah,cab");
+            expect (mentions (report, true, "\"wah\" is not a block"));
 
             report = f.check (ValidatorFixture::param ("amp_gain", "5"), "gate,amp,amp");
             expect (mentions (report, true, "\"amp\" is listed more than once"));

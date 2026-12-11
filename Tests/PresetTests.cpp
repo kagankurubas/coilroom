@@ -140,7 +140,7 @@ public:
 
             // Kayitta olmayan bloklar varsayilan siradaki yerlerine oturur.
             expectEquals (f.chain.getRequestedOrder().toString (f.chain.getBlockIds()),
-                          juce::String ("gate,drive,amp,cab,eq,mod,delay,reverb"));
+                          juce::String ("gate,fuzz,drive,amp,cab,eq,mod,delay,reverb"));
         }
 
         beginTest ("Bozuk / yabanci dosya yuklenmez, ayarlar degismez");

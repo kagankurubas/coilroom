@@ -43,7 +43,7 @@ short playing tips (pickup choice, picking dynamics). Explain nothing else unles
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <CoilroomPreset formatVersion="1">
-  <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
+  <PARAMETERS chainOrder="gate,fuzz,drive,amp,cab,eq,mod,delay,reverb">
     <PARAM id="gate_enabled" value="1"/>
     <PARAM id="gate_threshold" value="-72"/>
     <PARAM id="gate_release" value="400"/>
@@ -112,7 +112,7 @@ mid push, subtle chorus, dark tape-like echo and a big hall.)
 
 <!-- BEGIN GENERATED: parameter reference (do not edit by hand) -->
 
-Block order (default signal flow): `gate,drive,amp,cab,eq,mod,delay,reverb`
+Block order (default signal flow): `gate,fuzz,drive,amp,cab,eq,mod,delay,reverb`
 
 ### `gate`: Gate
 
@@ -125,6 +125,18 @@ Noise gate: silences hiss and hum between notes. Lower threshold = opens for qui
 | `gate_hold` | 0 to 500 ms | 20 ms |
 | `gate_release` | 5 to 2000 ms | 100 ms |
 | `gate_range` | -80 to 0 dB | -80 dB |
+
+### `fuzz`: Fuzz
+
+Fuzz pedal, usually first in the chain. Face = Fuzz Face style germanium fuzz, warm and round, cleans up when the guitar volume is lowered; Muff = Big Muff style, thick, long sustain, Tone scoops the mids. Level 5 = same loudness as bypassed.
+
+| id | values | default |
+|---|---|---|
+| `fuzz_enabled` | 0 = off, 1 = on | 0 (off) |
+| `fuzz_type` | 0 = Face, 1 = Muff | 0 (Face) |
+| `fuzz_gain` | 0 to 10 | 5 |
+| `fuzz_tone` | 0 to 10 | 5 |
+| `fuzz_level` | 0 to 10 | 5 |
 
 ### `drive`: Drive
 

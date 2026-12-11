@@ -8,7 +8,7 @@
 // docs/PRESET_PROMPT.md.
 //
 //   <CoilroomPreset formatVersion="1">
-//     <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
+//     <PARAMETERS chainOrder="gate,fuzz,drive,amp,cab,eq,mod,delay,reverb">
 //       <PARAM id="amp_gain" value="6.5"/>
 //       ...
 //       <BLOCKS> ... </BLOCKS>   (optional: per-block settings, e.g. the cab IR path)

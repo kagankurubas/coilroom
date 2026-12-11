@@ -13,7 +13,7 @@ window. No subscription, no ads, no account. Free forever.
 ## What's inside
 
 - **Amps:** Clean, Blues, Crunch and Metal.
-- **Pedals:** Overdrive, Distortion and Boost.
+- **Pedals:** Fuzz (Face and Muff), Overdrive, Distortion and Boost.
 - **Cabinet:** four built-in speaker cabinets, three of them a real, miked 1x12 (impulse
   responses by Zach Weeks and Darwin's Cat, see [CREDITS.md](CREDITS.md)), or load your own.
 - **EQ** to shape your tone, with a curve that shows what you are doing.

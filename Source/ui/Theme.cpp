@@ -141,6 +141,7 @@ BlockStyle blockStyle (const juce::String& id)
     const juce::Colour darkInk { 0xff1a160f }, lightInk { 0xfff2ead8 };
 
     if (id == "gate")   return { juce::Colour (0xff4a4d51), juce::Colour (0xfff1efe9), juce::Colour (0xff8d9095), darkInk };
+    if (id == "fuzz")   return { juce::Colour (0xffb0561c), juce::Colour (0xfffbeee2), juce::Colour (0xffc06a2e), lightInk };
     if (id == "drive")  return { juce::Colour (0xff7e2b24), juce::Colour (0xfff7e9e4), juce::Colour (0xff8e3a30), lightInk };
     if (id == "amp")    return { juce::Colour (0xffa8873f), juce::Colour (0xff2a1f0c), juce::Colour (0xffb5a17a), darkInk };
     if (id == "cab")    return { juce::Colour (0xff3c3f44), juce::Colour (0xffeceef1), juce::Colour (0xff5d6066), lightInk };
@@ -155,6 +156,7 @@ BlockStyle blockStyle (const juce::String& id)
 juce::StringArray pedalKnobSuffixes (const juce::String& id)
 {
     if (id == "gate")   return { "threshold", "release" };
+    if (id == "fuzz")   return { "gain", "level" };
     if (id == "drive")  return { "gain", "level" };
     if (id == "amp")    return { "gain", "master" };
     if (id == "cab")    return { "lowcut", "highcut" };
@@ -170,10 +172,11 @@ void drawBlockIcon (juce::Graphics& g, const juce::String& id, juce::Rectangle<f
     g.setColour (colour);
     float s = 1.0f;
 
-    if (id == "gate" || id == "drive" || id == "mod")
+    if (id == "gate" || id == "fuzz" || id == "drive" || id == "mod")
     {
         const auto t = fitViewBox (50, 30, area, s);
         const auto* data = id == "gate"  ? "M2 24 H14 V6 H34 V24 H48"
+                         : id == "fuzz"  ? "M2 15 H6 V5 H14 V25 H22 V5 H30 V25 H38 V5 H44 V15 H48"
                          : id == "drive" ? "M2 15 L8 6 L14 24 L20 6 L26 24 L32 6 L38 24 L44 6 L48 15"
                                          : "M2 15 C 8 2, 14 2, 20 15 S 32 28, 38 15 S 46 4, 48 8";
         strokeIn (g, svgPath (data), t, 2.8f, s);

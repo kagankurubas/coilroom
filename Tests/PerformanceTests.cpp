@@ -14,6 +14,7 @@
 #include "blocks/CabBlock.h"
 #include "blocks/DelayBlock.h"
 #include "blocks/DriveBlock.h"
+#include "blocks/FuzzBlock.h"
 #include "blocks/GateBlock.h"
 #include "blocks/ModulationBlock.h"
 #include "blocks/EqBlock.h"
@@ -30,6 +31,7 @@ namespace
     {
         std::vector<std::unique_ptr<EffectBlock>> blocks;
         blocks.push_back (std::make_unique<GateBlock>());
+        blocks.push_back (std::make_unique<FuzzBlock>());
         blocks.push_back (std::make_unique<DriveBlock>());
         blocks.push_back (std::make_unique<AmpBlock>());
         blocks.push_back (std::make_unique<CabBlock>());
