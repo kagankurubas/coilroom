@@ -1,10 +1,11 @@
-// CabBlock testleri: dahili IR'in frekans karakteri, dosyadan IR yukleme,
-// hatali dosyalarin reddedilmesi ve state kaydi.
+// CabBlock testleri: hazir kabin modelleri (frekans karakteri, seviye, calisirken
+// degisim), dosyadan IR yukleme, hatali dosyalarin reddedilmesi ve state kaydi.
 
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_core/juce_core.h>
 
 #include "blocks/CabBlock.h"
+#include "cab/CabModels.h"
 
 #include <iostream>
 
@@ -86,27 +87,62 @@ public:
 
     void runTest() override
     {
-        beginTest ("Dahili IR: tizleri ve en dusuk basi keser");
+        beginTest ("Kabin modelleri: hepsi yuklenir, tizleri ve en dusuk basi keser, seviyeleri yakin");
         {
+            std::atomic<float> model { 0.0f };
+            float referenceDb = 0.0f;
+
+            for (size_t index = 0; index < CabModels::all().size(); ++index)
+            {
+                CabBlock cab;
+                cab.bindParameters ({ &model });
+                model = (float) index;
+                cab.prepare (spec); // bekleyen model IR'i burada senkron yuklenir
+                expectGreaterThan (cab.getCurrentIrSize(), 0);
+                expectEquals (cab.getImpulseResponseName(), juce::String (CabModels::all()[index].name));
+
+                const auto low  = levelAt (cab, 40.0);
+                const auto mid  = levelAt (cab, 1000.0);
+                const auto high = levelAt (cab, 12000.0);
+
+                // Gitar bandinin genel seviyesi: 100 Hz - 5 kHz arasi birkac frekansin ortalamasi.
+                float bandSum = 0.0f;
+                for (auto f : { 100.0, 250.0, 500.0, 1000.0, 2000.0, 3500.0, 5000.0 })
+                    bandSum += levelAt (cab, f);
+                const auto bandDb = toDb (bandSum / 7.0f);
+                if (index == 0)
+                    referenceDb = bandDb;
+
+                std::cout << "       " << CabModels::all()[index].name << ": 40 Hz " << juce::String (toDb (low / mid), 1)
+                          << " dB, 12 kHz " << juce::String (toDb (high / mid), 1) << " dB (1 kHz'e gore), bant seviyesi "
+                          << juce::String (bandDb - referenceDb, 1) << " dB (SM57'ye gore)\n";
+
+                // Gitar hoparloru: en dusuk bas ve en ust tizler 1 kHz'in belirgin altinda.
+                expectLessThan (toDb (high / mid), -10.0f);
+                expectLessThan (toDb (low / mid), -6.0f);
+                // Seviyeleri esitlenmis: model degisince ses duzeyi ziplamaz.
+                expectWithinAbsoluteError (bandDb, referenceDb, 4.0f);
+            }
+        }
+
+        beginTest ("Model calisirken degisir (ses akarken, crossfade ile)");
+        {
+            std::atomic<float> model { 0.0f };
             CabBlock cab;
+            cab.bindParameters ({ &model });
             cab.prepare (spec);
-            expectGreaterThan (cab.getCurrentIrSize(), 0); // prepare sonrasi IR hazir
+            const auto sizeBefore = cab.getCurrentIrSize();
 
-            const auto low  = levelAt (cab, 40.0);
-            const auto mid  = levelAt (cab, 1000.0);
-            const auto high = levelAt (cab, 10000.0);
-
-            std::cout << "       Dahili IR: 40 Hz " << juce::String (toDb (low / mid), 1)
-                      << " dB, 10 kHz " << juce::String (toDb (high / mid), 1) << " dB (1 kHz'e gore)\n";
-
-            // 2 x 5 kHz LPF: 10 kHz'te her biri ~-12 dB -> en az ~-24 dB beklenir.
-            expectLessThan (toDb (high / mid), -24.0f);
-            expectLessThan (toDb (low / mid), -6.0f);
+            model = 3.0f; // 4x12 Grit: cok daha kisa bir IR
+            expect (processUntil (cab, [&] { return cab.getCurrentIrSize() != sizeBefore; }), "Yeni model devreye girmedi");
+            expectEquals (cab.getImpulseResponseName(), juce::String (CabModels::all()[3].name));
         }
 
         beginTest ("Dosyadan IR: calisirken yuklenir ve devreye girer");
         {
+            std::atomic<float> model { 0.0f };
             CabBlock cab;
+            cab.bindParameters ({ &model });
             cab.prepare (spec);
             const auto builtInSize = cab.getCurrentIrSize();
 
@@ -128,6 +164,23 @@ public:
             juce::ValueTree saved ("BLOCK");
             cab.saveState (saved);
             expectEquals (saved.getProperty ("irFile").toString(), file.getFullPathName());
+
+            // Dosya yukluyken Model parametresi kullanilmaz (UI soluk gosterir).
+            expect (! cab.isParameterRelevant ("cab_model"));
+            model = 3.0f;
+            processUntil (cab, [] { return false; }); // ~3 sn ses isle: IR degismemeli
+            expectEquals (cab.getImpulseResponseName(), juce::String ("coilroom_test_ir"));
+            expectGreaterThan (toDb (levelAt (cab, 10000.0) / levelAt (cab, 1000.0)), -1.0f);
+
+            // "Modele don": secili model (4x12 Grit) geri gelir, dosya unutulur.
+            cab.useBuiltInImpulseResponse();
+            expect (cab.isParameterRelevant ("cab_model"));
+            expect (processUntil (cab, [&] { return toDb (levelAt (cab, 12000.0) / levelAt (cab, 1000.0)) < -10.0f; }),
+                    "Modele donulmedi");
+            expectEquals (cab.getImpulseResponseName(), juce::String (CabModels::all()[3].name));
+            juce::ValueTree afterReturn ("BLOCK");
+            cab.saveState (afterReturn);
+            expectEquals (afterReturn.getProperty ("irFile").toString(), juce::String());
 
             file.deleteFile();
         }
@@ -155,7 +208,7 @@ public:
             expectEquals (cab.getImpulseResponseName(), nameBefore);
         }
 
-        beginTest ("State: kayitli dosya yoksa dahili IR'a duser ve bunu soyler");
+        beginTest ("State: kayitli dosya yoksa kabin modeline duser ve bunu soyler");
         {
             CabBlock cab;
             juce::ValueTree state ("BLOCK");

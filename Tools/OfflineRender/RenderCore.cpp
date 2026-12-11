@@ -157,7 +157,7 @@ namespace OfflineRender
         const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) settings.blockSize, 2 };
         amp.prepare (spec);
         if (settings.useCab)
-            cab.prepare (spec); // bekleyen IR (dahili ya da dosya) burada senkron yuklenir
+            cab.prepare (spec); // bekleyen IR (kabin modeli ya da dosya) burada senkron yuklenir
 
         const auto tail = (int) (settings.tailSeconds * sampleRate);
         juce::AudioBuffer<float> output (1, di.getNumSamples() + tail);
@@ -206,7 +206,7 @@ namespace OfflineRender
 
         const auto stem = fileSafe (options.input.getFileNameWithoutExtension());
         const auto chainText = ! options.settings.useCab ? juce::String ("sadece amp (cab yok)")
-                             : options.settings.impulseResponse == juce::File() ? juce::String ("amp + cab (dahili IR)")
+                             : options.settings.impulseResponse == juce::File() ? juce::String ("amp + cab (1x12 SM57)")
                                                                                : "amp + cab (" + options.settings.impulseResponse.getFileName() + ")";
 
         struct Row { juce::String name; Analysis analysis; };

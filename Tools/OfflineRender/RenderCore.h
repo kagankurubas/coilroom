@@ -36,7 +36,7 @@ namespace OfflineRender
     struct Settings
     {
         bool useCab = true;
-        juce::File impulseResponse; // bos: cab'in dahili IR'i
+        juce::File impulseResponse; // bos: varsayilan kabin modeli (1x12 SM57)
         int blockSize = 64;         // plugin'deki gibi (ASIO buffer 64)
         double tailSeconds = 0.3;   // cab/oversampling kuyrugu icin eklenen sessizlik
     };

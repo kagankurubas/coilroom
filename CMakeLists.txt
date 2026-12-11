@@ -54,7 +54,6 @@ set(COILROOM_CORE_SOURCES
     Source/blocks/GateBlock.cpp
     Source/blocks/ModulationBlock.cpp
     Source/blocks/ReverbBlock.cpp
-    Source/cab/BuiltInCab.cpp
     Source/dsp/EchoDelay.cpp
     Source/drive/DrivePedal.cpp
     Source/eq/GuitarEq.cpp
@@ -101,6 +100,17 @@ juce_add_binary_data(CoilroomBinaryData
     NAMESPACE BinaryData
     SOURCES docs/PRESET_PROMPT.md)
 
+# Cab blogunun hazir kabin IR'lari (bkz. Source/cab/CabModels.h). Her yapimcinin
+# dosyalari kendi lisansiyla: assets/ir/<yapimci>/LICENSE.txt ve CREDITS.md.
+juce_add_binary_data(CoilroomCabIrs
+    HEADER_NAME CabIrData.h
+    NAMESPACE CabIrData
+    SOURCES
+        assets/ir/zachweeks/TL806-Crimson-57.wav
+        assets/ir/zachweeks/TL806-AEA-N22.wav
+        assets/ir/zachweeks/TL806-Summed.wav
+        assets/ir/darwinscat/rock-02-4x12-grit.wav)
+
 target_compile_definitions(Coilroom
     PUBLIC
         JUCE_WEB_BROWSER=0
@@ -113,6 +123,7 @@ target_compile_definitions(Coilroom
 target_link_libraries(Coilroom
     PRIVATE
         CoilroomBinaryData
+        CoilroomCabIrs
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -168,6 +179,7 @@ if(COILROOM_BUILD_TESTS)
 
     target_link_libraries(CoilroomTests
         PRIVATE
+            CoilroomCabIrs
             juce::juce_audio_processors
             juce::juce_audio_formats
             juce::juce_dsp
@@ -198,6 +210,7 @@ if(COILROOM_BUILD_TOOLS)
 
     target_link_libraries(CoilroomRender
         PRIVATE
+            CoilroomCabIrs
             juce::juce_audio_processors
             juce::juce_audio_formats
             juce::juce_dsp

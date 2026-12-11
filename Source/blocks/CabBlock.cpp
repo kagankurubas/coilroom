@@ -1,7 +1,7 @@
 #include "blocks/CabBlock.h"
 #include "Utf8.h"
 
-#include "cab/BuiltInCab.h"
+#include "cab/CabModels.h"
 
 #include <juce_audio_formats/juce_audio_formats.h>
 
@@ -9,13 +9,10 @@ namespace
 {
     const juce::Identifier irFileProperty { "irFile" };
 
-    constexpr double builtInSampleRate = 48000.0;
     constexpr double smoothingSeconds = 0.05;
 
     constexpr float defaultLowCutHz  = 20.0f;
     constexpr float defaultHighCutHz = 20000.0f;
-
-    juce::String builtInName() { return "Dahili 4x12 (basit)"; }
 
     juce::AudioParameterFloatAttributes hzAttributes()
     {
@@ -54,6 +51,11 @@ void CabBlock::addParameters (juce::AudioProcessorParameterGroup& group)
     juce::NormalisableRange<float> highCutRange (2000.0f, 20000.0f, 10.0f);
     highCutRange.setSkewForCentre (6000.0f);
 
+    juce::StringArray modelNames;
+    for (const auto& model : CabModels::all())
+        modelNames.add (model.name);
+
+    group.addChild (std::make_unique<juce::AudioParameterChoice> (makeParameterId ("model"), "Cab Model", modelNames, 0));
     group.addChild (std::make_unique<juce::AudioParameterFloat> (makeParameterId ("lowcut"), "Cab Low Cut",
                                                                  lowCutRange, defaultLowCutHz, hzAttributes()));
     group.addChild (std::make_unique<juce::AudioParameterFloat> (makeParameterId ("highcut"), "Cab High Cut",
@@ -72,7 +74,19 @@ void CabBlock::attachParameters (juce::AudioProcessorValueTreeState& state)
         return value;
     };
 
-    bindParameters ({ get ("lowcut"), get ("highcut"), get ("level") });
+    bindParameters ({ get ("model"), get ("lowcut"), get ("highcut"), get ("level") });
+}
+
+bool CabBlock::isParameterRelevant (const juce::String& parameterId) const
+{
+    // Dosya IR'i yukluyken kabin modeli kullanilmaz.
+    return parameterId != makeParameterId ("model").getParamID() || ! fileActive.load();
+}
+
+int CabBlock::currentModelIndex() const noexcept
+{
+    const auto count = (int) CabModels::all().size();
+    return juce::jlimit (0, count - 1, juce::roundToInt (read (parameterSources.model, 0.0f)));
 }
 
 float CabBlock::read (const std::atomic<float>* source, float fallback) const noexcept
@@ -113,7 +127,25 @@ juce::String CabBlock::loadImpulseResponseFile (const juce::File& file)
 
 void CabBlock::useBuiltInImpulseResponse()
 {
-    setPending ({ createBuiltInCabImpulse (builtInSampleRate), builtInSampleRate }, {}, builtInName());
+    // Audio thread'in henuz almadigi bir dosya IR'i varsa birak (bellek iadesi lock disinda).
+    std::optional<PendingIr> dropped;
+    {
+        const juce::SpinLock::ScopedLockType lock (pendingLock);
+        dropped = std::move (pending);
+        pending.reset();
+        hasPending.store (false, std::memory_order_release);
+    }
+
+    {
+        const std::lock_guard<std::mutex> lock (infoMutex);
+        irFile = juce::File();
+        irName = {};
+        missingNote = {};
+    }
+
+    modelReloadRequested.store (true, std::memory_order_release);
+    fileActive.store (false, std::memory_order_release);
+    ++irVersion;
 }
 
 void CabBlock::setPending (PendingIr&& ir, const juce::File& file, const juce::String& displayName)
@@ -143,6 +175,7 @@ void CabBlock::setPending (PendingIr&& ir, const juce::File& file, const juce::S
         const std::lock_guard<std::mutex> lock (infoMutex);
         irFile = file;
         irName = displayName;
+        missingNote = {};
     }
 
     // Henuz audio thread'in almadigi eski bir IR varsa, onu lock DISINDA yok et
@@ -155,10 +188,37 @@ void CabBlock::setPending (PendingIr&& ir, const juce::File& file, const juce::S
         hasPending.store (true, std::memory_order_release);
     }
 
+    fileActive.store (true, std::memory_order_release);
     ++irVersion;
 }
 
-// Audio thread (ya da prepare). Beklemez: lock alinamazsa sonraki block'ta dener.
+// Audio thread (ya da prepare). Hicbir yerde beklemez, allocation yapmaz.
+void CabBlock::applyImpulseResponseChanges() noexcept
+{
+    if (fileActive.load (std::memory_order_acquire))
+    {
+        applyPendingImpulseResponse();
+        return;
+    }
+
+    if (modelReloadRequested.exchange (false, std::memory_order_acq_rel))
+        appliedModel = -1;
+
+    const auto index = currentModelIndex();
+    if (index == appliedModel)
+        return;
+
+    // Gomulu WAV bellekten: cozme ve hazirlik Convolution'in arka plan
+    // thread'inde. Seviye dosyalarda esitlenmis (Normalise::no, bkz. setPending).
+    const auto& model = CabModels::all()[(size_t) index];
+    convolution.loadImpulseResponse (model.data, model.size,
+                                     juce::dsp::Convolution::Stereo::no,
+                                     juce::dsp::Convolution::Trim::yes, 0,
+                                     juce::dsp::Convolution::Normalise::no);
+    appliedModel = index;
+}
+
+// Beklemez: lock alinamazsa sonraki block'ta dener.
 void CabBlock::applyPendingImpulseResponse() noexcept
 {
     if (! hasPending.load (std::memory_order_acquire))
@@ -182,7 +242,10 @@ void CabBlock::applyPendingImpulseResponse() noexcept
 juce::String CabBlock::getImpulseResponseName() const
 {
     const std::lock_guard<std::mutex> lock (infoMutex);
-    return irName;
+    if (fileActive.load())
+        return irName;
+
+    return juce::String (CabModels::all()[(size_t) currentModelIndex()].name) + missingNote;
 }
 
 juce::File CabBlock::getImpulseResponseFile() const
@@ -194,8 +257,8 @@ juce::File CabBlock::getImpulseResponseFile() const
 //==============================================================================
 void CabBlock::saveState (juce::ValueTree& blockState) const
 {
-    // Bos yol = dahili IR. Not: sadece yol kaydediliyor; dosya tasinirsa proje
-    // dahili IR'a duser.
+    // Bos yol = kabin modeli (parametre). Not: sadece yol kaydediliyor; dosya
+    // tasinirsa proje secili kabin modeline duser.
     blockState.setProperty (irFileProperty, getImpulseResponseFile().getFullPathName(), nullptr);
 }
 
@@ -216,7 +279,7 @@ void CabBlock::loadState (const juce::ValueTree& blockState)
 
         {
             const std::lock_guard<std::mutex> lock (infoMutex);
-            irName = builtInName() + utf8 (" (bulunamadı: ") + file.getFileName() + ")";
+            missingNote = utf8 (" (bulunamadı: ") + file.getFileName() + ")";
         }
 
         ++irVersion; // UI yeni ismi gostersin
@@ -228,9 +291,9 @@ void CabBlock::prepare (const juce::dsp::ProcessSpec& spec)
 {
     sampleRate = spec.sampleRate;
 
-    // Bekleyen IR'i prepare'den ONCE ver: Convolution::prepare bekleyen
-    // yuklemeleri senkron isler, boylece IR ses akmadan hazir olur.
-    applyPendingImpulseResponse();
+    // Bekleyen IR'i (model ya da dosya) prepare'den ONCE ver: Convolution::prepare
+    // bekleyen yuklemeleri senkron isler, boylece IR ses akmadan hazir olur.
+    applyImpulseResponseChanges();
     convolution.prepare (spec);
 
     for (auto* smoother : { &lowCutHz, &highCutHz, &level })
@@ -263,7 +326,7 @@ void CabBlock::updateFilters() noexcept
 
 void CabBlock::process (const juce::dsp::ProcessContextReplacing<float>& context) noexcept
 {
-    applyPendingImpulseResponse();
+    applyImpulseResponseChanges();
 
     lowCutHz.setTargetValue  (read (parameterSources.lowCutHz,  defaultLowCutHz));
     highCutHz.setTargetValue (read (parameterSources.highCutHz, defaultHighCutHz));

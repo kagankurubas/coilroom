@@ -6,20 +6,22 @@ namespace
 {
     // Amp model index'leri (createAmpModels sirasi): 0 Clean, 1 Blues, 2 Crunch, 3 Metal.
     // Drive tipleri: 0 Overdrive, 1 Distortion, 2 Boost. Reverb: 0 Room, 1 Hall, 2 Vintage.
+    // Cab modelleri (CabModels): 0 1x12 SM57, 1 1x12 Ribbon, 2 1x12 Mix, 3 4x12 Grit.
+    // Kullanicinin dinleyip sectigi eslesme: Clean -> Mix, Blues/Crunch -> SM57, Metal -> Mix.
     std::vector<FactoryPresets::Definition> makeDefinitions()
     {
         return {
             { "Clean - Sparkle",
               { "gate", "amp", "cab", "delay", "reverb" },
               { { "gate_threshold", -70.0f },
-                { "amp_model", 0.0f }, { "amp_gain", 3.0f }, { "amp_treble", 6.5f },
+                { "amp_model", 0.0f }, { "cab_model", 2.0f }, { "amp_gain", 3.0f }, { "amp_treble", 6.5f },
                 { "delay_time", 380.0f }, { "delay_feedback", 25.0f }, { "delay_mix", 18.0f },
                 { "reverb_type", 1.0f }, { "reverb_decay", 2.8f }, { "reverb_mix", 25.0f } } },
 
             { "Clean - Rotary",
               { "gate", "amp", "cab", "mod", "reverb" },
               { { "gate_threshold", -70.0f },
-                { "amp_model", 0.0f }, { "amp_gain", 3.5f }, { "amp_bass", 4.5f },
+                { "amp_model", 0.0f }, { "cab_model", 2.0f }, { "amp_gain", 3.5f }, { "amp_bass", 4.5f },
                 { "mod_speed", 0.0f }, { "mod_depth", 80.0f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 1.4f }, { "reverb_mix", 20.0f } } },
 
@@ -27,13 +29,13 @@ namespace
               { "gate", "drive", "amp", "cab", "reverb" },
               { { "gate_threshold", -65.0f },
                 { "drive_type", 0.0f }, { "drive_gain", 3.0f }, { "drive_tone", 5.0f }, { "drive_level", 6.0f },
-                { "amp_model", 1.0f }, { "amp_gain", 5.5f }, { "amp_mid", 6.0f }, { "amp_treble", 5.5f },
+                { "amp_model", 1.0f }, { "cab_model", 0.0f }, { "amp_gain", 5.5f }, { "amp_mid", 6.0f }, { "amp_treble", 5.5f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 1.2f }, { "reverb_mix", 20.0f } } },
 
             { "Crunch - Classic Rock",
               { "gate", "amp", "cab", "delay", "reverb" },
               { { "gate_threshold", -60.0f },
-                { "amp_model", 2.0f }, { "amp_gain", 6.0f }, { "amp_bass", 5.5f }, { "amp_mid", 6.5f }, { "amp_treble", 6.0f },
+                { "amp_model", 2.0f }, { "cab_model", 0.0f }, { "amp_gain", 6.0f }, { "amp_bass", 5.5f }, { "amp_mid", 6.5f }, { "amp_treble", 6.0f },
                 { "delay_time", 320.0f }, { "delay_feedback", 20.0f }, { "delay_mix", 12.0f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 1.0f }, { "reverb_mix", 15.0f } } },
 
@@ -41,7 +43,7 @@ namespace
               { "gate", "drive", "amp", "cab", "delay", "reverb" },
               { { "gate_threshold", -60.0f },
                 { "drive_type", 0.0f }, { "drive_gain", 4.0f }, { "drive_level", 6.0f },
-                { "amp_model", 2.0f }, { "amp_gain", 7.5f }, { "amp_mid", 6.5f },
+                { "amp_model", 2.0f }, { "cab_model", 0.0f }, { "amp_gain", 7.5f }, { "amp_mid", 6.5f },
                 { "delay_time", 480.0f }, { "delay_feedback", 35.0f }, { "delay_mix", 25.0f },
                 { "reverb_type", 2.0f }, { "reverb_decay", 3.5f }, { "reverb_mix", 30.0f } } },
 
@@ -50,7 +52,7 @@ namespace
               { { "gate_threshold", -55.0f },
                 // TS ile "sikilastirma": dusuk gain, yuksek level.
                 { "drive_type", 0.0f }, { "drive_gain", 1.0f }, { "drive_tone", 6.0f }, { "drive_level", 7.0f },
-                { "amp_model", 3.0f }, { "amp_gain", 7.0f }, { "amp_bass", 6.0f }, { "amp_mid", 4.0f }, { "amp_treble", 6.0f },
+                { "amp_model", 3.0f }, { "cab_model", 2.0f }, { "amp_gain", 7.0f }, { "amp_bass", 6.0f }, { "amp_mid", 4.0f }, { "amp_treble", 6.0f },
                 { "eq_lowcut", 80.0f }, { "eq_mid_freq", 500.0f }, { "eq_mid_gain", -3.0f }, { "eq_highcut", 8000.0f },
                 { "reverb_type", 0.0f }, { "reverb_decay", 0.8f }, { "reverb_mix", 10.0f } } },
 
@@ -58,7 +60,7 @@ namespace
             { "Clean - Chorus",
               { "gate", "amp", "cab", "mod", "delay", "reverb" },
               { { "gate_threshold", -70.0f },
-                { "amp_model", 0.0f }, { "amp_gain", 3.0f }, { "amp_treble", 6.0f },
+                { "amp_model", 0.0f }, { "cab_model", 2.0f }, { "amp_gain", 3.0f }, { "amp_treble", 6.0f },
                 { "mod_type", 1.0f }, { "mod_rate", 0.8f }, { "mod_depth", 60.0f }, { "mod_mix", 50.0f },
                 { "delay_time", 420.0f }, { "delay_feedback", 20.0f }, { "delay_mix", 12.0f },
                 { "reverb_type", 1.0f }, { "reverb_decay", 2.2f }, { "reverb_mix", 20.0f } } },

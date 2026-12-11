@@ -110,6 +110,10 @@ void ReverbBlock::prepare (const juce::dsp::ProcessSpec& spec)
     typeFade.reset (sampleRate, typeFadeSeconds);
     preDelaySamples.reset (sampleRate, preDelaySmoothingSeconds);
 
+    // Low Cut katsayilari sample rate'e bagli: ayni frekans olsa da yeniden
+    // hesaplansin (yoksa 96 -> 44.1 kHz gecisinde 150 Hz'lik kesim ~330 Hz'e kayar).
+    currentLowCutHz = -1.0f;
+
     activeType = readSettings().type;
     reset();
 }

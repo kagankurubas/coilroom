@@ -14,7 +14,9 @@ pencerede. Abonelik yok, reklam yok, hesap açmak yok. Sonsuza kadar ücretsiz.
 
 - **Amfiler:** Clean, Blues, Crunch ve Metal.
 - **Pedallar:** Overdrive, Distortion ve Boost.
-- **Kabin:** yerleşik bir hoparlör kabini ya da kendi kabin dosyalarınız (impulse response).
+- **Kabin:** dördü yerleşik hoparlör kabini; üçü gerçek, mikrofonla kaydedilmiş bir 1x12
+  (impulse response'lar Zach Weeks ve Darwin's Cat'ten, bkz. [CREDITS.md](CREDITS.md)) ya da
+  kendi kabin dosyalarınız.
 - Tonunuzu şekillendiren **EQ**; ne yaptığınızı gösteren bir eğriyle.
 - **Chorus** ve **Rotary** (orglardaki dönen hoparlörün dalgalanan sesi).
 - Şarkının temposunu takip edebilen, **TAP** düğmeli **Delay**.
@@ -125,7 +127,7 @@ Coilroom bir tutku projesi: bir gitarist tarafından, gitaristler için yapılı
 kalacak.
 
 Sırada neler var: kolay bir kurulum dosyası ve bir web sitesi, güçsüz bilgisayarlar için hafif bir
-mod, gerçek hoparlör kabinleri, sesinizle çalışan bir talkbox, yapay zekâya sesi doğrudan
+mod, daha fazla hoparlör kabini, sesinizle çalışan bir talkbox, yapay zekâya sesi doğrudan
 Coilroom'un içinden tarif etmek, İngilizce arayüz ve Mac ve Linux sürümleri.
 
 Yardım etmek ister misiniz? Preset paylaşmak, sorun bildirmek ve fikir önermek de katkıdır;
@@ -136,5 +138,6 @@ programlama bilmenize gerek yok. Geliştiriciler: [CONTRIBUTING.md](CONTRIBUTING
 
 Coilroom, [GNU AGPL v3](LICENSE) lisanslı özgür bir yazılımdır. Müziğinizde ve sahnede dahil her
 şey için kullanabilirsiniz. Programın değiştirilmiş bir sürümünü paylaşırsanız kaynak kodunu da
-paylaşmanız gerekir. Üçüncü taraf bileşenler ve markalar için:
+paylaşmanız gerekir. Yerleşik kabin sesleri başka kişilere ait ve kendi Creative Commons
+lisanslarıyla geliyor: [CREDITS.md](CREDITS.md). Üçüncü taraf bileşenler ve markalar için:
 [CONTRIBUTING.md](CONTRIBUTING.md#license-and-third-party-components).

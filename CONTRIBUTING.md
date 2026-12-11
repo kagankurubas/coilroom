@@ -127,7 +127,8 @@ touch code and people with modest computers. Roughly in order:
    linking to the latest release.
 3. **Lighter mode for modest CPUs:** first measure on low-power laptops, then one "Eco" switch in
    the same download (less oversampling, lighter reverb) rather than a separate release.
-4. **Real cab impulse responses** with a free license.
+4. **More cab impulse responses**: only files whose licence allows redistribution (CC0, CC BY,
+   CC BY-SA); add them to `assets/ir/<maker>/` with the licence, `CabModels.h` and `CREDITS.md`.
 5. **Automatic guitar-input detection**, **English interface** and a language option.
 6. **Talkbox / vocoder** using a microphone on a second input.
 7. **AI inside the plug-in (v2):** describe a tone in Coilroom; the preset is generated with the
@@ -160,6 +161,9 @@ Coilroom is licensed under the [GNU AGPL v3](LICENSE). Third-party components:
 - [JUCE](https://juce.com) 9, used under the AGPLv3 (`libs/JUCE`).
 - VST3 SDK by Steinberg Media Technologies GmbH (MIT license, bundled with JUCE).
 - ASIO SDK headers by Steinberg Media Technologies GmbH (GPLv3 option, bundled with JUCE).
+- Built-in cabinet impulse responses by Zach Weeks (CC BY-SA 4.0) and Darwin's Cat (CC BY 4.0),
+  in `assets/ir/`: see [CREDITS.md](CREDITS.md). They are separate files under their own licences,
+  not part of the AGPLv3 code.
 
 VST is a registered trademark and ASIO a trademark of Steinberg Media Technologies GmbH. Other
 product names (e.g. Tube Screamer, RAT, Leslie) are used only to describe sound character and

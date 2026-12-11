@@ -154,11 +154,12 @@ Amp model. Clean, Blues (edge of breakup), Crunch (classic rock), Metal (high ga
 
 ### `cab`: Cab
 
-Speaker cabinet (impulse response). Low/High Cut trim the speaker's range; Level in dB.
+Speaker cabinet (impulse response). Model: built-in cabinets (1x12 SM57, 1x12 Ribbon, 1x12 Mix: a real, miked 1x12; 4x12 Grit). Low/High Cut trim the speaker's range; Level in dB. A loaded IR file replaces the model.
 
 | id | values | default |
 |---|---|---|
 | `cab_enabled` | 0 = off, 1 = on | 1 (on) |
+| `cab_model` | 0 = 1x12 SM57, 1 = 1x12 Ribbon, 2 = 1x12 Mix, 3 = 4x12 Grit | 0 (1x12 SM57) |
 | `cab_lowcut` | 20 to 400 Hz | 20 Hz |
 | `cab_highcut` | 2000 to 20000 Hz | 20000 Hz |
 | `cab_level` | -24 to 12 dB | 0 dB |

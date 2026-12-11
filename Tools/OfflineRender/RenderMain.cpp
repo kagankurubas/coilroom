@@ -12,7 +12,7 @@ namespace
     {
         std::cout << "Kullanim: CoilroomRender <di.wav> [--out <klasor>] [--ir <cab_ir.wav>] [--no-cab]\n"
                      "  --out     cikti klasoru (varsayilan: ./Renders)\n"
-                     "  --ir      dahili IR yerine bu cab IR'i (mono WAV/AIFF/FLAC, en fazla 1 sn)\n"
+                     "  --ir      varsayilan kabin (1x12 SM57) yerine bu cab IR'i (mono WAV/AIFF/FLAC, en fazla 1 sn)\n"
                      "  --no-cab  sadece amp (cab yok)\n";
     }
 }

@@ -14,7 +14,8 @@ window. No subscription, no ads, no account. Free forever.
 
 - **Amps:** Clean, Blues, Crunch and Metal.
 - **Pedals:** Overdrive, Distortion and Boost.
-- **Cabinet:** a built-in speaker cabinet, or load your own (impulse response files).
+- **Cabinet:** four built-in speaker cabinets, three of them a real, miked 1x12 (impulse
+  responses by Zach Weeks and Darwin's Cat, see [CREDITS.md](CREDITS.md)), or load your own.
 - **EQ** to shape your tone, with a curve that shows what you are doing.
 - **Chorus** and **Rotary** (the swirling organ-speaker sound).
 - **Delay** that can follow your song's tempo, with a **TAP** button.
@@ -124,7 +125,7 @@ tell us your interface, buffer size and what you see. Questions are welcome too.
 Coilroom is a passion project, made by a guitarist for guitarists: an easy, good-sounding guitar
 rig that costs nothing. It will always be free and open source.
 
-Coming next: an easy installer and a website, a lighter mode for less powerful computers, real
+Coming next: an easy installer and a website, a lighter mode for less powerful computers, more
 speaker cabinets, a talkbox that uses your voice, describing sounds to an AI right inside
 Coilroom, an English interface, and Mac and Linux versions.
 
@@ -136,5 +137,6 @@ programming needed. Developers: see [CONTRIBUTING.md](CONTRIBUTING.md) and
 
 Coilroom is free software under the [GNU AGPL v3](LICENSE). You can use it for anything, including
 your music and your gigs. If you share a changed version of the program, share its source code
-too. Third-party parts and trademarks: see
+too. The built-in cabinet sounds are by other people, under their own Creative Commons licences:
+see [CREDITS.md](CREDITS.md). Third-party parts and trademarks: see
 [CONTRIBUTING.md](CONTRIBUTING.md#license-and-third-party-components).

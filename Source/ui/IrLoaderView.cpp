@@ -13,6 +13,8 @@ IrLoaderView::IrLoaderView (CabBlock& cabToUse)
     statusLabel.setFont (juce::FontOptions (12.0f));
     statusLabel.setMinimumHorizontalScale (1.0f);
 
+    loadButton.setTooltip (utf8 ("Kendi kabin IR dosyanızı yükleyin (WAV, AIFF, FLAC)"));
+    builtInButton.setTooltip (utf8 ("Yüklenen dosyayı bırak, seçili kabin modelini kullan"));
     loadButton.onClick    = [this] { chooseFile(); };
     builtInButton.onClick = [this] { cab.useBuiltInImpulseResponse(); showError ({}); };
 
@@ -25,13 +27,17 @@ IrLoaderView::IrLoaderView (CabBlock& cabToUse)
 
 void IrLoaderView::timerCallback()
 {
+    // Model parametresi (otomasyon, preset) de adi degistirir: ad da karsilastirilir.
     const auto version = cab.getImpulseResponseVersion();
-    if (version == shownVersion)
+    const auto name = cab.getImpulseResponseName();
+    if (version == shownVersion && name == shownName)
         return;
 
     shownVersion = version;
-    nameLabel.setText (cab.getImpulseResponseName(), juce::dontSendNotification);
+    shownName = name;
+    nameLabel.setText (name, juce::dontSendNotification);
     nameLabel.setTooltip (cab.getImpulseResponseFile().getFullPathName());
+    builtInButton.setEnabled (cab.isUsingFile());
 }
 
 void IrLoaderView::chooseFile()

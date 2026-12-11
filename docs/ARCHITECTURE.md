@@ -144,9 +144,14 @@ they are out of date; the same test validates the example preset there and every
 - **Amp** (`amp/`): models behind the `AmpModel` interface; today Clean, Blues, Crunch and Metal
   are voicings of one waveshaper design (`AmpVoicing`), 4x oversampled with ADAA and low-passes
   between stages. `AmpQualityTests` require aliasing at least 60 dB below the harmonics.
-- **Cab** (`cab/`): zero-latency convolution with an impulse response. The built-in IR is a
-  filter-made placeholder; users can load a mono IR file (up to 1 s). IRs are energy-normalised
-  at their own sample rate, so level and tone match at 44.1 and 96 kHz.
+- **Cab** (`cab/`): zero-latency convolution with an impulse response. The **Model** parameter
+  picks a built-in cabinet (`cab/CabModels.h`): WAVs in `assets/ir/` (own CC licences, see
+  `CREDITS.md`) embedded as binary data, pre-levelled by `assets/ir/prepare_irs.py`. A model change
+  is requested on the audio thread with `Convolution::loadImpulseResponse` from memory, which is
+  wait-free; JUCE prepares it in the background and crossfades. Users can also load a mono IR file
+  (up to 1 s), which replaces the model until "Modele dön". IRs are energy-normalised at their own
+  sample rate, so level and tone match at 44.1 and 96 kHz. A new model goes at the end of the list
+  (the parameter stores its index).
 - **EQ** (`eq/GuitarEq.*`): RBJ biquads: low cut, low shelf, parametric mid, high shelf, high cut,
   level. The panel curve uses the same coefficients as the DSP (`GuitarEq::responseDb`).
 - **Mod** (`mod/`): types behind `ModulationEffect`. Rotary: 800 Hz crossover, horn and drum

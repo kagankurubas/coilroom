@@ -1,0 +1,18 @@
+TL806 cabinet impulse responses
+
+Captured by Zach Weeks at God City Studio, Salem, MA (2022):
+an Electro-Voice TL806 1x12 cabinet with an EVM-12L speaker, miked with a
+Crimson Audio modded Shure SM57 and an AEA N22 ribbon (and both summed).
+Source: "TL806 and Basement 1960B Guitar Cab Impulse Responses",
+https://zachweeks.gumroad.com/l/tl806cabir
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Changes made for Coilroom: each file was scaled to a common level (energy
+normalisation, see ../prepare_irs.py) and written as 24-bit mono WAV. Nothing
+else was changed. The original files were 96 kHz / 24-bit.
+
+These files (and any changed versions of them) stay under CC BY-SA 4.0. They
+are separate from Coilroom's program code, which is licensed under the AGPLv3.
