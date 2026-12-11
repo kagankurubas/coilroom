@@ -39,17 +39,21 @@ Efektleri sürükleyerek istediğiniz sıraya koyun, her birini tek tıkla açı
 
 ## Kurulum
 
-Kolay bir kurulum dosyası yolda. O zamana kadar:
+1. [Sürümler sayfasını](https://github.com/kagankurubas/coilroom/releases/latest) açın ve
+   **Coilroom-Setup-x.y.z.exe** dosyasını indirin.
+2. Çalıştırın. Windows uygulamayı tanımadığını söyleyebilir (Coilroom henüz dijital olarak
+   imzalı değil): **Ek bilgi** > **Yine de çalıştır**.
+3. Adımları izleyin. Kurulum şunları yapar:
+   - **Coilroom** uygulamasını Başlat menüsüne ekler (kutuyu işaretlerseniz masaüstüne de);
+   - kayıt programları (Cubase, Reaper, Studio One, ...) için **VST3 plugin**'ini
+     `C:\Program Files\Common Files\VST3` içine koyar. Kayıt programınızda yeni plugin'leri
+     taratın.
 
-1. [İndirme sayfasını](https://github.com/kagankurubas/coilroom/actions) açın
-   (ücretsiz bir GitHub hesabı gerekir), yeşil tikli en yeni satıra tıklayın ve *Artifacts*
-   altındaki **Coilroom** dosyasını indirin.
-2. Zip'i açın. İçinden iki şey çıkar:
-   - **Coilroom.exe**: uygulama. İstediğiniz yere koyun (ör. masaüstü), çift tıklayın. Windows
-     uygulamayı tanımadığını söyleyebilir: **Ek bilgi** > **Yine de çalıştır**.
-   - **Coilroom.vst3**: kayıt programları (Cubase, Reaper, Studio One, ...) için plugin. Bu klasörü
-     `C:\Program Files\Common Files\VST3` içine kopyalayın, sonra kayıt programınızda yeni
-     plugin'leri taratın.
+Kaldırmak için: Windows Ayarlar > Uygulamalar > Coilroom > Kaldır. Kendi preset'leriniz
+`%APPDATA%\Coilroom` içinde kalır.
+
+Kurulum dosyası istemiyor musunuz? Aynı sayfada sadece plugin'i içeren
+**Coilroom-x.y.z-VST3.zip** de var.
 
 ## İlk sesiniz (5 dakika)
 
@@ -126,7 +130,7 @@ Coilroom bir tutku projesi: bir gitarist tarafından, gitaristler için yapılı
 ücreti olmayan, kullanımı kolay ve iyi sesli bir gitar sistemi. Hep ücretsiz ve açık kaynak
 kalacak.
 
-Sırada neler var: kolay bir kurulum dosyası ve bir web sitesi, güçsüz bilgisayarlar için hafif bir
+Sırada neler var: bir web sitesi, güçsüz bilgisayarlar için hafif bir
 mod, daha fazla hoparlör kabini, sesinizle çalışan bir talkbox, yapay zekâya sesi doğrudan
 Coilroom'un içinden tarif etmek, İngilizce arayüz ve Mac ve Linux sürümleri.
 

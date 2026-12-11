@@ -29,6 +29,7 @@ juce_add_plugin(Coilroom
     PLUGIN_CODE Mfx1                     # 4 karakter, tam olarak bir buyuk harf
     FORMATS VST3 Standalone
     PRODUCT_NAME "Coilroom"
+    ICON_BIG assets/icon.png             # uygulama/pencere ikonu; JUCE .ico uretir (kurulum da kullanir)
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT TRUE   # Program Change -> preset
     NEEDS_MIDI_OUTPUT FALSE

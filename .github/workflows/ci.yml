@@ -2,6 +2,10 @@
 # CoilroomRender, CoilroomTests) + tum unit test'ler. Build edilen VST3 ve
 # Standalone, run sayfasinda "artifact" olarak indirilebilir (14 gun).
 #
+# Surum: "v0.1.0" gibi bir tag push'laninca ayrica kurulum dosyasi (Inno Setup)
+# ve VST3 zip'i uretilir, GitHub Release olarak yayinlanir. Tag, CMakeLists.txt'teki
+# project(VERSION) ile ayni olmali.
+#
 # Hiz: Ninja (tum target'larin dosyalari birlikte paralel derlenir) + sccache
 # (derlenmis .obj'ler run'lar arasinda actions/cache ile saklanir). Degismeyen
 # JUCE modulleri ikinci run'dan itibaren derlenmez, onbellekten gelir.
@@ -11,6 +15,7 @@ name: CI
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
@@ -22,6 +27,9 @@ env:
   SCCACHE_VERSION: v0.21.0
   SCCACHE_SHA256: 1a2b19e68170ce500784a9d252c2a63eeca37fe5649bccb6a6bc681072241a34
   SCCACHE_CACHE_SIZE: 3G
+
+permissions:
+  contents: write # sadece tag'de Release olusturmak icin
 
 jobs:
   windows:
@@ -112,3 +120,32 @@ jobs:
           path: |
             build/ci/Coilroom_artefacts/Release/VST3/
             build/ci/Coilroom_artefacts/Release/Standalone/Coilroom.exe
+
+      # ---- Sadece surum tag'inde (v*) ----
+      - name: "Surum: tag = CMake VERSION mi?"
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".Substring(1)
+          $line = Select-String -Path CMakeLists.txt -Pattern 'project\(Coilroom VERSION ([0-9.]+)' | Select-Object -First 1
+          $version = $line.Matches[0].Groups[1].Value
+          if ($tag -ne $version) { throw "Tag v$tag, CMakeLists.txt VERSION $version: ayni olmali" }
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Kurulum dosyasi (Inno Setup)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:APP_VERSION" "/DBuildDir=..\build\ci\Coilroom_artefacts\Release" installer\Coilroom.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC basarisiz" }
+          Compress-Archive -Path build/ci/Coilroom_artefacts/Release/VST3/Coilroom.vst3 -DestinationPath "installer/Output/Coilroom-$env:APP_VERSION-VST3.zip"
+
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" --title "Coilroom $env:APP_VERSION" --generate-notes `
+            "installer/Output/Coilroom-Setup-$env:APP_VERSION.exe" "installer/Output/Coilroom-$env:APP_VERSION-VST3.zip"

@@ -38,17 +38,19 @@ Put the effects in any order by dragging them, and switch each one on or off wit
 
 ## Install
 
-An easy installer is on its way. Until then:
+1. Open the [Releases page](https://github.com/kagankurubas/coilroom/releases/latest) and
+   download **Coilroom-Setup-x.y.z.exe**.
+2. Run it. Windows may say it does not recognise the app (Coilroom is not code-signed yet);
+   click **More info** > **Run anyway**.
+3. Follow the steps. The installer puts:
+   - the **Coilroom** app in the Start menu (and on your Desktop, if you tick that box);
+   - the **VST3 plug-in** for recording software (Cubase, Reaper, Studio One, ...) in
+     `C:\Program Files\Common Files\VST3`. Let your recording software scan for new plug-ins.
 
-1. Open the [download page](https://github.com/kagankurubas/coilroom/actions) (you
-   need a free GitHub account), click the newest run with a green tick, and download the
-   **Coilroom** file under *Artifacts*.
-2. Unzip it. You get two things:
-   - **Coilroom.exe**: the app. Put it anywhere you like (for example your Desktop) and double-click
-     it. Windows may say it does not recognise the app; click **More info** > **Run anyway**.
-   - **Coilroom.vst3**: the plug-in for recording software (Cubase, Reaper, Studio One, ...). Copy
-     this folder to `C:\Program Files\Common Files\VST3`, then let your recording software scan
-     for new plug-ins.
+To remove it: Windows Settings > Apps > Coilroom > Uninstall. Your own presets stay in
+`%APPDATA%\Coilroom`.
+
+Prefer no installer? The same page has **Coilroom-x.y.z-VST3.zip** with only the plug-in.
 
 ## Your first sound (5 minutes)
 
@@ -125,7 +127,7 @@ tell us your interface, buffer size and what you see. Questions are welcome too.
 Coilroom is a passion project, made by a guitarist for guitarists: an easy, good-sounding guitar
 rig that costs nothing. It will always be free and open source.
 
-Coming next: an easy installer and a website, a lighter mode for less powerful computers, more
+Coming next: a website, a lighter mode for less powerful computers, more
 speaker cabinets, a talkbox that uses your voice, describing sounds to an AI right inside
 Coilroom, an English interface, and Mac and Linux versions.
 

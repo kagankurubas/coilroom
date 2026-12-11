@@ -30,6 +30,19 @@ Outputs: `build/vs2026/Coilroom_artefacts/<Config>/Standalone/Coilroom.exe` and 
 To make your DAW see the build, run `scripts/link-vst3.ps1` once from an administrator
 PowerShell (it symlinks the build into `C:\Program Files\Common Files\VST3`).
 
+### Installer and releases
+
+`installer/Coilroom.iss` (Inno Setup 6) builds `Coilroom-Setup-<version>.exe`. Locally, after a
+Release build:
+
+```powershell
+iscc /DAppVersion=0.1.0 /DBuildDir=..\build\vs2026\Coilroom_artefacts\Release installer\Coilroom.iss
+```
+
+To publish a version: set `project(Coilroom VERSION x.y.z)` in `CMakeLists.txt`, commit, then push
+a tag `vx.y.z`. CI checks that the two match, builds the installer and a VST3 zip and creates the
+GitHub Release. Installing over a dev symlink (from `link-vst3.ps1`) replaces the link with a copy.
+
 macOS and Linux are not set up yet. JUCE supports them, so a pull request that adds and tests
 them is very welcome.
 
@@ -120,9 +133,8 @@ settings, faster than real time, and writes WAV files plus a level/brightness re
 The goal: an easy, good-sounding, free guitar rig for everyone, including people who never
 touch code and people with modest computers. Roughly in order:
 
-1. **Easy install:** a Windows installer built by CI (e.g. Inno Setup) that puts the app on the
-   Start menu and the VST3 in the right folder; versioned GitHub Releases; free code signing for
-   open-source projects (e.g. SignPath Foundation) so Windows stops warning.
+1. **Code signing:** free signing for open-source projects (e.g. SignPath Foundation) so Windows
+   stops warning about the installer. (The installer and GitHub Releases are done.)
 2. **Website:** a simple download page with its own domain (GitHub Pages can serve it), always
    linking to the latest release.
 3. **Lighter mode for modest CPUs:** first measure on low-power laptops, then one "Eco" switch in
