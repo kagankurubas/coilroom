@@ -146,6 +146,10 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+        # Surum numarasiz kopya: web sitesindeki indirme dugmesi hep ayni adresi kullanir
+        # (.../releases/latest/download/Coilroom-Setup.exe), her surumde degismez.
         run: |
+          Copy-Item "installer/Output/Coilroom-Setup-$env:APP_VERSION.exe" installer/Output/Coilroom-Setup.exe
           gh release create "${{ github.ref_name }}" --title "Coilroom $env:APP_VERSION" --generate-notes `
-            "installer/Output/Coilroom-Setup-$env:APP_VERSION.exe" "installer/Output/Coilroom-$env:APP_VERSION-VST3.zip"
+            "installer/Output/Coilroom-Setup-$env:APP_VERSION.exe" "installer/Output/Coilroom-$env:APP_VERSION-VST3.zip" `
+            installer/Output/Coilroom-Setup.exe
