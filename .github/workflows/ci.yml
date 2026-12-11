@@ -129,7 +129,7 @@ jobs:
           $tag = "${{ github.ref_name }}".Substring(1)
           $line = Select-String -Path CMakeLists.txt -Pattern 'project\(Coilroom VERSION ([0-9.]+)' | Select-Object -First 1
           $version = $line.Matches[0].Groups[1].Value
-          if ($tag -ne $version) { throw "Tag v$tag, CMakeLists.txt VERSION $version: ayni olmali" }
+          if ($tag -ne $version) { throw "Tag v$tag, CMakeLists.txt VERSION ${version}: ayni olmali" }
           "APP_VERSION=$version" >> $env:GITHUB_ENV
 
       - name: Kurulum dosyasi (Inno Setup)
