@@ -5,7 +5,7 @@
 
 #include <vector>
 
-// Offline render araci (MultiFXRender) ve testleri icin ortak kod.
+// Offline render araci (CoilroomRender) ve testleri icin ortak kod.
 //
 // Bir DI kaydini her amp modelinden VARSAYILAN ayarlarla gecirir (plugin ile
 // ayni AmpBlock/CabBlock kodu, ayni 64'luk block'larla), sonucu WAV olarak

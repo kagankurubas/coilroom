@@ -1,7 +1,7 @@
 ## What and why
 
 ## How it was tested
-- [ ] All tests pass (`MultiFXTests`)
+- [ ] All tests pass (`CoilroomTests`)
 - [ ] Listened / looked in the Standalone or a DAW (describe what you checked):
 
 ## Checklist

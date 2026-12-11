@@ -1,5 +1,5 @@
 # Her push ve pull request'te: Windows'ta Release build (VST3, Standalone,
-# MultiFXRender, MultiFXTests) + tum unit test'ler. Build edilen VST3 ve
+# CoilroomRender, CoilroomTests) + tum unit test'ler. Build edilen VST3 ve
 # Standalone, run sayfasinda "artifact" olarak indirilebilir (14 gun).
 #
 # Hiz: Ninja (tum target'larin dosyalari birlikte paralel derlenir) + sccache
@@ -101,14 +101,14 @@ jobs:
         run: '& $env:SCCACHE_EXE --show-stats'
 
       - name: Unit test'ler
-        run: ./build/ci/MultiFXTests_artefacts/Release/MultiFXTests.exe
+        run: ./build/ci/CoilroomTests_artefacts/Release/CoilroomTests.exe
 
       - name: "Artifact: VST3 + Standalone"
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: MultiFX-${{ github.sha }}
+          name: Coilroom-${{ github.sha }}
           retention-days: 14
           path: |
-            build/ci/MultiFX_artefacts/Release/VST3/
-            build/ci/MultiFX_artefacts/Release/Standalone/MultiFX.exe
+            build/ci/Coilroom_artefacts/Release/VST3/
+            build/ci/Coilroom_artefacts/Release/Standalone/Coilroom.exe

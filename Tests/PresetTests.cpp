@@ -5,6 +5,7 @@
 #include "TestHelpers.h"
 #include "preset/ChainState.h"
 #include "preset/FactoryPresets.h"
+#include "preset/PresetFormat.h"
 #include "preset/PresetManager.h"
 #include "preset/ProgramChange.h"
 
@@ -17,7 +18,7 @@ namespace
             : chain (TestHelpers::makeDefaultBlocks()),
               host (chain),
               directory (juce::File::getSpecialLocation (juce::File::tempDirectory)
-                             .getChildFile ("MultiFXPresetTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))),
+                             .getChildFile ("CoilroomPresetTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))),
               manager (host.state, chain, [this] (const ChainOrder& order) { chain.requestOrder (order); }, directory)
         {
             manager.setUseRecycleBin (false);
@@ -60,7 +61,7 @@ public:
             f.chain.requestOrder (order);
 
             expect (f.manager.saveUserPreset ("Test A").wasOk());
-            expect (f.directory.getChildFile ("Test A.mfxpreset").existsAsFile());
+            expect (f.directory.getChildFile ("Test A.coilroom").existsAsFile());
             expectEquals (f.manager.getCurrentPresetName(), juce::String ("Test A"));
 
             f.host.set ("amp_model", 0.0f);
@@ -86,7 +87,7 @@ public:
             Fixture f;
             f.host.set ("inputGain", 6.0f);
             expect (f.manager.saveUserPreset ("Global").wasOk());
-            expect (! f.directory.getChildFile ("Global.mfxpreset").loadFileAsString().contains ("inputGain"));
+            expect (! f.directory.getChildFile ("Global.coilroom").loadFileAsString().contains ("inputGain"));
 
             f.host.set ("inputGain", -3.0f);
             if (const auto* preset = f.find ("Global"))
@@ -117,8 +118,8 @@ public:
 
             // EQ ve Drive'in hic parametresi yok; amp'in bir parametresi eksik.
             f.directory.createDirectory();
-            f.directory.getChildFile ("Eski.mfxpreset").replaceWithText (R"(<?xml version="1.0"?>
-<MultiFXPreset formatVersion="1">
+            f.directory.getChildFile ("Eski.coilroom").replaceWithText (R"(<?xml version="1.0"?>
+<CoilroomPreset formatVersion="1">
   <PARAMETERS chainOrder="gate,amp,cab,mod,delay,reverb">
     <PARAM id="drive_enabled" value="1.0"/>
     <PARAM id="eq_enabled" value="1.0"/>
@@ -126,7 +127,7 @@ public:
     <PARAM id="amp_model" value="2.0"/>
     <PARAM id="amp_gain" value="7.0"/>
   </PARAMETERS>
-</MultiFXPreset>)");
+</CoilroomPreset>)");
 
             if (const auto* preset = f.find ("Eski"))
                 expect (f.manager.load (*preset).wasOk());
@@ -147,8 +148,8 @@ public:
             Fixture f;
             f.host.set ("amp_gain", 7.5f);
             f.directory.createDirectory();
-            f.directory.getChildFile ("Bozuk.mfxpreset").replaceWithText ("<MultiFXPreset><PARAM");
-            f.directory.getChildFile ("Yabanci.mfxpreset").replaceWithText ("<MultiFXPreset><OTHER/></MultiFXPreset>");
+            f.directory.getChildFile ("Bozuk.coilroom").replaceWithText ("<CoilroomPreset><PARAM");
+            f.directory.getChildFile ("Yabanci.coilroom").replaceWithText ("<CoilroomPreset><OTHER/></CoilroomPreset>");
 
             for (auto fileName : { "Bozuk", "Yabanci" })
                 if (const auto* preset = f.find (fileName))
@@ -392,6 +393,92 @@ public:
     }
 };
 
+//==============================================================================
+// Isim degisikligi (MultiFX -> Coilroom): eski dosyalar calismaya devam eder.
+class LegacyPresetTests final : public juce::UnitTest
+{
+public:
+    LegacyPresetTests() : juce::UnitTest ("Eski MultiFX preset'leri", "Preset") {}
+
+    void runTest() override
+    {
+        const juce::String legacyXml = R"(<?xml version="1.0"?>
+<MultiFXPreset formatVersion="1">
+  <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
+    <PARAM id="amp_enabled" value="1.0"/>
+    <PARAM id="amp_gain" value="7.5"/>
+  </PARAMETERS>
+</MultiFXPreset>)";
+
+        beginTest ("Eski .mfxpreset dosyasi listede gorunur, yuklenir ve dogrulanir");
+        {
+            Fixture f;
+            f.directory.createDirectory();
+            const auto legacy = f.directory.getChildFile ("Eski Ton.mfxpreset");
+            expect (legacy.replaceWithText (legacyXml));
+
+            const auto* preset = f.find ("Eski Ton");
+            expect (preset != nullptr, "eski uzantili dosya listede");
+            if (preset != nullptr)
+                expect (f.manager.load (*preset).wasOk());
+            expectEquals (f.host.get ("amp_gain"), 7.5f);
+            expect (! f.manager.check (legacy).hasErrors(), "eski kok etiketi gecerli");
+            expect (f.manager.userPresetExists ("Eski Ton"));
+        }
+
+        beginTest ("AI cevabindaki eski <MultiFXPreset> bulunur");
+        {
+            expect (PresetFormat::extractFromText ("Here you go:\n```xml\n" + legacyXml + "\n```").startsWith ("<?xml"));
+        }
+
+        beginTest ("Ayni adla kaydetmek eski kopyayi kaldirir: listede tek kez gorunur");
+        {
+            Fixture f;
+            f.directory.createDirectory();
+            expect (f.directory.getChildFile ("Lead.mfxpreset").replaceWithText (legacyXml));
+            expect (f.manager.saveUserPreset ("Lead").wasOk());
+
+            expect (f.directory.getChildFile ("Lead.coilroom").existsAsFile());
+            expect (! f.directory.getChildFile ("Lead.mfxpreset").existsAsFile());
+
+            int count = 0;
+            for (const auto& preset : f.manager.getPresets())
+                count += (! preset.isFactory && preset.name == "Lead") ? 1 : 0;
+            expectEquals (count, 1);
+        }
+
+        beginTest ("Eski klasor bir kez yeni klasore kopyalanir, eski klasore dokunulmaz");
+        {
+            const auto root = juce::File::getSpecialLocation (juce::File::tempDirectory)
+                                  .getChildFile ("CoilroomMigrationTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()));
+            const auto legacyDirectory = root.getChildFile ("MultiFX").getChildFile ("Presets");
+            const auto directory = root.getChildFile ("Coilroom").getChildFile ("Presets");
+
+            expect (legacyDirectory.createDirectory().wasOk());
+            expect (legacyDirectory.getChildFile ("Blues.mfxpreset").replaceWithText (legacyXml));
+            expect (legacyDirectory.getChildFile ("Clean.mfxpreset").replaceWithText (legacyXml));
+
+            expectEquals (PresetManager::migrateLegacyUserDirectory (legacyDirectory, directory), 2);
+            expect (directory.getChildFile ("Blues.coilroom").existsAsFile());
+            expect (directory.getChildFile ("Clean.coilroom").existsAsFile());
+            expect (legacyDirectory.getChildFile ("Blues.mfxpreset").existsAsFile(), "eski dosya yerinde");
+
+            // Ikinci calisma bir sey yapmaz (kullanici yeni klasorde silmis olabilir).
+            directory.getChildFile ("Blues.coilroom").deleteFile();
+            expectEquals (PresetManager::migrateLegacyUserDirectory (legacyDirectory, directory), 0);
+            expect (! directory.getChildFile ("Blues.coilroom").existsAsFile());
+
+            // Eski klasor yoksa yeni klasor olusturulmaz.
+            const auto nowhere = root.getChildFile ("Yok");
+            expectEquals (PresetManager::migrateLegacyUserDirectory (nowhere, root.getChildFile ("Bos")), 0);
+            expect (! root.getChildFile ("Bos").exists());
+
+            root.deleteRecursively();
+        }
+    }
+};
+
 static PresetTests presetTests;
 static FactoryPresetTests factoryPresetTests;
 static PresetNavigationTests presetNavigationTests;
+static LegacyPresetTests legacyPresetTests;

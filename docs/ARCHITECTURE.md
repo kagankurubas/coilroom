@@ -1,6 +1,6 @@
 # Architecture
 
-How MultiFX is put together, for people who want to change it. For setup and the
+How Coilroom is put together, for people who want to change it. For setup and the
 contribution workflow see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Overview
@@ -20,11 +20,11 @@ mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> Output Limiter -> st
 | `Source/preset/` | Presets: file format, manager, factory presets, validator, generated reference |
 | `Source/tuner/`, `Source/tempo/` | Pitch detection; tap tempo and note divisions |
 | `Source/ui/` | Components: chain view (pedals), parameter panels, block extras, preset bar, tuner. `Theme` (colours, textures, icons, logo) and `CoilroomLookAndFeel` (knobs, buttons, LEDs) hold the look |
-| `Tests/` | `MultiFXTests` console app (JUCE `UnitTest`) |
-| `Tools/OfflineRender/` | `MultiFXRender`: renders a DI file through every amp model |
+| `Tests/` | `CoilroomTests` console app (JUCE `UnitTest`) |
+| `Tools/OfflineRender/` | `CoilroomRender`: renders a DI file through every amp model |
 | `docs/`, `presets/` | User docs (partly generated) and community presets, both checked by tests |
 
-Everything in `MULTIFX_CORE_SOURCES` (CMakeLists.txt) is compiled into the plug-in, the tests and
+Everything in `COILROOM_CORE_SOURCES` (CMakeLists.txt) is compiled into the plug-in, the tests and
 the render tool alike. UI code is plug-in only.
 
 ## Threads and real-time rules
@@ -108,25 +108,29 @@ or preset):
 | `preset/PresetValidator.*` | Checks a preset before import; messages are written for humans and AI |
 | `preset/PresetReference.*` | Generates the parameter reference in `docs/PRESET_PROMPT.md` |
 
-A preset file (`.mfxpreset`) is XML:
+A preset file (`.coilroom`) is XML:
 
 ```xml
-<MultiFXPreset formatVersion="1">
+<CoilroomPreset formatVersion="1">
   <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
     <PARAM id="amp_gain" value="6.5"/>
     ...
     <BLOCKS><BLOCK id="cab" irFile=""/></BLOCKS>
   </PARAMETERS>
-</MultiFXPreset>
+</CoilroomPreset>
 ```
 
 Global settings (input/output gain, input channel) are not part of presets; DAW projects store
-them. User presets live in `%APPDATA%\MultiFX\Presets`, one file per preset.
+them. User presets live in `%APPDATA%\Coilroom\Presets`, one file per preset.
+
+The project was called MultiFX before. Files from that time (`.mfxpreset`, `<MultiFXPreset>`)
+still load and validate. On first start, presets in `%APPDATA%\MultiFX\Presets` are copied to the
+new folder as `.coilroom` files; the old folder is left as it is.
 
 **Documentation that cannot drift:** the parameter tables in `docs/PRESET_PROMPT.md` are generated
 from the real parameter layout and each block's `getDescription()`. The `Docs` test fails when
 they are out of date; the same test validates the example preset there and every file in
-`presets/`. The plug-in embeds the file (`MultiFXBinaryData`) for the "AI ile ton" [AI tone] guide (`ui/AiToneView`).
+`presets/`. The plug-in embeds the file (`CoilroomBinaryData`) for the "AI ile ton" [AI tone] guide (`ui/AiToneView`).
 
 ## Blocks and their DSP
 
@@ -166,7 +170,7 @@ meter shows the level before it.
 
 ## Tests
 
-`MultiFXTests` (JUCE `UnitTest`, run all or one category by name) measures behaviour, not just
+`CoilroomTests` (JUCE `UnitTest`, run all or one category by name) measures behaviour, not just
 "it runs": aliasing tables, RT60 of the reverbs, gate timing, delay times at every sample rate,
 tuner accuracy within 0.1 cent, CPU cost, every block at 44.1 to 192 kHz and 32 to 2048 sample
 buffers, state migration, preset round trips, the preset validator and the generated docs.

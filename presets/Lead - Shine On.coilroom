@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<MultiFXPreset formatVersion="1">
+<CoilroomPreset formatVersion="1">
   <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
     <PARAM id="gate_enabled" value="1"/>
     <PARAM id="gate_threshold" value="-72"/>
@@ -46,4 +46,4 @@
     <PARAM id="reverb_mix" value="30"/>
     <PARAM id="reverb_trails" value="1"/>
   </PARAMETERS>
-</MultiFXPreset>
+</CoilroomPreset>

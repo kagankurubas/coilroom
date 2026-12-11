@@ -20,7 +20,7 @@ AiToneView::AiToneView (Actions actionsToUse)
 {
     setUpText (title, "AI ile ton", 20.0f, true);
     setUpText (intro, "Istediginiz sesi kendi cumlelerinizle tarif edin, Claude ya da ChatGPT gibi bir "
-                      "yapay zeka preset'i yazsin. MultiFX kontrol edip yukler.", 14.0f);
+                      "yapay zeka preset'i yazsin. Coilroom kontrol edip yukler.", 14.0f);
     setUpText (step1, "1.  Prompt'u kopyalayin:", 15.0f, true);
     setUpText (step2, "2.  Bir yapay zeka sohbetine yapistirin. En sondaki \"My request:\" satirina "
                       "istediginiz sesi yazin (or. \"Comfortably Numb solo tonu\", \"sicak bir blues sesi\").",

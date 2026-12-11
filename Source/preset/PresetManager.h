@@ -11,7 +11,7 @@
 
 // Preset'ler: kodda tanimli factory preset'ler (salt okunur) + kullanicinin
 // kaydettikleri. Kullanici preset'i, kullanici klasorunde (varsayilan:
-// %APPDATA%\MultiFX\Presets) her biri ayri bir .mfxpreset (XML) dosyasidir;
+// %APPDATA%\Coilroom\Presets) her biri ayri bir .coilroom (XML) dosyasidir;
 // preset adi dosya adidir.
 //
 // Preset = zincirdeki tum bloklarin ayarlari, enable'lari, zincir sirasi ve blok
@@ -37,7 +37,14 @@ public:
 
     PresetManager (juce::AudioProcessorValueTreeState&, EffectChain&, OrderSetter, juce::File userDirectory);
 
+    // %APPDATA%\Coilroom\Presets. Ilk cagrida eski MultiFX klasorundeki
+    // preset'leri buraya kopyalar (bkz. migrateLegacyUserDirectory).
     static juce::File getDefaultUserDirectory();
+
+    // Isim degisikligi: legacyDirectory'deki .mfxpreset dosyalarini directory'ye
+    // .coilroom olarak kopyalar. Sadece directory henuz yoksa calisir (bir kez);
+    // eski klasore dokunmaz. Kopyalanan dosya sayisini dondurur.
+    static int migrateLegacyUserDirectory (const juce::File& legacyDirectory, const juce::File& directory);
     static inline const juce::String fileExtension = PresetFormat::fileExtension;
 
     // Once factory preset'ler (tanim sirasinda), sonra kullanici preset'leri (alfabetik).
@@ -61,7 +68,7 @@ public:
     bool userPresetExists (const juce::String& name) const;
     juce::Result deleteUserPreset (const Preset&);
 
-    // Disaridan bir .mfxpreset: kullanici klasorune (dosya adiyla) kopyalar ve
+    // Disaridan bir .coilroom (ya da eski .mfxpreset): kullanici klasorune (dosya adiyla) kopyalar ve
     // yukler. Ayni adda preset varsa uzerine yazar (onayi GUI sorar; hedefi
     // importDestinationFor verir). Dosyayi once PresetValidator ile kontrol edin.
     juce::Result importPreset (const juce::File& source);
@@ -99,6 +106,8 @@ public:
     void setUseRecycleBin (bool shouldUse) noexcept { useRecycleBin = shouldUse; }
 
 private:
+    juce::File legacyFileFor (const juce::String& sanitisedName) const;
+    void removeLegacyCopy (const juce::String& sanitisedName) const;
     juce::File fileFor (const juce::String& sanitisedName) const;
     juce::Result writePresetFile (const juce::File&);
     juce::Result apply (const juce::ValueTree& state, const juce::String& name);

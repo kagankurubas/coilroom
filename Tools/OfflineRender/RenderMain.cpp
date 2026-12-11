@@ -1,6 +1,6 @@
-// MultiFXRender: DI kaydini her amp modelinden gecirip Renders/ altina yazar.
+// CoilroomRender: DI kaydini her amp modelinden gecirip Renders/ altina yazar.
 //
-//   MultiFXRender <di.wav> [--out <klasor>] [--ir <cab_ir.wav>] [--no-cab]
+//   CoilroomRender <di.wav> [--out <klasor>] [--ir <cab_ir.wav>] [--no-cab]
 
 #include "RenderCore.h"
 
@@ -10,7 +10,7 @@ namespace
 {
     void printUsage()
     {
-        std::cout << "Kullanim: MultiFXRender <di.wav> [--out <klasor>] [--ir <cab_ir.wav>] [--no-cab]\n"
+        std::cout << "Kullanim: CoilroomRender <di.wav> [--out <klasor>] [--ir <cab_ir.wav>] [--no-cab]\n"
                      "  --out     cikti klasoru (varsayilan: ./Renders)\n"
                      "  --ir      dahili IR yerine bu cab IR'i (mono WAV/AIFF/FLAC, en fazla 1 sn)\n"
                      "  --no-cab  sadece amp (cab yok)\n";

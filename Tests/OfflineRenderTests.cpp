@@ -35,7 +35,7 @@ namespace
     juce::File tempDirectory()
     {
         return juce::File::getSpecialLocation (juce::File::tempDirectory)
-            .getChildFile ("MultiFXRenderTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()));
+            .getChildFile ("CoilroomRenderTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()));
     }
 
     void writeWav (const juce::File& file, const juce::AudioBuffer<float>& audio)

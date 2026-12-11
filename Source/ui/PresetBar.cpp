@@ -1,6 +1,6 @@
 #include "ui/PresetBar.h"
 
-#include "BinaryData.h" // docs/PRESET_PROMPT.md (CMakeLists.txt: MultiFXBinaryData)
+#include "BinaryData.h" // docs/PRESET_PROMPT.md (CMakeLists.txt: CoilroomBinaryData)
 
 namespace
 {
@@ -239,7 +239,7 @@ void PresetBar::showMenu()
 
 void PresetBar::importFromFile()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Preset ice aktar", juce::File(), "*.mfxpreset;*.xml;*.txt");
+    chooser = std::make_unique<juce::FileChooser> ("Preset ice aktar", juce::File(), "*.coilroom;*.mfxpreset;*.xml;*.txt");
 
     juce::Component::SafePointer<PresetBar> safeThis (this);
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
@@ -270,8 +270,8 @@ void PresetBar::importFromClipboard()
     const auto xml = PresetFormat::extractFromText (juce::SystemClipboard::getTextFromClipboard());
     if (xml.isEmpty())
     {
-        showError ("Panoda MultiFX preset'i yok.\n\nAI'nin verdigi XML'in tamamini "
-                   "(<MultiFXPreset ...> ile </MultiFXPreset> arasi) kopyalayip tekrar deneyin.");
+        showError ("Panoda Coilroom preset'i yok.\n\nAI'nin verdigi XML'in tamamini "
+                   "(<CoilroomPreset ...> ile </CoilroomPreset> arasi) kopyalayip tekrar deneyin.");
         return;
     }
 
@@ -304,7 +304,7 @@ void PresetBar::exportToFile()
 
     const auto suggested = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
                                .getChildFile (PresetManager::sanitiseName (name) + PresetManager::fileExtension);
-    chooser = std::make_unique<juce::FileChooser> ("Preset disa aktar", suggested, "*.mfxpreset");
+    chooser = std::make_unique<juce::FileChooser> ("Preset disa aktar", suggested, "*.coilroom");
 
     juce::Component::SafePointer<PresetBar> safeThis (this);
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles

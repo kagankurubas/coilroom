@@ -6,7 +6,7 @@
 
 #include "chain/EffectChain.h"
 
-// Checks a .mfxpreset file before it is imported, so a hand-written or
+// Checks a .coilroom file before it is imported, so a hand-written or
 // AI-written preset never loads silently wrong. Loading itself is forgiving
 // (unknown IDs are dropped, values are clamped, missing values fall back to
 // defaults); the validator reports every such case instead.

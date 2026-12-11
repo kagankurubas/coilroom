@@ -4,7 +4,7 @@
 
 // "AI ile ton": editorun ustunde acilan kisa rehber karti. Muzisyen bir sesi
 // kendi cumleleriyle bir yapay zekaya (Claude, ChatGPT...) tarif eder, AI
-// preset'i yazar, MultiFX dogrulayip yukler:
+// preset'i yazar, Coilroom dogrulayip yukler:
 //   1. Prompt'u kopyala (docs/PRESET_PROMPT.md, plugin'e gomulu)
 //   2. AI sohbetine yapistir, istedigi sesi yaz (siteleri acan baglantilar)
 //   3. Cevabi kopyala -> Panodan ice aktar (PresetBar: dogrulama, ad, kayit)

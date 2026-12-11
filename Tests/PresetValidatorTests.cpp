@@ -16,7 +16,7 @@ namespace
             : chain (TestHelpers::makeDefaultBlocks()),
               host (chain),
               directory (juce::File::getSpecialLocation (juce::File::tempDirectory)
-                             .getChildFile ("MultiFXValidatorTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))),
+                             .getChildFile ("CoilroomValidatorTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))),
               manager (host.state, chain, [this] (const ChainOrder& order) { chain.requestOrder (order); }, directory)
         {
             manager.setUseRecycleBin (false);
@@ -26,8 +26,8 @@ namespace
 
         PresetValidator::Report check (const juce::String& params, const juce::String& order = "gate,drive,amp,cab,eq,mod,delay,reverb")
         {
-            const auto text = "<MultiFXPreset formatVersion=\"1\"><PARAMETERS chainOrder=\"" + order + "\">"
-                              + params + "</PARAMETERS></MultiFXPreset>";
+            const auto text = "<CoilroomPreset formatVersion=\"1\"><PARAMETERS chainOrder=\"" + order + "\">"
+                              + params + "</PARAMETERS></CoilroomPreset>";
             return PresetValidator::checkText (text, host.state, chain);
         }
 
@@ -63,7 +63,7 @@ public:
             ValidatorFixture f;
             for (const auto& definition : FactoryPresets::getAll())
             {
-                juce::ValueTree root ("MultiFXPreset");
+                juce::ValueTree root ("CoilroomPreset");
                 root.setProperty ("formatVersion", 1, nullptr);
                 root.appendChild (FactoryPresets::build (definition, f.host.state, f.chain), nullptr);
 
@@ -73,7 +73,7 @@ public:
 
             f.host.set ("amp_gain", 7.0f);
             expect (f.manager.saveUserPreset ("Mine").wasOk());
-            const auto report = PresetValidator::checkFile (f.directory.getChildFile ("Mine.mfxpreset"), f.host.state, f.chain);
+            const auto report = PresetValidator::checkFile (f.directory.getChildFile ("Mine.coilroom"), f.host.state, f.chain);
             expect (report.issues.empty(), report.toText());
         }
 
@@ -142,7 +142,7 @@ public:
             report = f.check (p ("amp_gain", "5"), "amp,cab");
             expect (! report.hasErrors() && mentions (report, false, "does not list gate, drive, eq"), report.toText());
 
-            report = PresetValidator::checkText ("<MultiFXPreset formatVersion=\"7\"><PARAMETERS/></MultiFXPreset>", f.host.state, f.chain);
+            report = PresetValidator::checkText ("<CoilroomPreset formatVersion=\"7\"><PARAMETERS/></CoilroomPreset>", f.host.state, f.chain);
             expect (! report.hasErrors() && mentions (report, false, "formatVersion 7 is newer"));
         }
 
@@ -160,14 +160,14 @@ public:
         {
             ValidatorFixture f;
             // Cut off mid-file (e.g. an AI answer that stopped early): always rejected.
-            expect (PresetValidator::checkText ("<MultiFXPreset", f.host.state, f.chain).hasErrors());
-            const auto truncated = PresetValidator::checkText ("<MultiFXPreset formatVersion=\"1\"><PARAMETERS>"
+            expect (PresetValidator::checkText ("<CoilroomPreset", f.host.state, f.chain).hasErrors());
+            const auto truncated = PresetValidator::checkText ("<CoilroomPreset formatVersion=\"1\"><PARAMETERS>"
                                                                "<PARAM id=\"amp_gain\" value=\"5\"/>", f.host.state, f.chain);
             expect (truncated.hasErrors(), truncated.toText());
             expect (mentions (PresetValidator::checkText ("", f.host.state, f.chain), true, "Not valid XML"));
-            expect (mentions (PresetValidator::checkText ("<Preset/>", f.host.state, f.chain), true, "root element must be <MultiFXPreset>"));
-            expect (mentions (PresetValidator::checkText ("<MultiFXPreset formatVersion=\"1\"/>", f.host.state, f.chain), true, "<PARAMETERS> is missing"));
-            expect (mentions (PresetValidator::checkFile (f.directory.getChildFile ("nope.mfxpreset"), f.host.state, f.chain), true, "File not found"));
+            expect (mentions (PresetValidator::checkText ("<Preset/>", f.host.state, f.chain), true, "root element must be <CoilroomPreset>"));
+            expect (mentions (PresetValidator::checkText ("<CoilroomPreset formatVersion=\"1\"/>", f.host.state, f.chain), true, "<PARAMETERS> is missing"));
+            expect (mentions (PresetValidator::checkFile (f.directory.getChildFile ("nope.coilroom"), f.host.state, f.chain), true, "File not found"));
         }
 
         beginTest ("A block setting pointing to a file that does not exist is a warning");
@@ -195,17 +195,17 @@ public:
         {
             ValidatorFixture f;
             const auto source = juce::File::getSpecialLocation (juce::File::tempDirectory)
-                                    .getChildFile ("MultiFX import test " + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))
-                                    .getChildFile ("Crunch - Garage.mfxpreset");
+                                    .getChildFile ("Coilroom import test " + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))
+                                    .getChildFile ("Crunch - Garage.coilroom");
             expect (source.getParentDirectory().createDirectory().wasOk());
-            expect (source.replaceWithText ("<MultiFXPreset formatVersion=\"1\"><PARAMETERS chainOrder=\"gate,drive,amp,cab,eq,mod,delay,reverb\">"
+            expect (source.replaceWithText ("<CoilroomPreset formatVersion=\"1\"><PARAMETERS chainOrder=\"gate,drive,amp,cab,eq,mod,delay,reverb\">"
                                             + ValidatorFixture::param ("amp_enabled", "1") + ValidatorFixture::param ("amp_model", "2")
-                                            + ValidatorFixture::param ("amp_gain", "6.5") + "</PARAMETERS></MultiFXPreset>"));
+                                            + ValidatorFixture::param ("amp_gain", "6.5") + "</PARAMETERS></CoilroomPreset>"));
 
-            expect (f.manager.importDestinationFor (source) == f.directory.getChildFile ("Crunch - Garage.mfxpreset"));
+            expect (f.manager.importDestinationFor (source) == f.directory.getChildFile ("Crunch - Garage.coilroom"));
             const auto result = f.manager.importPreset (source);
             expect (result.wasOk(), result.getErrorMessage());
-            expect (f.directory.getChildFile ("Crunch - Garage.mfxpreset").existsAsFile());
+            expect (f.directory.getChildFile ("Crunch - Garage.coilroom").existsAsFile());
             expectEquals (f.manager.getCurrentPresetName(), juce::String ("Crunch - Garage"));
             expectEquals (f.host.get ("amp_model"), 2.0f);
             expectWithinAbsoluteError (f.host.get ("amp_gain"), 6.5f, 1.0e-4f);
@@ -217,28 +217,28 @@ public:
 
         beginTest ("Pasted AI answer: the preset XML is found inside prose and a code fence");
         {
-            const juce::String preset = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MultiFXPreset formatVersion=\"1\">"
-                                        "<PARAMETERS/></MultiFXPreset>";
+            const juce::String preset = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CoilroomPreset formatVersion=\"1\">"
+                                        "<PARAMETERS/></CoilroomPreset>";
             const auto answer = "Here is your preset:\n\n```xml\n" + preset + "\n```\n\nName: Lead - Test. Use the neck pickup.";
             expectEquals (PresetFormat::extractFromText (answer), preset);
 
-            expectEquals (PresetFormat::extractFromText ("x <MultiFXPreset><PARAMETERS/></MultiFXPreset> y"),
-                          juce::String ("<MultiFXPreset><PARAMETERS/></MultiFXPreset>"), "no declaration");
+            expectEquals (PresetFormat::extractFromText ("x <CoilroomPreset><PARAMETERS/></CoilroomPreset> y"),
+                          juce::String ("<CoilroomPreset><PARAMETERS/></CoilroomPreset>"), "no declaration");
             expect (PresetFormat::extractFromText ("Sorry, I cannot help with that.").isEmpty());
-            expect (PresetFormat::extractFromText ("<MultiFXPreset formatVersion=\"1\"><PARAMETERS>").isEmpty(), "cut off");
+            expect (PresetFormat::extractFromText ("<CoilroomPreset formatVersion=\"1\"><PARAMETERS>").isEmpty(), "cut off");
         }
 
         beginTest ("Import from text: saved under the given name and loaded");
         {
             ValidatorFixture f;
-            const auto xml = "<MultiFXPreset formatVersion=\"1\"><PARAMETERS>" + ValidatorFixture::param ("reverb_enabled", "1")
-                             + ValidatorFixture::param ("reverb_decay", "6") + "</PARAMETERS></MultiFXPreset>";
+            const auto xml = "<CoilroomPreset formatVersion=\"1\"><PARAMETERS>" + ValidatorFixture::param ("reverb_enabled", "1")
+                             + ValidatorFixture::param ("reverb_decay", "6") + "</PARAMETERS></CoilroomPreset>";
             expect (f.manager.check (xml).issues.empty());
 
             const auto result = f.manager.importPresetText ("Ambient: Wash?", xml);
             expect (result.wasOk(), result.getErrorMessage());
             expectEquals (f.manager.getCurrentPresetName(), PresetManager::sanitiseName ("Ambient: Wash?"));
-            expect (f.directory.getChildFile (PresetManager::sanitiseName ("Ambient: Wash?") + ".mfxpreset").existsAsFile());
+            expect (f.directory.getChildFile (PresetManager::sanitiseName ("Ambient: Wash?") + ".coilroom").existsAsFile());
             expectWithinAbsoluteError (f.host.get ("reverb_decay"), 6.0f, 1.0e-4f);
             expect (f.manager.importPresetText ("  ", xml).failed(), "empty name");
         }
@@ -255,7 +255,7 @@ public:
             expect (exported.getParentDirectory().createDirectory().wasOk());
             expect (f.manager.exportCurrent (exported).wasOk());
 
-            const auto file = exported.withFileExtension (".mfxpreset");
+            const auto file = exported.withFileExtension (".coilroom");
             expect (file.existsAsFile());
             const auto report = PresetValidator::checkFile (file, f.host.state, f.chain);
             expect (report.issues.empty(), report.toText());

@@ -1,4 +1,4 @@
-# Contributing to MultiFX
+# Contributing to Coilroom
 
 Thanks for helping! Contributions of every size are welcome: presets, bug reports, new effects,
 amp models, documentation, translations.
@@ -22,11 +22,11 @@ git clone --recurse-submodules https://github.com/kagankurubas/coilroom.git
 cd coilroom
 cmake --preset vs2026            # or vs2022
 cmake --build --preset debug     # or release
-.\build\vs2026\MultiFXTests_artefacts\Debug\MultiFXTests.exe          # all tests
-.\build\vs2026\MultiFXTests_artefacts\Debug\MultiFXTests.exe Preset   # one category
+.\build\vs2026\CoilroomTests_artefacts\Debug\CoilroomTests.exe          # all tests
+.\build\vs2026\CoilroomTests_artefacts\Debug\CoilroomTests.exe Preset   # one category
 ```
 
-Outputs: `build/vs2026/MultiFX_artefacts/<Config>/Standalone/MultiFX.exe` and `.../VST3/MultiFX.vst3`.
+Outputs: `build/vs2026/Coilroom_artefacts/<Config>/Standalone/Coilroom.exe` and `.../VST3/Coilroom.vst3`.
 To make your DAW see the build, run `scripts/link-vst3.ps1` once from an administrator
 PowerShell (it symlinks the build into `C:\Program Files\Common Files\VST3`).
 
@@ -61,7 +61,7 @@ them is very welcome.
 5. Add the block to `createDefaultBlocks()` in `PluginProcessor.cpp` **and** to
    `TestHelpers::makeDefaultBlocks()`. Old projects and presets load with it switched off
    (`StateMigration`).
-6. Add the `.cpp` files to `MULTIFX_CORE_SOURCES` in `CMakeLists.txt`, and a `Tests/MyBlockTests.cpp`.
+6. Add the `.cpp` files to `COILROOM_CORE_SOURCES` in `CMakeLists.txt`, and a `Tests/MyBlockTests.cpp`.
 7. Regenerate the docs and add a factory preset that shows the block off (optional).
 
 ### Adding an amp model, drive type, mod type or reverb type
@@ -91,23 +91,23 @@ defaults, in real units). `PresetTests` checks every id and range. User-made pre
 block description:
 
 ```powershell
-$env:MULTIFX_UPDATE_DOCS = 1
-.\build\vs2026\MultiFXTests_artefacts\Debug\MultiFXTests.exe Docs
-Remove-Item Env:MULTIFX_UPDATE_DOCS
+$env:COILROOM_UPDATE_DOCS = 1
+.\build\vs2026\CoilroomTests_artefacts\Debug\CoilroomTests.exe Docs
+Remove-Item Env:COILROOM_UPDATE_DOCS
 ```
 
 Commit the updated file. Without this, the `Docs` test (and CI) fails.
 
 ## Tools
 
-`MultiFXRender` runs a DI recording (unprocessed guitar) through every amp model with default
+`CoilroomRender` runs a DI recording (unprocessed guitar) through every amp model with default
 settings, faster than real time, and writes WAV files plus a level/brightness report
 (`Renders/`). Useful for comparing models by ear and by numbers:
 
 ```powershell
-.\build\vs2026\MultiFXRender_artefacts\Release\MultiFXRender.exe di.wav            # -> .\Renders\
-.\build\vs2026\MultiFXRender_artefacts\Release\MultiFXRender.exe di.wav --ir cab.wav
-.\build\vs2026\MultiFXRender_artefacts\Release\MultiFXRender.exe di.wav --no-cab   # amp only
+.\build\vs2026\CoilroomRender_artefacts\Release\CoilroomRender.exe di.wav            # -> .\Renders\
+.\build\vs2026\CoilroomRender_artefacts\Release\CoilroomRender.exe di.wav --ir cab.wav
+.\build\vs2026\CoilroomRender_artefacts\Release\CoilroomRender.exe di.wav --no-cab   # amp only
 ```
 
 ## Roadmap
@@ -125,7 +125,7 @@ touch code and people with modest computers. Roughly in order:
 4. **Real cab impulse responses** with a free license.
 5. **Automatic guitar-input detection**, **English interface** and a language option.
 6. **Talkbox / vocoder** using a microphone on a second input.
-7. **AI inside the plug-in (v2):** describe a tone in MultiFX; the preset is generated with the
+7. **AI inside the plug-in (v2):** describe a tone in Coilroom; the preset is generated with the
    Claude API (user's own key) and validated with `PresetValidator` before loading.
 8. **macOS and Linux** builds.
 
@@ -150,7 +150,7 @@ Be kind and constructive. We are all here because we like guitars.
 
 ## License and third-party components
 
-MultiFX is licensed under the [GNU AGPL v3](LICENSE). Third-party components:
+Coilroom is licensed under the [GNU AGPL v3](LICENSE). Third-party components:
 
 - [JUCE](https://juce.com) 9, used under the AGPLv3 (`libs/JUCE`).
 - VST3 SDK by Steinberg Media Technologies GmbH (MIT license, bundled with JUCE).
@@ -158,4 +158,4 @@ MultiFX is licensed under the [GNU AGPL v3](LICENSE). Third-party components:
 
 VST is a registered trademark and ASIO a trademark of Steinberg Media Technologies GmbH. Other
 product names (e.g. Tube Screamer, RAT, Leslie) are used only to describe sound character and
-belong to their owners; MultiFX is not affiliated with them.
+belong to their owners; Coilroom is not affiliated with them.

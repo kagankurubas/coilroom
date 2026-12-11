@@ -11,7 +11,7 @@
 // of date, so the documentation cannot drift from the code.
 //
 // To refresh the file after changing parameters:
-//   set MULTIFX_UPDATE_DOCS=1, then run MultiFXTests Docs
+//   set COILROOM_UPDATE_DOCS=1, then run CoilroomTests Docs
 namespace PresetReference
 {
     inline const juce::String beginMarker { "<!-- BEGIN GENERATED: parameter reference (do not edit by hand) -->" };

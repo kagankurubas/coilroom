@@ -114,10 +114,10 @@ public:
             juce::AudioBuffer<float> impulse (1, 512);
             impulse.clear();
             impulse.setSample (0, 0, 0.5f);
-            const auto file = writeWav ("multifx_test_ir.wav", impulse);
+            const auto file = writeWav ("coilroom_test_ir.wav", impulse);
 
             expectEquals (cab.loadImpulseResponseFile (file), juce::String());
-            expectEquals (cab.getImpulseResponseName(), juce::String ("multifx_test_ir"));
+            expectEquals (cab.getImpulseResponseName(), juce::String ("coilroom_test_ir"));
 
             expect (processUntil (cab, [&] { return cab.getCurrentIrSize() != builtInSize; }),
                     "Yeni IR devreye girmedi");
@@ -143,11 +143,11 @@ public:
             juce::AudioBuffer<float> tooLong (1, (int) (rate * 2.0)); // 2 sn: reverb IR'i
             tooLong.clear();
             tooLong.setSample (0, 0, 1.0f);
-            const auto longFile = writeWav ("multifx_test_long_ir.wav", tooLong);
+            const auto longFile = writeWav ("coilroom_test_long_ir.wav", tooLong);
             expect (cab.loadImpulseResponseFile (longFile).isNotEmpty());
             longFile.deleteFile();
 
-            const auto notAudio = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("multifx_not_audio.wav");
+            const auto notAudio = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("coilroom_not_audio.wav");
             notAudio.replaceWithText ("bu bir ses dosyasi degil");
             expect (cab.loadImpulseResponseFile (notAudio).isNotEmpty());
             notAudio.deleteFile();

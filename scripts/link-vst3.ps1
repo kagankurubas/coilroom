@@ -1,13 +1,13 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    MultiFX.vst3 build ciktisini sistem VST3 klasorune symlink ile baglar (tek seferlik).
+    Coilroom.vst3 build ciktisini sistem VST3 klasorune symlink ile baglar (tek seferlik).
 
 .DESCRIPTION
     COPY_PLUGIN_AFTER_BUILD kapali (admin ister, build'i kirar). Onun yerine bu script bir
     kez calistirilir:
 
-        C:\Program Files\Common Files\VST3\MultiFX.vst3  ->  build\vs2026\MultiFX_artefacts\<Config>\VST3\MultiFX.vst3
+        C:\Program Files\Common Files\VST3\Coilroom.vst3  ->  build\vs2026\Coilroom_artefacts\<Config>\VST3\Coilroom.vst3
 
     Sonraki her build dogrudan DAW'in gordugu yere yazilmis olur; tekrar kopyalamak gerekmez.
     Symlink olusturmak admin yetkisi ister (Program Files + SeCreateSymbolicLinkPrivilege).
@@ -15,7 +15,7 @@
     - Dogru yere bagli bir link zaten varsa hicbir sey yapmaz.
     - Baska yere bagli bir link varsa yalnizca link'i degistirir (hedefindeki dosyalara dokunmaz).
     - Orada gercek bir klasor varsa (elle kopyalanmis eski plugin) -Force olmadan durur; -Force ile
-      klasoru SILMEZ, "MultiFX.vst3.backup-<tarih>" adiyla kenara alir.
+      klasoru SILMEZ, "Coilroom.vst3.backup-<tarih>" adiyla kenara alir.
 
 .PARAMETER Configuration
     Baglanacak build: Release (varsayilan) veya Debug.
@@ -47,8 +47,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$source   = Join-Path $repoRoot "build\vs2026\MultiFX_artefacts\$Configuration\VST3\MultiFX.vst3"
-$link     = Join-Path $VstDirectory 'MultiFX.vst3'
+$source   = Join-Path $repoRoot "build\vs2026\Coilroom_artefacts\$Configuration\VST3\Coilroom.vst3"
+$link     = Join-Path $VstDirectory 'Coilroom.vst3'
 
 # Hata: mesaj + cikis kodu 1 (Write-Error, -File ile calisinca 0 donebiliyor).
 function Stop-WithError([string] $message) {
@@ -129,4 +129,18 @@ if (-not (Test-Path -LiteralPath $VstDirectory)) {
 
 New-Item -ItemType SymbolicLink -Path $link -Target $sourceFull | Out-Null
 Write-Host "Baglandi: $link -> $sourceFull"
+
+# Isim degisikligi: eski MultiFX.vst3 link'i ayni plugin'i (ayni kimlikle)
+# ikinci kez gosterir. Sadece link ise kaldirilir; gercek klasore dokunulmaz.
+$legacyLink = Join-Path $VstDirectory 'MultiFX.vst3'
+$legacy = Get-Item -LiteralPath $legacyLink -Force -ErrorAction SilentlyContinue
+if ($null -ne $legacy) {
+    if (Test-IsLink $legacy) {
+        Remove-Link $legacyLink
+        Write-Host "Eski link kaldirildi: $legacyLink"
+    }
+    else {
+        Write-Host "UYARI: $legacyLink gercek bir klasor (eski kopya). DAW'da plugin iki kez gorunmesin diye elle silin."
+    }
+}
 Write-Host "DAW'da plugin listesini yeniden tarayin (rescan)."

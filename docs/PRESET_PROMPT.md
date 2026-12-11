@@ -1,4 +1,4 @@
-# Create a MultiFX preset with AI
+# Create a Coilroom preset with AI
 
 Describe a sound in plain words ("the clean intro tone of a 70s prog-rock ballad", "tight
 modern metal rhythm") and let an AI assistant (Claude, ChatGPT, Gemini, ...) write the preset
@@ -6,35 +6,35 @@ file for you. No account, API key or plug-in setting is needed: it is a copy-pas
 
 ## How to use it
 
-The quickest way, with no files involved (MultiFX's menus are currently in Turkish; the
+The quickest way, with no files involved (Coilroom's menus are currently in Turkish; the
 English meaning is in brackets):
 
-1. In MultiFX, click the gold **AI ile ton** [AI tone] button at the top and press
+1. In Coilroom, click the gold **AI ile ton** [AI tone] button at the top and press
    **Prompt'u kopyala** [copy prompt]. The prompt below is now on your clipboard.
 2. Paste it into a new chat with an AI assistant. Replace the last line
    (`My request: ...`) with the sound you want: name songs, players or genres, and mention your
    guitar and pickups if you like.
 3. Copy the assistant's whole answer (prose around the XML is fine).
-4. In MultiFX: **AI ile ton** > **Panodan ice aktar** [import from clipboard] (also in the
+4. In Coilroom: **AI ile ton** > **Panodan ice aktar** [import from clipboard] (also in the
    **...** menu next to the preset list), and give the preset a
    name. It is checked, saved to your preset list and loaded.
-   - If MultiFX lists problems, press **Kopyala** [copy] and paste them back into the chat with
+   - If Coilroom lists problems, press **Kopyala** [copy] and paste them back into the chat with
      "Please fix these". Then import the corrected answer.
 5. Play, adjust the knobs to taste and press **Kaydet** [save]. Share good ones: see
    [presets/README.md](../presets/README.md).
 
 Without the plug-in at hand, copy everything from "Prompt" below to the end of this file
-instead. Save the answer as `<Preset name>.mfxpreset` and use **...** > **Dosyadan ice aktar**
+instead. Save the answer as `<Preset name>.coilroom` and use **...** > **Dosyadan ice aktar**
 [import from file] later.
 
 Prefer to write presets by hand? The same rules and the parameter reference below are all you
-need, and a text editor is enough. Or simply turn knobs in MultiFX and press **Kaydet**.
+need, and a text editor is enough. Or simply turn knobs in Coilroom and press **Kaydet**.
 
 ---
 
 ## Prompt
 
-You are designing a preset for **MultiFX**, a guitar multi-effect plug-in. Answer with
+You are designing a preset for **Coilroom**, a guitar multi-effect plug-in. Answer with
 **one complete XML file** in a code block, followed by a suggested preset name and two or three
 short playing tips (pickup choice, picking dynamics). Explain nothing else unless asked.
 
@@ -42,7 +42,7 @@ short playing tips (pickup choice, picking dynamics). Explain nothing else unles
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<MultiFXPreset formatVersion="1">
+<CoilroomPreset formatVersion="1">
   <PARAMETERS chainOrder="gate,drive,amp,cab,eq,mod,delay,reverb">
     <PARAM id="gate_enabled" value="1"/>
     <PARAM id="gate_threshold" value="-72"/>
@@ -83,7 +83,7 @@ short playing tips (pickup choice, picking dynamics). Explain nothing else unles
     <PARAM id="reverb_predelay" value="30"/>
     <PARAM id="reverb_mix" value="30"/>
   </PARAMETERS>
-</MultiFXPreset>
+</CoilroomPreset>
 ```
 
 (This example is a slow, singing 70s lead: light overdrive into an edge-of-breakup amp,

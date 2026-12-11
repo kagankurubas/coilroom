@@ -15,10 +15,10 @@ turn red? Does it happen with every preset?
 **Expected**
 
 **Setup**
-- MultiFX version / commit:
+- Coilroom version / commit:
 - Standalone or DAW (name and version):
 - Audio interface and driver (ASIO / Windows Audio):
 - Sample rate and buffer size:
 - Windows version:
 
-**Preset** (optional): attach the `.mfxpreset` (preset menu **...** > **Disa aktar**).
+**Preset** (optional): attach the `.coilroom` (preset menu **...** > **Disa aktar**).

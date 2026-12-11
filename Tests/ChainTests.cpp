@@ -1,5 +1,5 @@
 // EffectChain ve ChainOrder icin unit test'ler (JUCE UnitTest).
-// Calistirma: ctest --preset debug  ya da  MultiFXTests.exe
+// Calistirma: ctest --preset debug  ya da  CoilroomTests.exe
 
 #include <juce_core/juce_core.h>
 

@@ -219,7 +219,7 @@ namespace
 
         void check (const juce::XmlElement& root)
         {
-            if (! root.hasTagName (PresetFormat::rootTag.toString()))
+            if (! PresetFormat::isRootTag (root.getTagName()))
             {
                 error ("The root element must be <" + PresetFormat::rootTag.toString() + ">, not <" + root.getTagName() + ">.");
                 return;

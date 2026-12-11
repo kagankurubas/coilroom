@@ -1,5 +1,5 @@
 // Tum test siniflari kendilerini statik olarak kaydeder; burada hepsi calisir.
-// Tek kategori: MultiFXTests <kategori>  (or. Robustness, Preset, Tools)
+// Tek kategori: CoilroomTests <kategori>  (or. Robustness, Preset, Tools)
 #include <juce_core/juce_core.h>
 #include <iostream>
 

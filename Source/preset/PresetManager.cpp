@@ -15,8 +15,30 @@ PresetManager::PresetManager (juce::AudioProcessorValueTreeState& parametersToUs
 
 juce::File PresetManager::getDefaultUserDirectory()
 {
-    return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-        .getChildFile ("MultiFX").getChildFile ("Presets");
+    const auto appData = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+    const auto directory = appData.getChildFile ("Coilroom").getChildFile ("Presets");
+
+    // Isim degisikligi (MultiFX -> Coilroom): kullanicinin preset'leri ilk
+    // acilista yeni klasore kopyalanir; eski klasor yedek olarak kalir.
+    migrateLegacyUserDirectory (appData.getChildFile ("MultiFX").getChildFile ("Presets"), directory);
+    return directory;
+}
+
+int PresetManager::migrateLegacyUserDirectory (const juce::File& legacyDirectory, const juce::File& directory)
+{
+    // Yeni klasor zaten varsa tasima yapilmis (ya da gerekmiyor): bir daha dokunma.
+    if (directory.exists() || ! legacyDirectory.isDirectory())
+        return 0;
+
+    if (directory.createDirectory().failed())
+        return 0;
+
+    int copied = 0;
+    for (const auto& file : legacyDirectory.findChildFiles (juce::File::findFiles, false, "*" + PresetFormat::legacyFileExtension))
+        if (file.copyFileTo (directory.getChildFile (file.getFileNameWithoutExtension() + fileExtension)))
+            ++copied;
+
+    return copied;
 }
 
 juce::String PresetManager::sanitiseName (const juce::String& name)
@@ -29,6 +51,22 @@ juce::File PresetManager::fileFor (const juce::String& sanitisedName) const
     return userDirectory.getChildFile (sanitisedName + fileExtension);
 }
 
+juce::File PresetManager::legacyFileFor (const juce::String& sanitisedName) const
+{
+    return userDirectory.getChildFile (sanitisedName + PresetFormat::legacyFileExtension);
+}
+
+// Ayni adla yeni dosya yazildi: eski uzantili kopya listede cift gorunmesin.
+void PresetManager::removeLegacyCopy (const juce::String& sanitisedName) const
+{
+    const auto legacy = legacyFileFor (sanitisedName);
+    if (legacy.existsAsFile())
+    {
+        if (! useRecycleBin || ! legacy.moveToTrash())
+            legacy.deleteFile();
+    }
+}
+
 std::vector<PresetManager::Preset> PresetManager::getPresets() const
 {
     std::vector<Preset> presets;
@@ -37,7 +75,13 @@ std::vector<PresetManager::Preset> PresetManager::getPresets() const
     for (int i = 0; i < (int) factory.size(); ++i)
         presets.push_back ({ factory[(size_t) i].name, true, i, {} });
 
+    // Yeni (.coilroom) ve eski (.mfxpreset) dosyalar; ayni ad ikisinde de
+    // varsa yenisi gosterilir.
     auto files = userDirectory.findChildFiles (juce::File::findFiles, false, "*" + fileExtension);
+    for (const auto& legacy : userDirectory.findChildFiles (juce::File::findFiles, false, "*" + PresetFormat::legacyFileExtension))
+        if (! legacy.withFileExtension (fileExtension).existsAsFile())
+            files.add (legacy);
+
     std::sort (files.begin(), files.end(), [] (const juce::File& a, const juce::File& b)
     {
         return a.getFileNameWithoutExtension().compareNatural (b.getFileNameWithoutExtension()) < 0;
@@ -108,7 +152,7 @@ juce::Result PresetManager::load (const Preset& preset)
     }
 
     const auto xml = juce::XmlDocument::parse (preset.file);
-    if (xml == nullptr || ! xml->hasTagName (PresetFormat::rootTag.toString()))
+    if (xml == nullptr || ! PresetFormat::isRootTag (xml->getTagName()))
         return juce::Result::fail ("Preset dosyasi okunamadi: " + preset.file.getFileName());
 
     const auto root = juce::ValueTree::fromXml (*xml);
@@ -118,7 +162,8 @@ juce::Result PresetManager::load (const Preset& preset)
 bool PresetManager::userPresetExists (const juce::String& name) const
 {
     const auto sanitised = sanitiseName (name);
-    return sanitised.isNotEmpty() && fileFor (sanitised).existsAsFile();
+    return sanitised.isNotEmpty()
+        && (fileFor (sanitised).existsAsFile() || legacyFileFor (sanitised).existsAsFile());
 }
 
 juce::Result PresetManager::saveUserPreset (const juce::String& name)
@@ -133,6 +178,7 @@ juce::Result PresetManager::saveUserPreset (const juce::String& name)
     if (const auto written = writePresetFile (fileFor (sanitised)); written.failed())
         return written;
 
+    removeLegacyCopy (sanitised);
     setCurrent (sanitised, false); // liste de degisti: bildirim burada
     return juce::Result::ok();
 }
@@ -201,6 +247,8 @@ juce::Result PresetManager::importPreset (const juce::File& source)
     const auto destination = fileFor (name);
     if (source != destination && ! source.copyFileTo (destination))
         return juce::Result::fail ("Preset kopyalanamadi: " + destination.getFullPathName());
+
+    removeLegacyCopy (name);
 
     for (const auto& preset : getPresets())
         if (! preset.isFactory && preset.file == destination)

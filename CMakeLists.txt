@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(MultiFX VERSION 0.1.0 LANGUAGES C CXX)
+project(Coilroom VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,13 +19,13 @@ endif()
 
 add_subdirectory(libs/JUCE)
 
-juce_add_plugin(MultiFX
-    COMPANY_NAME "MultiFX Dev"
-    BUNDLE_ID com.multifxdev.multifx
+juce_add_plugin(Coilroom
+    COMPANY_NAME "Coilroom"
+    BUNDLE_ID com.coilroom.coilroom
     PLUGIN_MANUFACTURER_CODE Mfxd        # 4 karakter, en az bir buyuk harf
     PLUGIN_CODE Mfx1                     # 4 karakter, tam olarak bir buyuk harf
     FORMATS VST3 Standalone
-    PRODUCT_NAME "MultiFX"
+    PRODUCT_NAME "Coilroom"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT TRUE   # Program Change -> preset
     NEEDS_MIDI_OUTPUT FALSE
@@ -38,7 +38,7 @@ juce_add_plugin(MultiFX
     NEEDS_CURL FALSE)
 
 # Plugin'den bagimsiz DSP/zincir kodu: hem plugin'e hem test'lere girer.
-set(MULTIFX_CORE_SOURCES
+set(COILROOM_CORE_SOURCES
     Source/chain/EffectChain.cpp
     Source/chain/StateMigration.cpp
     Source/amp/AmpModels.cpp
@@ -68,9 +68,9 @@ set(MULTIFX_CORE_SOURCES
     Source/reverb/ReverbAlgorithms.cpp
     Source/tuner/PitchDetector.cpp)
 
-target_sources(MultiFX
+target_sources(Coilroom
     PRIVATE
-        ${MULTIFX_CORE_SOURCES}
+        ${COILROOM_CORE_SOURCES}
         Source/Parameters.cpp
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
@@ -88,16 +88,16 @@ target_sources(MultiFX
         Source/ui/TunerView.cpp
         Source/ui/TapTempoView.cpp)
 
-target_include_directories(MultiFX PRIVATE Source)
+target_include_directories(Coilroom PRIVATE Source)
 
 # Plugin'e gomulu dosyalar. PRESET_PROMPT.md: preset menusundeki "AI prompt'unu
 # kopyala" (Docs testi dosyayi parametrelerle guncel tutar).
-juce_add_binary_data(MultiFXBinaryData
+juce_add_binary_data(CoilroomBinaryData
     HEADER_NAME BinaryData.h
     NAMESPACE BinaryData
     SOURCES docs/PRESET_PROMPT.md)
 
-target_compile_definitions(MultiFX
+target_compile_definitions(Coilroom
     PUBLIC
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
@@ -106,9 +106,9 @@ target_compile_definitions(MultiFX
         # getiriyor (GPLv3 / Steinberg lisansi). Harici SDK gerekmez.
         JUCE_ASIO=1)
 
-target_link_libraries(MultiFX
+target_link_libraries(Coilroom
     PRIVATE
-        MultiFXBinaryData
+        CoilroomBinaryData
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -118,16 +118,16 @@ target_link_libraries(MultiFX
 
 #==============================================================================
 # Unit test'ler: ctest --preset debug
-option(MULTIFX_BUILD_TESTS "MultiFX unit test'lerini derle" ON)
+option(COILROOM_BUILD_TESTS "Coilroom unit test'lerini derle" ON)
 
-if(MULTIFX_BUILD_TESTS)
+if(COILROOM_BUILD_TESTS)
     enable_testing()
 
-    juce_add_console_app(MultiFXTests PRODUCT_NAME "MultiFXTests")
+    juce_add_console_app(CoilroomTests PRODUCT_NAME "CoilroomTests")
 
-    target_sources(MultiFXTests
+    target_sources(CoilroomTests
         PRIVATE
-            ${MULTIFX_CORE_SOURCES}
+            ${COILROOM_CORE_SOURCES}
             Tests/TestMain.cpp
             Tests/ChainTests.cpp
             Tests/AmpTests.cpp
@@ -152,16 +152,16 @@ if(MULTIFX_BUILD_TESTS)
             Tests/TunerTests.cpp
             Tools/OfflineRender/RenderCore.cpp)
 
-    target_include_directories(MultiFXTests PRIVATE Source Tools/OfflineRender)
+    target_include_directories(CoilroomTests PRIVATE Source Tools/OfflineRender)
 
-    target_compile_definitions(MultiFXTests
+    target_compile_definitions(CoilroomTests
         PRIVATE
             JUCE_WEB_BROWSER=0
             JUCE_USE_CURL=0
             # DocsTests: docs/ ve presets/ repodan okunur.
-            MULTIFX_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+            COILROOM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
-    target_link_libraries(MultiFXTests
+    target_link_libraries(CoilroomTests
         PRIVATE
             juce::juce_audio_processors
             juce::juce_audio_formats
@@ -169,29 +169,29 @@ if(MULTIFX_BUILD_TESTS)
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)
 
-    add_test(NAME MultiFXTests COMMAND MultiFXTests)
+    add_test(NAME CoilroomTests COMMAND CoilroomTests)
 endif()
 
 # Offline render araci: DI wav -> her amp modeli (varsayilan ayarlar) -> Renders/*.wav + rapor.
-option(MULTIFX_BUILD_TOOLS "Offline render aracini (MultiFXRender) derle" ON)
+option(COILROOM_BUILD_TOOLS "Offline render aracini (CoilroomRender) derle" ON)
 
-if(MULTIFX_BUILD_TOOLS)
-    juce_add_console_app(MultiFXRender PRODUCT_NAME "MultiFXRender")
+if(COILROOM_BUILD_TOOLS)
+    juce_add_console_app(CoilroomRender PRODUCT_NAME "CoilroomRender")
 
-    target_sources(MultiFXRender
+    target_sources(CoilroomRender
         PRIVATE
-            ${MULTIFX_CORE_SOURCES}
+            ${COILROOM_CORE_SOURCES}
             Tools/OfflineRender/RenderCore.cpp
             Tools/OfflineRender/RenderMain.cpp)
 
-    target_include_directories(MultiFXRender PRIVATE Source Tools/OfflineRender)
+    target_include_directories(CoilroomRender PRIVATE Source Tools/OfflineRender)
 
-    target_compile_definitions(MultiFXRender
+    target_compile_definitions(CoilroomRender
         PRIVATE
             JUCE_WEB_BROWSER=0
             JUCE_USE_CURL=0)
 
-    target_link_libraries(MultiFXRender
+    target_link_libraries(CoilroomRender
         PRIVATE
             juce::juce_audio_processors
             juce::juce_audio_formats

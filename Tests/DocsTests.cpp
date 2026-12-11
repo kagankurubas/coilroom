@@ -1,11 +1,11 @@
 // Documentation and repository content that must stay in step with the code:
 // - docs/PRESET_PROMPT.md: the generated parameter reference is current and the
 //   example preset in it is valid.
-// - presets/*.mfxpreset (community presets): every file passes the validator
+// - presets/*.coilroom (community presets): every file passes the validator
 //   with no issues and loads.
 //
 // After changing parameters, refresh the reference:
-//   PowerShell: $env:MULTIFX_UPDATE_DOCS = 1; .\build\vs2026\MultiFXTests_artefacts\Release\MultiFXTests.exe Docs
+//   PowerShell: $env:COILROOM_UPDATE_DOCS = 1; .\build\vs2026\CoilroomTests_artefacts\Release\CoilroomTests.exe Docs
 
 #include <juce_core/juce_core.h>
 
@@ -14,15 +14,15 @@
 #include "preset/PresetReference.h"
 #include "preset/PresetValidator.h"
 
-#ifndef MULTIFX_SOURCE_DIR
- #error "MULTIFX_SOURCE_DIR must point to the repository root (set in CMakeLists.txt)"
+#ifndef COILROOM_SOURCE_DIR
+ #error "COILROOM_SOURCE_DIR must point to the repository root (set in CMakeLists.txt)"
 #endif
 
 namespace
 {
     juce::File repositoryFile (const juce::String& relativePath)
     {
-        return juce::File (MULTIFX_SOURCE_DIR).getChildFile (relativePath);
+        return juce::File (COILROOM_SOURCE_DIR).getChildFile (relativePath);
     }
 
     // Git may check text out with CRLF on Windows; compare and write with LF.
@@ -64,7 +64,7 @@ public:
             const auto updated = PresetReference::replaceGeneratedSection (document, PresetReference::markdown (host.state, chain));
             expect (updated.isNotEmpty(), "generated-section markers are missing in docs/PRESET_PROMPT.md");
 
-            if (juce::SystemStats::getEnvironmentVariable ("MULTIFX_UPDATE_DOCS", {}) == "1")
+            if (juce::SystemStats::getEnvironmentVariable ("COILROOM_UPDATE_DOCS", {}) == "1")
             {
                 if (updated != document)
                 {
@@ -75,8 +75,8 @@ public:
             else
             {
                 expect (updated == document,
-                        "docs/PRESET_PROMPT.md is out of date. Regenerate it: set MULTIFX_UPDATE_DOCS=1 and run "
-                        "MultiFXTests Docs, then commit the file.");
+                        "docs/PRESET_PROMPT.md is out of date. Regenerate it: set COILROOM_UPDATE_DOCS=1 and run "
+                        "CoilroomTests Docs, then commit the file.");
             }
         }
 
@@ -89,14 +89,14 @@ public:
             expect (report.issues.empty(), report.toText());
         }
 
-        beginTest ("Every community preset (presets/*.mfxpreset) is valid and loads");
+        beginTest ("Every community preset (presets/*.coilroom) is valid and loads");
         {
             const auto folder = repositoryFile ("presets");
             const auto files = folder.findChildFiles (juce::File::findFiles, true, "*" + PresetManager::fileExtension);
             expect (! files.isEmpty(), "no presets found in " + folder.getFullPathName());
 
             const auto scratch = juce::File::getSpecialLocation (juce::File::tempDirectory)
-                                     .getChildFile ("MultiFXDocsTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()));
+                                     .getChildFile ("CoilroomDocsTests_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()));
             PresetManager manager (host.state, chain, [&chain] (const ChainOrder& order) { chain.requestOrder (order); }, scratch);
             manager.setUseRecycleBin (false);
 
