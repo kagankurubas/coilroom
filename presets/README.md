@@ -1,20 +1,20 @@
 # Community presets
 
-Presets made by Coilroom users. Each `.coilroom` file is one preset; the file name is the
+Presets made by Coilroom users. Each `.coilpreset` file is one preset; the file name is the
 preset name.
 
 ## Using them
 
 Download a file, then in Coilroom open the **...** menu next to the preset list >
-**Dosyadan ice aktar** [import from file] and choose it. It is checked, copied into your preset
+**Dosyadan içe aktar** [import from file] and choose it. It is checked, copied into your preset
 folder and loaded. (Or copy the files by hand into `%APPDATA%\Coilroom\Presets`.) Older
 `.mfxpreset` files, from when Coilroom was called MultiFX, open the same way.
 
 ## Sharing yours
 
-1. In Coilroom, set up the sound and use **...** > **Disa aktar** [export] (or take the file
-   from your preset folder: **...** > **Preset klasorunu ac** [open preset folder]).
-2. Name it `<Style> - <Name>.coilroom`, for example `Crunch - Garage Rock.coilroom`.
+1. In Coilroom, set up the sound and use **...** > **Dışa aktar** [export] (or take the file
+   from your preset folder: **...** > **Preset klasörünü aç** [open preset folder]).
+2. Name it `<Style> - <Name>.coilpreset`, for example `Crunch - Garage Rock.coilpreset`.
    The style prefix keeps the list sorted: Clean, Blues, Crunch, Lead, Metal, Ambient, ...
 3. Open a pull request that adds the file to this folder. In the description, say what it is
    for (song, genre, guitar and pickups you used).

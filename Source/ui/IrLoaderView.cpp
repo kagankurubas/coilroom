@@ -1,4 +1,5 @@
 #include "ui/IrLoaderView.h"
+#include "Utf8.h"
 
 IrLoaderView::IrLoaderView (CabBlock& cabToUse)
     : cab (cabToUse)
@@ -39,7 +40,7 @@ void IrLoaderView::chooseFile()
     const auto startFolder = current.existsAsFile() ? current.getParentDirectory()
                                                     : juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
 
-    chooser = std::make_unique<juce::FileChooser> ("Cab IR dosyasi sec", startFolder, "*.wav;*.aif;*.aiff;*.flac");
+    chooser = std::make_unique<juce::FileChooser> (utf8 ("Cab IR dosyası seç"), startFolder, "*.wav;*.aif;*.aiff;*.flac");
 
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                           [this] (const juce::FileChooser& fc)

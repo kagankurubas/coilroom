@@ -1,9 +1,10 @@
 #include "ui/TapTempoView.h"
+#include "Utf8.h"
 
 TapTempoView::TapTempoView (DelayBlock& block, juce::AudioProcessorValueTreeState& parameters)
     : delay (block), state (parameters)
 {
-    tapButton.setTooltip ("Tempoda en az iki kez basin");
+    tapButton.setTooltip (utf8 ("Tempoda en az iki kez basın"));
     tapButton.onClick = [this] { tapped(); };
     // Fareye basildigi anda say (birakmayi beklemek vurusu geciktirir).
     tapButton.setTriggeredOnMouseDown (true);
@@ -68,7 +69,7 @@ void TapTempoView::paint (juce::Graphics& g)
 
     juce::String source;
     if (! shownSync)
-        source = "Sync kapali";
+        source = utf8 ("Sync kapalı");
     else if (shownHostBpm > 0.0)
         source = "DAW " + juce::String (shownHostBpm, 1) + " BPM";
     else

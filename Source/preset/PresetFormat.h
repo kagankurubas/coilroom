@@ -3,7 +3,7 @@
 #include <juce_core/juce_core.h>
 #include <juce_data_structures/juce_data_structures.h>
 
-// The .coilroom preset file format, shared by PresetManager (load/save) and
+// The .coilpreset preset file format, shared by PresetManager (load/save) and
 // PresetValidator (checks before import). Documented for users in
 // docs/PRESET_PROMPT.md.
 //
@@ -27,7 +27,7 @@ namespace PresetFormat
     inline const juce::Identifier chainOrderAttribute { "chainOrder" };
     inline const juce::Identifier paramTag { "PARAM" };
     inline const juce::Identifier blocksTag { "BLOCKS" };
-    inline const juce::String fileExtension { ".coilroom" };
+    inline const juce::String fileExtension { ".coilpreset" };
     inline const juce::String legacyFileExtension { ".mfxpreset" };
 
     // Both the current and the pre-rename root tag.

@@ -61,7 +61,7 @@ public:
             f.chain.requestOrder (order);
 
             expect (f.manager.saveUserPreset ("Test A").wasOk());
-            expect (f.directory.getChildFile ("Test A.coilroom").existsAsFile());
+            expect (f.directory.getChildFile ("Test A.coilpreset").existsAsFile());
             expectEquals (f.manager.getCurrentPresetName(), juce::String ("Test A"));
 
             f.host.set ("amp_model", 0.0f);
@@ -87,7 +87,7 @@ public:
             Fixture f;
             f.host.set ("inputGain", 6.0f);
             expect (f.manager.saveUserPreset ("Global").wasOk());
-            expect (! f.directory.getChildFile ("Global.coilroom").loadFileAsString().contains ("inputGain"));
+            expect (! f.directory.getChildFile ("Global.coilpreset").loadFileAsString().contains ("inputGain"));
 
             f.host.set ("inputGain", -3.0f);
             if (const auto* preset = f.find ("Global"))
@@ -118,7 +118,7 @@ public:
 
             // EQ ve Drive'in hic parametresi yok; amp'in bir parametresi eksik.
             f.directory.createDirectory();
-            f.directory.getChildFile ("Eski.coilroom").replaceWithText (R"(<?xml version="1.0"?>
+            f.directory.getChildFile ("Eski.coilpreset").replaceWithText (R"(<?xml version="1.0"?>
 <CoilroomPreset formatVersion="1">
   <PARAMETERS chainOrder="gate,amp,cab,mod,delay,reverb">
     <PARAM id="drive_enabled" value="1.0"/>
@@ -148,8 +148,8 @@ public:
             Fixture f;
             f.host.set ("amp_gain", 7.5f);
             f.directory.createDirectory();
-            f.directory.getChildFile ("Bozuk.coilroom").replaceWithText ("<CoilroomPreset><PARAM");
-            f.directory.getChildFile ("Yabanci.coilroom").replaceWithText ("<CoilroomPreset><OTHER/></CoilroomPreset>");
+            f.directory.getChildFile ("Bozuk.coilpreset").replaceWithText ("<CoilroomPreset><PARAM");
+            f.directory.getChildFile ("Yabanci.coilpreset").replaceWithText ("<CoilroomPreset><OTHER/></CoilroomPreset>");
 
             for (auto fileName : { "Bozuk", "Yabanci" })
                 if (const auto* preset = f.find (fileName))
@@ -438,7 +438,7 @@ public:
             expect (f.directory.getChildFile ("Lead.mfxpreset").replaceWithText (legacyXml));
             expect (f.manager.saveUserPreset ("Lead").wasOk());
 
-            expect (f.directory.getChildFile ("Lead.coilroom").existsAsFile());
+            expect (f.directory.getChildFile ("Lead.coilpreset").existsAsFile());
             expect (! f.directory.getChildFile ("Lead.mfxpreset").existsAsFile());
 
             int count = 0;
@@ -459,14 +459,14 @@ public:
             expect (legacyDirectory.getChildFile ("Clean.mfxpreset").replaceWithText (legacyXml));
 
             expectEquals (PresetManager::migrateLegacyUserDirectory (legacyDirectory, directory), 2);
-            expect (directory.getChildFile ("Blues.coilroom").existsAsFile());
-            expect (directory.getChildFile ("Clean.coilroom").existsAsFile());
+            expect (directory.getChildFile ("Blues.coilpreset").existsAsFile());
+            expect (directory.getChildFile ("Clean.coilpreset").existsAsFile());
             expect (legacyDirectory.getChildFile ("Blues.mfxpreset").existsAsFile(), "eski dosya yerinde");
 
             // Ikinci calisma bir sey yapmaz (kullanici yeni klasorde silmis olabilir).
-            directory.getChildFile ("Blues.coilroom").deleteFile();
+            directory.getChildFile ("Blues.coilpreset").deleteFile();
             expectEquals (PresetManager::migrateLegacyUserDirectory (legacyDirectory, directory), 0);
-            expect (! directory.getChildFile ("Blues.coilroom").existsAsFile());
+            expect (! directory.getChildFile ("Blues.coilpreset").existsAsFile());
 
             // Eski klasor yoksa yeni klasor olusturulmaz.
             const auto nowhere = root.getChildFile ("Yok");

@@ -1,4 +1,5 @@
 #include "ui/PresetBar.h"
+#include "Utf8.h"
 
 #include "BinaryData.h" // docs/PRESET_PROMPT.md (CMakeLists.txt: CoilroomBinaryData)
 
@@ -21,15 +22,15 @@ juce::String PresetBar::aiPromptText()
 PresetBar::PresetBar (PresetManager& managerToUse)
     : manager (managerToUse)
 {
-    presetBox.setTextWhenNothingSelected ("Preset sec...");
+    presetBox.setTextWhenNothingSelected (utf8 ("Preset seç..."));
     presetBox.onChange = [this] { loadSelected(); };
     saveButton.onClick = [this] { askNameAndSave(); };
     previousButton.onClick = [this] { step (-1); };
     nextButton.onClick = [this] { step (+1); };
-    previousButton.setTooltip ("Onceki preset");
+    previousButton.setTooltip (utf8 ("Önceki preset"));
     nextButton.setTooltip ("Sonraki preset");
     menuButton.onClick = [this] { showMenu(); };
-    menuButton.setTooltip ("AI ile ton, ice/disa aktar, sil, preset klasoru");
+    menuButton.setTooltip (utf8 ("AI ile ton, içe/dışa aktar, sil, preset klasörü"));
 
     for (auto* button : { &previousButton, &nextButton, &saveButton, &menuButton })
         button->setWantsKeyboardFocus (false);
@@ -38,7 +39,7 @@ PresetBar::PresetBar (PresetManager& managerToUse)
     modifiedLabel.setBorderSize ({}); // dar alanda "*" yerine ".." cikmasin
     modifiedLabel.setColour (juce::Label::textColourId, juce::Colour (0xffe8b75a));
     modifiedLabel.setFont (juce::FontOptions (18.0f, juce::Font::bold));
-    modifiedLabel.setTooltip ("Preset degistirildi, kaydedilmedi");
+    modifiedLabel.setTooltip (utf8 ("Preset değiştirildi, kaydedilmedi"));
 
     addAndMakeVisible (previousButton);
     addAndMakeVisible (nextButton);
@@ -113,7 +114,7 @@ void PresetBar::refresh()
         if (! presets[i].isFactory && ! userHeadingAdded)
         {
             presetBox.addSeparator();
-            presetBox.addSectionHeading ("Kullanici");
+            presetBox.addSectionHeading (utf8 ("Kullanıcı"));
             userHeadingAdded = true;
         }
         presetBox.addItem (presets[i].name, (int) i + 1);
@@ -143,10 +144,10 @@ void PresetBar::loadSelected()
 
 void PresetBar::askNameAndSave()
 {
-    auto* window = new juce::AlertWindow ("Preset kaydet", "Preset adi:", juce::MessageBoxIconType::NoIcon, dialogParent());
+    auto* window = new juce::AlertWindow ("Preset kaydet", utf8 ("Preset adı:"), juce::MessageBoxIconType::NoIcon, dialogParent());
     window->addTextEditor ("name", manager.getCurrentPresetName());
     window->addButton ("Kaydet", 1, juce::KeyPress (juce::KeyPress::returnKey));
-    window->addButton ("Vazgec", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    window->addButton (utf8 ("Vazgeç"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
 
     juce::Component::SafePointer<PresetBar> safeThis (this);
     window->enterModalState (true, juce::ModalCallbackFunction::create ([safeThis, window] (int result)
@@ -157,7 +158,7 @@ void PresetBar::askNameAndSave()
 
         if (PresetManager::sanitiseName (name).isEmpty())
         {
-            safeThis->showError ("Preset adi bos olamaz.");
+            safeThis->showError (utf8 ("Preset adı boş olamaz."));
             return;
         }
 
@@ -170,9 +171,9 @@ void PresetBar::askNameAndSave()
         juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                           .withIconType (juce::MessageBoxIconType::QuestionIcon)
                                           .withTitle ("Preset kaydet")
-                                          .withMessage ("\"" + PresetManager::sanitiseName (name) + "\" zaten var. Uzerine yazilsin mi?")
-                                          .withButton ("Uzerine yaz", 1)
-                                          .withButton ("Vazgec", 0)
+                                          .withMessage ("\"" + PresetManager::sanitiseName (name) + utf8 ("\" zaten var. Üzerine yazılsın mı?"))
+                                          .withButton (utf8 ("Üzerine yaz"), 1)
+                                          .withButton (utf8 ("Vazgeç"), 0)
                                           .withAssociatedComponent (safeThis->dialogParent()),
                                       [safeThis, name] (int overwrite)
                                       {
@@ -200,9 +201,9 @@ void PresetBar::askAndDelete()
     juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                       .withIconType (juce::MessageBoxIconType::WarningIcon)
                                       .withTitle ("Preset sil")
-                                      .withMessage ("\"" + preset.name + "\" silinsin mi? (Dosya Geri Donusum Kutusu'na tasinir.)")
+                                      .withMessage ("\"" + preset.name + utf8 ("\" silinsin mi? (Dosya Geri Dönüşüm Kutusu'na taşınır.)"))
                                       .withButton ("Sil", 1)
-                                      .withButton ("Vazgec", 0)
+                                      .withButton (utf8 ("Vazgeç"), 0)
                                       .withAssociatedComponent (dialogParent()),
                                   [safeThis, preset] (int confirmed)
                                   {
@@ -226,20 +227,20 @@ void PresetBar::showMenu()
     juce::PopupMenu menu;
     menu.addItem ("AI ile ton...", onShowAiTone != nullptr, false, [this] { if (onShowAiTone) onShowAiTone(); });
     menu.addSeparator();
-    menu.addItem ("Dosyadan ice aktar...", [this] { importFromFile(); });
-    menu.addItem ("Panodan ice aktar (AI cevabi)", [this] { importFromClipboard(); });
-    menu.addItem ("Disa aktar...", [this] { exportToFile(); });
+    menu.addItem (utf8 ("Dosyadan içe aktar..."), [this] { importFromFile(); });
+    menu.addItem (utf8 ("Panodan içe aktar (AI cevabı)"), [this] { importFromClipboard(); });
+    menu.addItem (utf8 ("Dışa aktar..."), [this] { exportToFile(); });
     menu.addSeparator();
     const auto* selected = currentPreset();
     menu.addItem ("Preset'i sil...", selected != nullptr && ! selected->isFactory, false, [this] { askAndDelete(); });
-    menu.addItem ("Preset klasorunu ac", [this] { openPresetFolder(); });
+    menu.addItem (utf8 ("Preset klasörünü aç"), [this] { openPresetFolder(); });
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (menuButton));
 }
 
 void PresetBar::importFromFile()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Preset ice aktar", juce::File(), "*.coilroom;*.mfxpreset;*.xml;*.txt");
+    chooser = std::make_unique<juce::FileChooser> (utf8 ("Preset içe aktar"), juce::File(), "*.coilpreset;*.mfxpreset;*.xml;*.txt");
 
     juce::Component::SafePointer<PresetBar> safeThis (this);
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
@@ -270,8 +271,8 @@ void PresetBar::importFromClipboard()
     const auto xml = PresetFormat::extractFromText (juce::SystemClipboard::getTextFromClipboard());
     if (xml.isEmpty())
     {
-        showError ("Panoda Coilroom preset'i yok.\n\nAI'nin verdigi XML'in tamamini "
-                   "(<CoilroomPreset ...> ile </CoilroomPreset> arasi) kopyalayip tekrar deneyin.");
+        showError (utf8 ("Panoda Coilroom preset'i yok.\n\nAI'nin verdiği XML'in tamamını "
+                   "(<CoilroomPreset ...> ile </CoilroomPreset> arası) kopyalayıp tekrar deneyin."));
         return;
     }
 
@@ -281,7 +282,7 @@ void PresetBar::importFromClipboard()
         if (safeThis == nullptr)
             return;
 
-        safeThis->askName ("Panodan ice aktar", {}, [safeThis, xml] (juce::String name)
+        safeThis->askName (utf8 ("Panodan içe aktar"), {}, [safeThis, xml] (juce::String name)
         {
             if (safeThis == nullptr)
                 return;
@@ -304,7 +305,7 @@ void PresetBar::exportToFile()
 
     const auto suggested = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
                                .getChildFile (PresetManager::sanitiseName (name) + PresetManager::fileExtension);
-    chooser = std::make_unique<juce::FileChooser> ("Preset disa aktar", suggested, "*.coilroom");
+    chooser = std::make_unique<juce::FileChooser> (utf8 ("Preset dışa aktar"), suggested, "*.coilpreset");
 
     juce::Component::SafePointer<PresetBar> safeThis (this);
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
@@ -346,7 +347,7 @@ void PresetBar::reviewThen (const PresetValidator::Report& report, std::function
     if (hidden > 0)
     {
         lines.removeRange (maxIssuesShown, hidden);
-        lines.add ("... ve " + juce::String (hidden) + " sorun daha (Kopyala hepsini alir)");
+        lines.add ("... ve " + juce::String (hidden) + utf8 (" sorun daha (Kopyala hepsini alır)"));
     }
 
     const auto fullText = report.toText();
@@ -356,10 +357,10 @@ void PresetBar::reviewThen (const PresetValidator::Report& report, std::function
     {
         juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                           .withIconType (juce::MessageBoxIconType::WarningIcon)
-                                          .withTitle ("Preset yuklenemez")
+                                          .withTitle (utf8 ("Preset yüklenemez"))
                                           .withMessage ("Bu preset'te sorun var:\n\n" + lines.joinIntoString ("\n")
-                                                        + "\n\nAI ile yaptiysaniz \"Kopyala\"ya basin ve AI'ya "
-                                                          "\"Please fix these\" diyerek yapistirin.")
+                                                        + utf8 ("\n\nAI ile yaptıysanız \"Kopyala\"ya basın ve AI'ya "
+                                                          "\"Please fix these\" diyerek yapıştırın."))
                                           .withButton ("Kopyala", 1)
                                           .withButton ("Kapat", 0)
                                           .withAssociatedComponent (dialogParent()),
@@ -373,11 +374,11 @@ void PresetBar::reviewThen (const PresetValidator::Report& report, std::function
 
     juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                       .withIconType (juce::MessageBoxIconType::QuestionIcon)
-                                      .withTitle ("Preset ice aktar")
-                                      .withMessage ("Preset yuklenebilir, ama:\n\n" + lines.joinIntoString ("\n")
-                                                    + "\n\nYine de ice aktarilsin mi?")
-                                      .withButton ("Ice aktar", 1)
-                                      .withButton ("Vazgec", 0)
+                                      .withTitle (utf8 ("Preset içe aktar"))
+                                      .withMessage (utf8 ("Preset yüklenebilir, ama:\n\n") + lines.joinIntoString ("\n")
+                                                    + utf8 ("\n\nYine de içe aktarılsın mı?"))
+                                      .withButton (utf8 ("İçe aktar"), 1)
+                                      .withButton (utf8 ("Vazgeç"), 0)
                                       .withAssociatedComponent (dialogParent()),
                                   [safeThis, onAccepted] (int accepted)
                                   {
@@ -397,10 +398,10 @@ void PresetBar::confirmOverwriteThen (const juce::String& name, std::function<vo
     juce::Component::SafePointer<PresetBar> safeThis (this);
     juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                       .withIconType (juce::MessageBoxIconType::QuestionIcon)
-                                      .withTitle ("Preset ice aktar")
-                                      .withMessage ("\"" + PresetManager::sanitiseName (name) + "\" zaten var. Uzerine yazilsin mi?")
-                                      .withButton ("Uzerine yaz", 1)
-                                      .withButton ("Vazgec", 0)
+                                      .withTitle (utf8 ("Preset içe aktar"))
+                                      .withMessage ("\"" + PresetManager::sanitiseName (name) + utf8 ("\" zaten var. Üzerine yazılsın mı?"))
+                                      .withButton (utf8 ("Üzerine yaz"), 1)
+                                      .withButton (utf8 ("Vazgeç"), 0)
                                       .withAssociatedComponent (dialogParent()),
                                   [safeThis, onConfirmed] (int overwrite)
                                   {
@@ -411,10 +412,10 @@ void PresetBar::confirmOverwriteThen (const juce::String& name, std::function<vo
 
 void PresetBar::askName (const juce::String& title, const juce::String& suggestion, std::function<void (juce::String)> onName)
 {
-    auto* window = new juce::AlertWindow (title, "Preset adi:", juce::MessageBoxIconType::NoIcon, dialogParent());
+    auto* window = new juce::AlertWindow (title, utf8 ("Preset adı:"), juce::MessageBoxIconType::NoIcon, dialogParent());
     window->addTextEditor ("name", suggestion);
     window->addButton ("Tamam", 1, juce::KeyPress (juce::KeyPress::returnKey));
-    window->addButton ("Vazgec", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    window->addButton (utf8 ("Vazgeç"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
 
     juce::Component::SafePointer<PresetBar> safeThis (this);
     window->enterModalState (true, juce::ModalCallbackFunction::create ([safeThis, window, onName] (int result)
@@ -425,7 +426,7 @@ void PresetBar::askName (const juce::String& title, const juce::String& suggesti
 
         if (PresetManager::sanitiseName (name).isEmpty())
         {
-            safeThis->showError ("Preset adi bos olamaz.");
+            safeThis->showError (utf8 ("Preset adı boş olamaz."));
             return;
         }
 

@@ -19,7 +19,7 @@ mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> Output Limiter -> st
 | `Source/amp/`, `drive/`, `cab/`, `eq/`, `mod/`, `reverb/`, `dsp/` | The DSP itself, independent of JUCE parameters |
 | `Source/preset/` | Presets: file format, manager, factory presets, validator, generated reference |
 | `Source/tuner/`, `Source/tempo/` | Pitch detection; tap tempo and note divisions |
-| `Source/ui/` | Components: chain view (pedals), parameter panels, block extras, preset bar, tuner. `Theme` (colours, textures, icons, logo) and `CoilroomLookAndFeel` (knobs, buttons, LEDs) hold the look |
+| `Source/ui/` | Components: chain view (pedals), parameter panels, block extras, preset bar, tuner. `Theme` (colours, textures, icons, logo) and `CoilroomLookAndFeel` (knobs, buttons, LEDs) hold the look. Each block's pedal colour, icon and mini knobs come from `Theme::blockStyle`, `drawBlockIcon` and `pedalKnobSuffixes`, keyed by block id |
 | `Tests/` | `CoilroomTests` console app (JUCE `UnitTest`) |
 | `Tools/OfflineRender/` | `CoilroomRender`: renders a DI file through every amp model |
 | `docs/`, `presets/` | User docs (partly generated) and community presets, both checked by tests |
@@ -108,7 +108,7 @@ or preset):
 | `preset/PresetValidator.*` | Checks a preset before import; messages are written for humans and AI |
 | `preset/PresetReference.*` | Generates the parameter reference in `docs/PRESET_PROMPT.md` |
 
-A preset file (`.coilroom`) is XML:
+A preset file (`.coilpreset`) is XML:
 
 ```xml
 <CoilroomPreset formatVersion="1">
@@ -125,7 +125,7 @@ them. User presets live in `%APPDATA%\Coilroom\Presets`, one file per preset.
 
 The project was called MultiFX before. Files from that time (`.mfxpreset`, `<MultiFXPreset>`)
 still load and validate. On first start, presets in `%APPDATA%\MultiFX\Presets` are copied to the
-new folder as `.coilroom` files; the old folder is left as it is.
+new folder as `.coilpreset` files; the old folder is left as it is.
 
 **Documentation that cannot drift:** the parameter tables in `docs/PRESET_PROMPT.md` are generated
 from the real parameter layout and each block's `getDescription()`. The `Docs` test fails when

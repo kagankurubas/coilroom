@@ -17,6 +17,9 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/libs/JUCE/CMakeLists.txt")
         "  git submodule update --init --recursive")
 endif()
 
+# Kaynak dosyalar UTF-8 (Turkce arayuz metinleri, bkz. Source/Utf8.h).
+add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+
 add_subdirectory(libs/JUCE)
 
 juce_add_plugin(Coilroom

@@ -73,7 +73,7 @@ public:
 
             f.host.set ("amp_gain", 7.0f);
             expect (f.manager.saveUserPreset ("Mine").wasOk());
-            const auto report = PresetValidator::checkFile (f.directory.getChildFile ("Mine.coilroom"), f.host.state, f.chain);
+            const auto report = PresetValidator::checkFile (f.directory.getChildFile ("Mine.coilpreset"), f.host.state, f.chain);
             expect (report.issues.empty(), report.toText());
         }
 
@@ -167,7 +167,7 @@ public:
             expect (mentions (PresetValidator::checkText ("", f.host.state, f.chain), true, "Not valid XML"));
             expect (mentions (PresetValidator::checkText ("<Preset/>", f.host.state, f.chain), true, "root element must be <CoilroomPreset>"));
             expect (mentions (PresetValidator::checkText ("<CoilroomPreset formatVersion=\"1\"/>", f.host.state, f.chain), true, "<PARAMETERS> is missing"));
-            expect (mentions (PresetValidator::checkFile (f.directory.getChildFile ("nope.coilroom"), f.host.state, f.chain), true, "File not found"));
+            expect (mentions (PresetValidator::checkFile (f.directory.getChildFile ("nope.coilpreset"), f.host.state, f.chain), true, "File not found"));
         }
 
         beginTest ("A block setting pointing to a file that does not exist is a warning");
@@ -196,16 +196,16 @@ public:
             ValidatorFixture f;
             const auto source = juce::File::getSpecialLocation (juce::File::tempDirectory)
                                     .getChildFile ("Coilroom import test " + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()))
-                                    .getChildFile ("Crunch - Garage.coilroom");
+                                    .getChildFile ("Crunch - Garage.coilpreset");
             expect (source.getParentDirectory().createDirectory().wasOk());
             expect (source.replaceWithText ("<CoilroomPreset formatVersion=\"1\"><PARAMETERS chainOrder=\"gate,drive,amp,cab,eq,mod,delay,reverb\">"
                                             + ValidatorFixture::param ("amp_enabled", "1") + ValidatorFixture::param ("amp_model", "2")
                                             + ValidatorFixture::param ("amp_gain", "6.5") + "</PARAMETERS></CoilroomPreset>"));
 
-            expect (f.manager.importDestinationFor (source) == f.directory.getChildFile ("Crunch - Garage.coilroom"));
+            expect (f.manager.importDestinationFor (source) == f.directory.getChildFile ("Crunch - Garage.coilpreset"));
             const auto result = f.manager.importPreset (source);
             expect (result.wasOk(), result.getErrorMessage());
-            expect (f.directory.getChildFile ("Crunch - Garage.coilroom").existsAsFile());
+            expect (f.directory.getChildFile ("Crunch - Garage.coilpreset").existsAsFile());
             expectEquals (f.manager.getCurrentPresetName(), juce::String ("Crunch - Garage"));
             expectEquals (f.host.get ("amp_model"), 2.0f);
             expectWithinAbsoluteError (f.host.get ("amp_gain"), 6.5f, 1.0e-4f);
@@ -238,7 +238,7 @@ public:
             const auto result = f.manager.importPresetText ("Ambient: Wash?", xml);
             expect (result.wasOk(), result.getErrorMessage());
             expectEquals (f.manager.getCurrentPresetName(), PresetManager::sanitiseName ("Ambient: Wash?"));
-            expect (f.directory.getChildFile (PresetManager::sanitiseName ("Ambient: Wash?") + ".coilroom").existsAsFile());
+            expect (f.directory.getChildFile (PresetManager::sanitiseName ("Ambient: Wash?") + ".coilpreset").existsAsFile());
             expectWithinAbsoluteError (f.host.get ("reverb_decay"), 6.0f, 1.0e-4f);
             expect (f.manager.importPresetText ("  ", xml).failed(), "empty name");
         }
@@ -255,7 +255,7 @@ public:
             expect (exported.getParentDirectory().createDirectory().wasOk());
             expect (f.manager.exportCurrent (exported).wasOk());
 
-            const auto file = exported.withFileExtension (".coilroom");
+            const auto file = exported.withFileExtension (".coilpreset");
             expect (file.existsAsFile());
             const auto report = PresetValidator::checkFile (file, f.host.state, f.chain);
             expect (report.issues.empty(), report.toText());

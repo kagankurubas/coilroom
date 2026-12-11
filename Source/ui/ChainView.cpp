@@ -1,4 +1,5 @@
 #include "ui/ChainView.h"
+#include "Utf8.h"
 
 #include "ui/CoilroomLookAndFeel.h"
 #include "ui/Theme.h"
@@ -10,7 +11,7 @@ BlockTile::BlockTile (int index, const EffectBlock& blockToShow,
       name (blockToShow.getName()),
       powerAttachment (state, enabledParameterId, powerButton)
 {
-    powerButton.setTooltip ("Ac / kapat");
+    powerButton.setTooltip (utf8 ("Aç / kapat"));
     powerButton.setWantsKeyboardFocus (false);
     addAndMakeVisible (powerButton);
 
@@ -43,7 +44,7 @@ BlockTile::BlockTile (int index, const EffectBlock& blockToShow,
     powerButton.getToggleStateValue().addListener (this);
     valueChanged (powerButton.getToggleStateValue());
 
-    setTooltip ("Ayarlari icin tiklayin, siralamak icin surukleyin");
+    setTooltip (utf8 ("Ayarları için tıklayın, sıralamak için sürükleyin"));
     setMouseCursor (juce::MouseCursor::DraggingHandCursor);
 
     timerCallback();

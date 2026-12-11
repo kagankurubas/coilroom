@@ -1,4 +1,5 @@
 #include "blocks/CabBlock.h"
+#include "Utf8.h"
 
 #include "cab/BuiltInCab.h"
 
@@ -83,7 +84,7 @@ float CabBlock::read (const std::atomic<float>* source, float fallback) const no
 juce::String CabBlock::loadImpulseResponseFile (const juce::File& file)
 {
     if (! file.existsAsFile())
-        return "Dosya bulunamadi: " + file.getFullPathName();
+        return utf8 ("Dosya bulunamadı: ") + file.getFullPathName();
 
     juce::AudioFormatManager formats;
     formats.registerBasicFormats();
@@ -91,13 +92,13 @@ juce::String CabBlock::loadImpulseResponseFile (const juce::File& file)
     const std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
 
     if (reader == nullptr)
-        return "Dosya okunamadi (desteklenen: WAV, AIFF, FLAC)";
+        return utf8 ("Dosya okunamadı (desteklenen: WAV, AIFF, FLAC)");
 
     if (reader->lengthInSamples <= 0 || reader->sampleRate <= 0.0)
-        return "Dosya bos";
+        return utf8 ("Dosya boş");
 
     if ((double) reader->lengthInSamples > maxIrSeconds * reader->sampleRate)
-        return "IR cok uzun (en fazla " + juce::String (maxIrSeconds, 0) + " sn). "
+        return utf8 ("IR çok uzun (en fazla ") + juce::String (maxIrSeconds, 0) + " sn). "
                "Bu bir cab IR'i degil, muhtemelen reverb IR'i.";
 
     // Cab IR'lari mono'dur; stereo dosyada sol kanali kullan.
@@ -215,7 +216,7 @@ void CabBlock::loadState (const juce::ValueTree& blockState)
 
         {
             const std::lock_guard<std::mutex> lock (infoMutex);
-            irName = builtInName() + " (bulunamadi: " + file.getFileName() + ")";
+            irName = builtInName() + utf8 (" (bulunamadı: ") + file.getFileName() + ")";
         }
 
         ++irVersion; // UI yeni ismi gostersin

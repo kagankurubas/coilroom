@@ -164,12 +164,12 @@ public:
             const auto versionBefore = cab.getImpulseResponseVersion();
             cab.loadState (state);
 
-            expect (cab.getImpulseResponseName().contains ("bulunamadi"));
+            expect (cab.getImpulseResponseName().contains ("bulunamad"));
             expect (cab.getImpulseResponseFile() == juce::File());
             expectGreaterThan (cab.getImpulseResponseVersion(), versionBefore);
 
             cab.loadState (juce::ValueTree()); // eski proje: kayit yok
-            expect (! cab.getImpulseResponseName().contains ("bulunamadi"));
+            expect (! cab.getImpulseResponseName().contains ("bulunamad"));
         }
     }
 };

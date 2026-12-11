@@ -21,4 +21,4 @@ turn red? Does it happen with every preset?
 - Sample rate and buffer size:
 - Windows version:
 
-**Preset** (optional): attach the `.coilroom` (preset menu **...** > **Disa aktar**).
+**Preset** (optional): attach the `.coilpreset` (preset menu **...** > **Dışa aktar**).

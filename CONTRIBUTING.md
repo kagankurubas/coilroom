@@ -62,7 +62,12 @@ them is very welcome.
    `TestHelpers::makeDefaultBlocks()`. Old projects and presets load with it switched off
    (`StateMigration`).
 6. Add the `.cpp` files to `COILROOM_CORE_SOURCES` in `CMakeLists.txt`, and a `Tests/MyBlockTests.cpp`.
-7. Regenerate the docs and add a factory preset that shows the block off (optional).
+7. Give the pedal its look in `Source/ui/Theme.cpp`, keyed by the block id. Without these the pedal
+   shows up grey, with no icon and no mini knobs:
+   - `blockStyle`: body colour, plus the plate colour of its parameter panel;
+   - `pedalKnobSuffixes`: the two parameters (suffixes) that get mini knobs on the pedal;
+   - `drawBlockIcon`: the icon on the pedal.
+8. Regenerate the docs and add a factory preset that shows the block off (optional).
 
 ### Adding an amp model, drive type, mod type or reverb type
 

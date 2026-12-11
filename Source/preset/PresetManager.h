@@ -11,7 +11,7 @@
 
 // Preset'ler: kodda tanimli factory preset'ler (salt okunur) + kullanicinin
 // kaydettikleri. Kullanici preset'i, kullanici klasorunde (varsayilan:
-// %APPDATA%\Coilroom\Presets) her biri ayri bir .coilroom (XML) dosyasidir;
+// %APPDATA%\Coilroom\Presets) her biri ayri bir .coilpreset (XML) dosyasidir;
 // preset adi dosya adidir.
 //
 // Preset = zincirdeki tum bloklarin ayarlari, enable'lari, zincir sirasi ve blok
@@ -42,7 +42,7 @@ public:
     static juce::File getDefaultUserDirectory();
 
     // Isim degisikligi: legacyDirectory'deki .mfxpreset dosyalarini directory'ye
-    // .coilroom olarak kopyalar. Sadece directory henuz yoksa calisir (bir kez);
+    // .coilpreset olarak kopyalar. Sadece directory henuz yoksa calisir (bir kez);
     // eski klasore dokunmaz. Kopyalanan dosya sayisini dondurur.
     static int migrateLegacyUserDirectory (const juce::File& legacyDirectory, const juce::File& directory);
     static inline const juce::String fileExtension = PresetFormat::fileExtension;
@@ -68,7 +68,7 @@ public:
     bool userPresetExists (const juce::String& name) const;
     juce::Result deleteUserPreset (const Preset&);
 
-    // Disaridan bir .coilroom (ya da eski .mfxpreset): kullanici klasorune (dosya adiyla) kopyalar ve
+    // Disaridan bir .coilpreset (ya da eski .mfxpreset): kullanici klasorune (dosya adiyla) kopyalar ve
     // yukler. Ayni adda preset varsa uzerine yazar (onayi GUI sorar; hedefi
     // importDestinationFor verir). Dosyayi once PresetValidator ile kontrol edin.
     juce::Result importPreset (const juce::File& source);

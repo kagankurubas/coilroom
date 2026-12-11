@@ -15,7 +15,7 @@ English meaning is in brackets):
    (`My request: ...`) with the sound you want: name songs, players or genres, and mention your
    guitar and pickups if you like.
 3. Copy the assistant's whole answer (prose around the XML is fine).
-4. In Coilroom: **AI ile ton** > **Panodan ice aktar** [import from clipboard] (also in the
+4. In Coilroom: **AI ile ton** > **Panodan içe aktar** [import from clipboard] (also in the
    **...** menu next to the preset list), and give the preset a
    name. It is checked, saved to your preset list and loaded.
    - If Coilroom lists problems, press **Kopyala** [copy] and paste them back into the chat with
@@ -24,7 +24,7 @@ English meaning is in brackets):
    [presets/README.md](../presets/README.md).
 
 Without the plug-in at hand, copy everything from "Prompt" below to the end of this file
-instead. Save the answer as `<Preset name>.coilroom` and use **...** > **Dosyadan ice aktar**
+instead. Save the answer as `<Preset name>.coilpreset` and use **...** > **Dosyadan içe aktar**
 [import from file] later.
 
 Prefer to write presets by hand? The same rules and the parameter reference below are all you

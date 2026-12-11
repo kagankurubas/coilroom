@@ -1,4 +1,5 @@
 #include "ui/TunerView.h"
+#include "Utf8.h"
 
 #include "ui/Theme.h"
 
@@ -17,7 +18,7 @@ TunerView::TunerView (MultiFxProcessor& p)
     : processor (p)
 {
     muteButton.setToggleState (processor.isTunerMuted(), juce::dontSendNotification);
-    muteButton.setTooltip ("Akort ederken cikisi kis (pedal tuner gibi)");
+    muteButton.setTooltip (utf8 ("Akort ederken çıkışı kıs (pedal tuner gibi)"));
     muteButton.onClick = [this] { processor.setTunerMute (muteButton.getToggleState()); };
     addAndMakeVisible (muteButton);
 
@@ -157,14 +158,14 @@ void TunerView::paint (juce::Graphics& g)
 
     juce::String info;
     if (! hasReading)
-        info = "Bir tel calin (A4 = 440 Hz)";
+        info = utf8 ("Bir tel çalın (A4 = 440 Hz)");
     else
     {
         Tuning::Note note;
         note.midi = displayedMidi;
         info << (displayedCents >= 0.0 ? "+" : "") << juce::String (displayedCents, 1) << " cent   "
              << juce::String (displayedHz, 2) << " Hz (hedef " << juce::String (note.getTargetHz(), 2) << " Hz)   "
-             << (tuned ? "Akortta" : displayedCents > 0.0 ? "Tiz: teli gevsetin" : "Pes: teli sikin");
+             << (tuned ? "Akortta" : displayedCents > 0.0 ? utf8 ("Tiz: teli gevşetin") : utf8 ("Pes: teli sıkın"));
     }
     g.drawText (info, infoArea, juce::Justification::centred);
 }

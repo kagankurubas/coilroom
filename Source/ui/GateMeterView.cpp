@@ -1,4 +1,5 @@
 #include "ui/GateMeterView.h"
+#include "Utf8.h"
 
 GateMeterView::GateMeterView (GateBlock& gateToUse)
     : gate (gateToUse)
@@ -34,7 +35,7 @@ void GateMeterView::paint (juce::Graphics& g)
 
     g.setColour (juce::Colours::white);
     g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
-    g.drawText (open ? "ACIK" : "KAPALI", status.withTrimmedLeft (4.0f), juce::Justification::centredLeft);
+    g.drawText (open ? utf8 ("AÇIK") : juce::String ("KAPALI"), status.withTrimmedLeft (4.0f), juce::Justification::centredLeft);
 
     area.removeFromTop (8.0f);
 
@@ -71,6 +72,6 @@ void GateMeterView::paint (juce::Graphics& g)
     }
 
     area.removeFromTop (18.0f);
-    g.drawFittedText ("Esigi, calmazken cubugun hemen ustune ayarlayin.",
+    g.drawFittedText (utf8 ("Eşiği, çalmazken çubuğun hemen üstüne ayarlayın."),
                       area.toNearestInt(), juce::Justification::topLeft, 2);
 }

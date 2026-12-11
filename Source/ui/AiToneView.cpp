@@ -1,4 +1,5 @@
 #include "ui/AiToneView.h"
+#include "Utf8.h"
 
 namespace
 {
@@ -19,13 +20,13 @@ AiToneView::AiToneView (Actions actionsToUse)
     : actions (std::move (actionsToUse))
 {
     setUpText (title, "AI ile ton", 20.0f, true);
-    setUpText (intro, "Istediginiz sesi kendi cumlelerinizle tarif edin, Claude ya da ChatGPT gibi bir "
-                      "yapay zeka preset'i yazsin. Coilroom kontrol edip yukler.", 14.0f);
-    setUpText (step1, "1.  Prompt'u kopyalayin:", 15.0f, true);
-    setUpText (step2, "2.  Bir yapay zeka sohbetine yapistirin. En sondaki \"My request:\" satirina "
-                      "istediginiz sesi yazin (or. \"Comfortably Numb solo tonu\", \"sicak bir blues sesi\").",
+    setUpText (intro, utf8 ("İstediğiniz sesi kendi cümlelerinizle tarif edin, Claude ya da ChatGPT gibi bir "
+                      "yapay zekâ preset'i yazsın. Coilroom kontrol edip yükler."), 14.0f);
+    setUpText (step1, utf8 ("1.  Prompt'u kopyalayın:"), 15.0f, true);
+    setUpText (step2, utf8 ("2.  Bir yapay zekâ sohbetine yapıştırın. En sondaki \"My request:\" satırına "
+                      "istediğiniz sesi yazın (ör. \"Comfortably Numb solo tonu\", \"sıcak bir blues sesi\")."),
                14.0f);
-    setUpText (step3, "3.  Cevabin tamamini kopyalayin ve:", 15.0f, true);
+    setUpText (step3, utf8 ("3.  Cevabın tamamını kopyalayın ve:"), 15.0f, true);
 
     for (auto* link : { &claudeLink, &chatGptLink })
     {
@@ -65,7 +66,7 @@ void AiToneView::copyPrompt()
     if (actions.promptText)
         juce::SystemClipboard::copyTextToClipboard (actions.promptText());
 
-    copyButton.setButtonText ("Kopyalandi");
+    copyButton.setButtonText (utf8 ("Kopyalandı"));
     copyButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff4caf50).darker (0.3f));
 }
 

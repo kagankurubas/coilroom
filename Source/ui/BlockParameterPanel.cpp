@@ -1,4 +1,5 @@
 #include "ui/BlockParameterPanel.h"
+#include "Utf8.h"
 
 #include "ui/CoilroomLookAndFeel.h"
 #include "ui/Theme.h"
@@ -94,7 +95,8 @@ BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int block
     const auto style = Theme::blockStyle (block.getId());
 
     if (extraComponent != nullptr)
-        boxes.push_back ({ extraLabel.toUpperCase(), std::move (extraComponent), extraWidth, 0, {} });
+        boxes.push_back ({ extraLabel,  // BlockExtras buyuk harfle verir (Turkce I/İ dogru kalsin)
+                           std::move (extraComponent), extraWidth, 0, {} });
 
     const auto prefix    = block.getId() + "_";
     const auto enabledId = EffectChain::enabledParameterId (block).getParamID();
@@ -314,7 +316,7 @@ void BlockParameterPanel::paint (juce::Graphics& g)
     {
         g.setColour (style.plateInk.withAlpha (0.6f));
         g.setFont (Theme::serif (15.0f, false));
-        g.drawText ("Bu blok icin henuz ayar yok", plate, juce::Justification::centred);
+        g.drawText (utf8 ("Bu blok için henüz ayar yok"), plate, juce::Justification::centred);
     }
 }
 

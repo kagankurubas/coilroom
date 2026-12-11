@@ -1,7 +1,7 @@
 // Documentation and repository content that must stay in step with the code:
 // - docs/PRESET_PROMPT.md: the generated parameter reference is current and the
 //   example preset in it is valid.
-// - presets/*.coilroom (community presets): every file passes the validator
+// - presets/*.coilpreset (community presets): every file passes the validator
 //   with no issues and loads.
 //
 // After changing parameters, refresh the reference:
@@ -89,7 +89,7 @@ public:
             expect (report.issues.empty(), report.toText());
         }
 
-        beginTest ("Every community preset (presets/*.coilroom) is valid and loads");
+        beginTest ("Every community preset (presets/*.coilpreset) is valid and loads");
         {
             const auto folder = repositoryFile ("presets");
             const auto files = folder.findChildFiles (juce::File::findFiles, true, "*" + PresetManager::fileExtension);

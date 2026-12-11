@@ -19,7 +19,8 @@ window. No subscription, no ads, no account. Free forever.
 - **Chorus** and **Rotary** (the swirling organ-speaker sound).
 - **Delay** that can follow your song's tempo, with a **TAP** button.
 - **Reverb:** Room, Hall and Vintage.
-- **Tuner**, and a limiter that protects your ears from sudden loud noises.
+- **Tuner**, and a limiter that softens sudden peaks so they do not crackle. (It is not a volume
+  limit: keep your headphones at a sensible level.)
 - **Presets:** ready-made sounds, your own sounds, and sounds you describe to an AI in plain
   words.
 
@@ -29,7 +30,9 @@ Put the effects in any order by dragging them, and switch each one on or off wit
 
 - A Windows 10 or 11 computer (64-bit).
 - An **audio interface** (a small box that your guitar plugs into, connected by USB), ideally with
-  an ASIO driver. Most interfaces have one: look on the manufacturer's website.
+  an ASIO driver. Most interfaces have one: look on the manufacturer's website. No ASIO driver?
+  Choose **Windows Audio (Low Latency Mode)** or **Windows Audio (Exclusive Mode)** in the audio
+  settings instead; you may hear a little more delay.
 - Headphones or speakers connected to the interface.
 
 ## Install
@@ -54,7 +57,7 @@ An easy installer is on its way. Until then:
    - Turn on its inputs and outputs. Buffer size: **128** is a good start.
 3. Close the settings. If you see a bar saying the input is muted, switch **Mute audio input**
    off. (This protects you from feedback when using a microphone and speakers.)
-4. Top left, **Gitar girisi** (guitar input): choose the input your guitar is plugged into.
+4. Top left, **Gitar girişi** (guitar input): choose the input your guitar is plugged into.
 5. Top right, pick a sound from the preset list, for example **Crunch - Classic Rock**, and play.
    Bring the volume up slowly.
 
@@ -72,7 +75,7 @@ shortcuts for its most used settings.
   1. Click the gold **AI ile ton** (AI tone) button at the top. A short guide opens.
   2. Press **Prompt'u kopyala** (copy prompt), paste it into the AI chat (the guide has links to
      Claude and ChatGPT) and write the sound you want at the very end.
-  3. Copy the AI's whole answer, press **Panodan ice aktar** (import from clipboard) in the guide
+  3. Copy the AI's whole answer, press **Panodan içe aktar** (import from clipboard) in the guide
      and give the preset a name. Done.
 
   If Coilroom finds a mistake in the AI's preset, it tells you and offers a **Kopyala** (copy)
@@ -99,13 +102,13 @@ Good to know:
   sounds, put each part on its own track with its own Coilroom.
 - When you play back a recording, switch the track's **monitor** button off, or you will hear
   the live input instead of the recording.
-- Using a **stereo** track? Set **Gitar girisi** in Coilroom to the input your guitar is on.
+- Using a **stereo** track? Set **Gitar girişi** in Coilroom to the input your guitar is on.
 
 ## Something wrong?
 
 | Problem | Try this |
 |---|---|
-| No sound at all | Check the input meter (left edge) moves when you play. If not: is **Mute audio input** off, and is the right input chosen in **Gitar girisi**? If the meters move but you hear nothing: check the outputs in **Audio/MIDI Settings**. |
+| No sound at all | Check the input meter (left edge) moves when you play. If not: is **Mute audio input** off, and is the right input chosen in **Gitar girişi**? If the meters move but you hear nothing: check the outputs in **Audio/MIDI Settings**. |
 | I hear a clean guitar along with the effects | Your audio interface's **direct monitoring** is on. Turn it off (a knob or button on the interface, or in its control software). |
 | Crackles, clicks or dropouts | Does the output meter (right edge) glow red? Turn **OUTPUT** down. Otherwise raise the buffer size (128, then 256) and close other programs. |
 | There is a delay between playing and hearing | Lower the buffer size (64 or 128), and use the ASIO driver rather than "Windows Audio". |

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "Utf8.h"
 
 #include "PluginProcessor.h"
 #include "tuner/TunerAnalyser.h"
@@ -36,7 +37,7 @@ private:
     double displayedCents = 0.0, displayedHz = 0.0;
     double lastReadingTime = 0.0;
 
-    juce::ToggleButton muteButton { "Cikisi sustur (Mute)" };
+    juce::ToggleButton muteButton { utf8 ("Çıkışı sustur (Mute)") };
     juce::Rectangle<int> noteArea, meterArea, infoArea;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TunerView)

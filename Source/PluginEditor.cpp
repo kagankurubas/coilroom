@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "Utf8.h"
 #include "Parameters.h"
 
 MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
@@ -27,13 +28,13 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
     chainView.onBlockSelected = [this] (int blockIndex) { showBlockPanel (blockIndex); };
 
     tunerButton.setClickingTogglesState (true);
-    tunerButton.setTooltip ("Akort (blok panelinin yerinde acilir)");
+    tunerButton.setTooltip (utf8 ("Akort (blok panelinin yerinde açılır)"));
     tunerButton.setWantsKeyboardFocus (false);
     tunerButton.getProperties().set ("icon", (int) Theme::Icon::tuner);
     tunerButton.onClick = [this] { setTunerVisible (tunerButton.getToggleState()); };
     addAndMakeVisible (tunerButton);
 
-    aiToneButton.setTooltip ("Sesi bir yapay zekaya tarif edin, preset'i o yazsin");
+    aiToneButton.setTooltip (utf8 ("Sesi bir yapay zekâya tarif edin, preset'i o yazsın"));
     aiToneButton.getProperties().set ("accent", true);
     aiToneButton.getProperties().set ("icon", (int) Theme::Icon::aiTone);
     aiToneButton.setWantsKeyboardFocus (false);
@@ -44,8 +45,8 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
     if (p.getTotalNumInputChannels() > 1)
     {
         // Ogeler attachment'tan ONCE eklenmeli (ID'ler 1'den baslar).
-        inputChannelBox.addItemList ({ "Gitar girisi: Input 1", "Gitar girisi: Input 2" }, 1);
-        inputChannelBox.setTooltip ("Gitarin bagli oldugu ses karti girisi");
+        inputChannelBox.addItemList ({ utf8 ("Gitar girişi: Input 1"), utf8 ("Gitar girişi: Input 2") }, 1);
+        inputChannelBox.setTooltip (utf8 ("Gitarın bağlı olduğu ses kartı girişi"));
         inputChannelAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (
             p.getValueTreeState(), Params::ID::inputChannel.getParamID(), inputChannelBox);
 

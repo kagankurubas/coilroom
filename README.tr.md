@@ -19,7 +19,8 @@ pencerede. Abonelik yok, reklam yok, hesap açmak yok. Sonsuza kadar ücretsiz.
 - **Chorus** ve **Rotary** (orglardaki dönen hoparlörün dalgalanan sesi).
 - Şarkının temposunu takip edebilen, **TAP** düğmeli **Delay**.
 - **Reverb:** Room, Hall ve Vintage.
-- **Tuner** ve kulaklarınızı ani yüksek seslerden koruyan bir limiter.
+- **Tuner** ve ani tepe sesleri çıtırdamasın diye yumuşatan bir limiter. (Ses seviyesi sınırı
+  değildir: kulaklığınızın sesini makul tutun.)
 - **Preset'ler:** hazır sesler, kendi sesleriniz ve bir yapay zekâya kendi cümlelerinizle tarif
   ettiğiniz sesler.
 
@@ -29,7 +30,9 @@ Efektleri sürükleyerek istediğiniz sıraya koyun, her birini tek tıkla açı
 
 - Windows 10 ya da 11 yüklü (64-bit) bir bilgisayar.
 - Bir **ses kartı** (gitarınızı taktığınız, USB ile bağlanan küçük kutu); tercihen ASIO
-  sürücüsüyle. Çoğu ses kartında vardır, üreticinin sitesine bakın.
+  sürücüsüyle. Çoğu ses kartında vardır, üreticinin sitesine bakın. ASIO sürücüsü yoksa ses
+  ayarlarında **Windows Audio (Low Latency Mode)** ya da **Windows Audio (Exclusive Mode)**
+  seçin; gecikme biraz daha fazla olabilir.
 - Ses kartına bağlı kulaklık ya da hoparlör.
 
 ## Kurulum
@@ -54,7 +57,7 @@ Kolay bir kurulum dosyası yolda. O zamana kadar:
    - Girişlerini ve çıkışlarını açın. Buffer size için **128** iyi bir başlangıç.
 3. Ayarları kapatın. Girişin susturulduğunu söyleyen bir çubuk görürseniz **Mute audio input**'u
    kapatın. (Mikrofon ve hoparlör kullanırken feedback'e karşı koruma içindir.)
-4. Sol üstte **Gitar girisi**: gitarın takılı olduğu girişi seçin.
+4. Sol üstte **Gitar girişi**: gitarın takılı olduğu girişi seçin.
 5. Sağ üstteki listeden bir ses seçin, ör. **Crunch - Classic Rock**, ve çalın. Sesi yavaşça açın.
 
 Her efekt bir pedal. Pedala tıklayınca ayarları alttaki panelde açılır; sırasını değiştirmek için
@@ -72,7 +75,7 @@ sürükleyin. Onay kutusu ya da alttaki yuvarlak basma anahtarı efekti açıp k
   1. Üstteki altın renkli **AI ile ton** düğmesine tıklayın. Kısa bir rehber açılır.
   2. **Prompt'u kopyala**'ya basın, yapay zekâ sohbetine yapıştırın (rehberde Claude ve ChatGPT
      bağlantıları var) ve en sona istediğiniz sesi yazın.
-  3. Cevabın tamamını kopyalayın, rehberdeki **Panodan ice aktar**'a basın ve bir ad verin. Bu
+  3. Cevabın tamamını kopyalayın, rehberdeki **Panodan içe aktar**'a basın ve bir ad verin. Bu
      kadar.
 
   Coilroom yapay zekânın preset'inde bir hata bulursa size söyler ve bir **Kopyala** düğmesi
@@ -97,14 +100,14 @@ Bilmekte fayda var:
   bölümü kendi Coilroom'u olan ayrı bir track'e koyun.
 - Kaydı dinlerken track'in **monitor** düğmesini kapatın; yoksa kaydı değil canlı girişi
   duyarsınız.
-- **Stereo** track mi kullanıyorsunuz? Coilroom'daki **Gitar girisi**'ni gitarın bağlı olduğu
+- **Stereo** track mi kullanıyorsunuz? Coilroom'daki **Gitar girişi**'ni gitarın bağlı olduğu
   girişe ayarlayın.
 
 ## Bir sorun mu var?
 
 | Sorun | Şunu deneyin |
 |---|---|
-| Hiç ses yok | Çalarken soldaki giriş göstergesi hareket ediyor mu? Etmiyorsa: **Mute audio input** kapalı mı, **Gitar girisi**'nde doğru giriş seçili mi? Göstergeler hareket ediyor ama ses yoksa: **Audio/MIDI Settings**'teki çıkışlara bakın. |
+| Hiç ses yok | Çalarken soldaki giriş göstergesi hareket ediyor mu? Etmiyorsa: **Mute audio input** kapalı mı, **Gitar girişi**'nde doğru giriş seçili mi? Göstergeler hareket ediyor ama ses yoksa: **Audio/MIDI Settings**'teki çıkışlara bakın. |
 | Efektlerle birlikte temiz gitar da duyuyorum | Ses kartınızın **direct monitoring** özelliği açık. Kapatın (ses kartındaki bir düğme ya da knob, veya kontrol yazılımı). |
 | Çıtırtı, tık ya da kesilmeler | Sağdaki çıkış göstergesi kırmızı yanıyor mu? **OUTPUT**'u kısın. Çıkmıyorsa buffer size'ı yükseltin (128, sonra 256) ve diğer programları kapatın. |
 | Çalmakla duymak arasında gecikme var | Buffer size'ı düşürün (64 ya da 128) ve "Windows Audio" yerine ASIO sürücüsünü kullanın. |
