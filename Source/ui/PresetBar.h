@@ -4,10 +4,10 @@
 
 #include "preset/PresetManager.h"
 
-// Preset secici: < > (onceki/sonraki), liste (factory + kullanici), "*"
-// (kaydedilmemis degisiklik), Kaydet, Sil, "..." menusu.
+// Preset secici: onceki, liste (factory + kullanici), "*" (kaydedilmemis
+// degisiklik), sonraki, Kaydet, "..." menusu (Sil de orada).
 // Secmek yukler; Kaydet ad sorar (ayni ad varsa uzerine yazmayi onaylatir);
-// Sil sadece kullanici preset'inde acik, onay ister, dosyayi Geri Donusum
+// Sil (menude) sadece kullanici preset'inde acik, onay ister, dosyayi Geri Donusum
 // Kutusu'na tasir.
 //
 // "..." menusu (paylasim ve AI ile preset, bkz. docs/PRESET_PROMPT.md):
@@ -23,6 +23,8 @@ public:
     ~PresetBar() override;
 
     void resized() override;
+
+    static constexpr int preferredWidth = 404;
 
     // "AI ile ton" karti (ui/AiToneView) icin.
     static juce::String aiPromptText(); // docs/PRESET_PROMPT.md, "## Prompt"tan sonuna
@@ -59,10 +61,11 @@ private:
     std::vector<PresetManager::Preset> presets; // ComboBox item ID = index + 1
 
     juce::ComboBox presetBox;
-    juce::TextButton previousButton { "<" }, nextButton { ">" };
+    juce::TextButton previousButton { juce::CharPointer_UTF8 ("\xe2\x97\x82") };  // sol ucgen
+    juce::TextButton nextButton     { juce::CharPointer_UTF8 ("\xe2\x96\xb8") };  // sag ucgen
     juce::Label modifiedLabel;
-    juce::TextButton saveButton { "Kaydet" }, deleteButton { "Sil" };
-    juce::TextButton menuButton { "..." };
+    juce::TextButton saveButton { "Kaydet" };
+    juce::TextButton menuButton { juce::CharPointer_UTF8 ("\xe2\x8b\xaf") };     // yatay uc nokta
     std::unique_ptr<juce::FileChooser> chooser; // async: secim bitene kadar yasamali
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PresetBar)

@@ -2,8 +2,8 @@
 
 namespace
 {
-    const juce::Colour cardColour { 0xff2c3036 };
-    const juce::Colour accent { 0xff4fa3d1 };
+    const juce::Colour cardColour { 0xff1d1c1a };
+    const juce::Colour accent { 0xffe8b75a };
 
     void setUpText (juce::Label& label, const juce::String& text, float size, bool bold = false)
     {
@@ -45,7 +45,7 @@ AiToneView::AiToneView (Actions actionsToUse)
     };
     closeButton.onClick = [this] { if (actions.close) actions.close(); };
 
-    importButton.setColour (juce::TextButton::buttonColourId, accent.darker (0.3f));
+    importButton.getProperties().set ("accent", true);
 
     for (auto* c : std::initializer_list<juce::Component*> { &title, &intro, &step1, &copyButton, &step2,
                                                               &claudeLink, &chatGptLink, &step3, &importButton,

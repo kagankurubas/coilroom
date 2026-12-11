@@ -11,6 +11,10 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
       inputAttachment  (p.getValueTreeState(), Params::ID::inputGain.getParamID(),  inputKnob),
       outputAttachment (p.getValueTreeState(), Params::ID::outputGain.getParamID(), outputKnob)
 {
+    setLookAndFeel (&*lookAndFeel);
+    juce::LookAndFeel::setDefaultLookAndFeel (&*lookAndFeel); // dialoglar ve menuler
+    ++openEditors;
+
     setUpKnob (inputKnob,  inputLabel,  "INPUT");
     setUpKnob (outputKnob, outputLabel, "OUTPUT");
 
@@ -24,12 +28,14 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
 
     tunerButton.setClickingTogglesState (true);
     tunerButton.setTooltip ("Akort (blok panelinin yerinde acilir)");
-    tunerButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff4caf50));
+    tunerButton.setWantsKeyboardFocus (false);
+    tunerButton.getProperties().set ("icon", (int) Theme::Icon::tuner);
     tunerButton.onClick = [this] { setTunerVisible (tunerButton.getToggleState()); };
     addAndMakeVisible (tunerButton);
 
     aiToneButton.setTooltip ("Sesi bir yapay zekaya tarif edin, preset'i o yazsin");
-    aiToneButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff4fa3d1).darker (0.45f));
+    aiToneButton.getProperties().set ("accent", true);
+    aiToneButton.getProperties().set ("icon", (int) Theme::Icon::aiTone);
     aiToneButton.setWantsKeyboardFocus (false);
     aiToneButton.onClick = [this] { showAiTone(); };
     addAndMakeVisible (aiToneButton);
@@ -38,22 +44,30 @@ MultiFxEditor::MultiFxEditor (MultiFxProcessor& p)
     if (p.getTotalNumInputChannels() > 1)
     {
         // Ogeler attachment'tan ONCE eklenmeli (ID'ler 1'den baslar).
-        inputChannelBox.addItemList ({ "Input 1", "Input 2" }, 1);
+        inputChannelBox.addItemList ({ "Gitar girisi: Input 1", "Gitar girisi: Input 2" }, 1);
+        inputChannelBox.setTooltip ("Gitarin bagli oldugu ses karti girisi");
         inputChannelAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (
             p.getValueTreeState(), Params::ID::inputChannel.getParamID(), inputChannelBox);
 
-        inputChannelLabel.setText ("Gitar girisi:", juce::dontSendNotification);
-        inputChannelLabel.setJustificationType (juce::Justification::centredRight);
-
-        addAndMakeVisible (inputChannelLabel);
         addAndMakeVisible (inputChannelBox);
     }
 
-    setSize (1040, 470);
+    setSize (1040, 600);
 
     // Acilista Amp blogunu sec (yoksa ilk blogu).
     const auto ampIndex = p.getChain().getBlockIds().indexOf ("amp");
     chainView.setSelectedBlock (juce::jmax (0, ampIndex));
+}
+
+int MultiFxEditor::openEditors = 0; // sadece message thread
+
+MultiFxEditor::~MultiFxEditor()
+{
+    setLookAndFeel (nullptr);
+    // Son Coilroom penceresi kapaniyorsa varsayilan LookAndFeel geri alinir
+    // (paylasilan nesne birazdan yok edilecek).
+    if (--openEditors == 0)
+        juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
 }
 
 void MultiFxEditor::showAiTone()
@@ -118,59 +132,109 @@ void MultiFxEditor::showBlockPanel (int blockIndex)
 void MultiFxEditor::setUpKnob (juce::Slider& knob, juce::Label& label, const juce::String& name)
 {
     knob.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-    knob.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 80, 20);
+    knob.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 100, 22);
+    knob.getProperties().set ("valueFont", 14.5);
+    knob.setWantsKeyboardFocus (false);
+    CoilroomLookAndFeel::setUpRotary (knob);
 
     label.setText (name, juce::dontSendNotification);
     label.setJustificationType (juce::Justification::centred);
-    label.setFont (juce::FontOptions (14.0f, juce::Font::bold));
+    label.setFont (Theme::serif (15.5f).withExtraKerningFactor (0.08f));
+    label.setColour (juce::Label::textColourId, Theme::Colours::text);
 }
 
 void MultiFxEditor::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colour (0xff24272b));
+    g.fillAll (Theme::Colours::background);
 
-    g.setColour (juce::Colours::white);
-    g.setFont (juce::FontOptions (20.0f, juce::Font::bold));
-    // AI dugmesi ile preset bar arasindaki bosluga ortalanir (preset bar genis).
-    const auto titleArea = juce::Rectangle<int>::leftTopRightBottom (aiToneButton.getRight(), tunerButton.getY(),
-                                                                     presetBar.getX(), tunerButton.getBottom());
-    g.drawText ("MultiFX", titleArea, juce::Justification::centred);
+    // Pedal satiri: hafif greny doku ve pedallarin iki yanindaki ince cizgiler.
+    Theme::fillTexture (g, chainRow.toFloat(), Theme::Texture::grain, 0.18f);
+    for (auto x : chainSeparatorXs)
+    {
+        const auto top = (float) chainRow.getCentreY() - 75.0f;
+        juce::ColourGradient line (juce::Colour (0xff3a3631).withAlpha (0.0f), 0.0f, top,
+                                   juce::Colour (0xff3a3631).withAlpha (0.0f), 0.0f, top + 150.0f, false);
+        line.addColour (0.5, juce::Colour (0xff3a3631));
+        g.setGradientFill (line);
+        g.fillRect ((float) x, top, 1.0f, 150.0f);
+    }
 
-    g.setColour (juce::Colours::white.withAlpha (0.4f));
-    g.setFont (juce::FontOptions (12.0f));
-    g.drawText ("Siralamak icin surukleyin, ayarlari icin tiklayin",
-                chainView.getBounds().withY (chainView.getBottom() + 4).withHeight (18),
-                juce::Justification::centred);
+    // Ust menu: koyu zemin, altta golge.
+    const auto header = getLocalBounds().removeFromTop (headerHeight).toFloat();
+    g.setGradientFill (juce::ColourGradient::vertical (Theme::Colours::headerTop, header.getY(),
+                                                       Theme::Colours::background, header.getBottom()));
+    g.fillRect (header);
+    g.setGradientFill (juce::ColourGradient::vertical (juce::Colours::black.withAlpha (0.6f), header.getBottom(),
+                                                       juce::Colours::transparentBlack, header.getBottom() + 8.0f));
+    g.fillRect (header.withY (header.getBottom()).withHeight (8.0f));
+    g.setColour (Theme::Colours::divider);
+    g.fillRect (header.withY (header.getBottom() - 1.0f).withHeight (1.0f));
+
+    // Logo ve ad: AI dugmesi ile preset bar arasindaki bosluga ortali.
+    const auto titleFont = Theme::serif (32.0f);
+    const juce::String name ("Coilroom");
+    const auto nameWidth = juce::GlyphArrangement::getStringWidth (titleFont, name);
+    constexpr float logoSize = 34.0f, logoGap = 9.0f;
+
+    const auto space = juce::Rectangle<float>::leftTopRightBottom ((float) aiToneButton.getRight(), header.getY(),
+                                                                    (float) presetBar.getX(), header.getBottom());
+    auto group = space.withSizeKeepingCentre (logoSize + logoGap + nameWidth + 4.0f, header.getHeight());
+
+    Theme::drawLogo (g, group.removeFromLeft (logoSize).withSizeKeepingCentre (logoSize, logoSize));
+    group.removeFromLeft (logoGap);
+
+    g.setFont (titleFont);
+    g.setColour (juce::Colours::black);
+    g.drawText (name, group.translated (0.0f, 2.0f), juce::Justification::centredLeft, false);
+    g.setGradientFill (juce::ColourGradient::vertical (juce::Colour (0xfff6ead0), group.getCentreY() - 13.0f,
+                                                       juce::Colour (0xffc98a52), group.getCentreY() + 11.0f));
+    g.drawText (name, group, juce::Justification::centredLeft, false);
+}
+
+void MultiFxEditor::layOutLevelColumn (juce::Rectangle<int> column, juce::Label& label, juce::Slider& knob)
+{
+    // Ad, knob (88 px) ve altinda deger.
+    column = column.withSizeKeepingCentre (column.getWidth(), 22 + 4 + 88 + 22);
+    label.setBounds (column.removeFromTop (22));
+    column.removeFromTop (4);
+    knob.setBounds (column);
 }
 
 void MultiFxEditor::resized()
 {
-    auto area = getLocalBounds().reduced (16);
+    auto area = getLocalBounds();
 
-    // Baslik satiri; solunda giris secici.
-    auto header = area.removeFromTop (32);
-    auto inputSelector = header.removeFromLeft (220).withSizeKeepingCentre (220, 24);
-    inputChannelLabel.setBounds (inputSelector.removeFromLeft (100));
-    inputChannelBox.setBounds (inputSelector);
+    // Ust menu: giris secici, Tuner, AI ile ton | logo | preset'ler.
+    auto header = area.removeFromTop (headerHeight).reduced (14, 0);
+    const auto row = [&header] (int width) { auto r = header.removeFromLeft (width).withSizeKeepingCentre (width, 34); header.removeFromLeft (8); return r; };
 
-    // Sagda preset secici.
-    presetBar.setBounds (header.removeFromRight (476).withSizeKeepingCentre (476, 26));
+    if (inputChannelBox.isVisible())
+        inputChannelBox.setBounds (row (178));
+    tunerButton.setBounds (row (96));
+    aiToneButton.setBounds (row (128));
 
-    header.removeFromLeft (12);
-    tunerButton.setBounds (header.removeFromLeft (70).withSizeKeepingCentre (70, 26));
-    header.removeFromLeft (8);
-    aiToneButton.setBounds (header.removeFromLeft (90).withSizeKeepingCentre (90, 26));
+    presetBar.setBounds (header.removeFromRight (PresetBar::preferredWidth).withSizeKeepingCentre (PresetBar::preferredWidth, 34));
 
-    constexpr int meterWidth  = 18;
-    constexpr int knobColumn  = 110;
+    // Pedal satiri: gosterge | INPUT | pedallar | OUTPUT | gosterge.
+    chainRow = area.removeFromTop (206);
+    auto chain = chainRow.reduced (14, 0);
+    constexpr int meterWidth = 40, meterHeight = 160, levelColumn = 100, gap = 8;
 
-    inputMeter.setBounds  (area.removeFromLeft  (meterWidth));
-    outputMeter.setBounds (area.removeFromRight (meterWidth));
-    area.reduce (8, 0);
+    inputMeter.setBounds  (chain.removeFromLeft  (meterWidth).withSizeKeepingCentre (meterWidth, meterHeight));
+    chain.removeFromLeft (gap - 3);
+    layOutLevelColumn (chain.removeFromLeft (levelColumn), inputLabel, inputKnob);
 
-    // Alt kisim: secili blogun parametre paneli.
-    blockPanelArea = area.removeFromBottom (190);
-    area.removeFromBottom (12);
+    outputMeter.setBounds (chain.removeFromRight (meterWidth).withSizeKeepingCentre (meterWidth, meterHeight));
+    chain.removeFromRight (gap - 3);
+    layOutLevelColumn (chain.removeFromRight (levelColumn), outputLabel, outputKnob);
+
+    chain.removeFromLeft (gap);
+    chain.removeFromRight (gap);
+    chainSeparatorXs = { chain.getX(), chain.getRight() - 1 };
+    chainView.setBounds (chain);
+
+    // Alt kisim: secili blogun paneli (Tuner da burada acilir).
+    blockPanelArea = area.withTrimmedLeft (10).withTrimmedRight (10).withTrimmedBottom (10);
 
     if (blockPanel != nullptr)
         blockPanel->setBounds (blockPanelArea);
@@ -178,18 +242,4 @@ void MultiFxEditor::resized()
         tunerView->setBounds (blockPanelArea);
     if (aiToneView != nullptr)
         aiToneView->setBounds (getLocalBounds());
-
-    // Ust kisim: input knob | zincir | output knob
-    auto layoutKnob = [] (juce::Rectangle<int> column, juce::Label& label, juce::Slider& knob)
-    {
-        column = column.withSizeKeepingCentre (column.getWidth(), juce::jmin (column.getHeight(), 150));
-        label.setBounds (column.removeFromTop (24));
-        knob.setBounds (column.reduced (4));
-    };
-
-    layoutKnob (area.removeFromLeft  (knobColumn), inputLabel,  inputKnob);
-    layoutKnob (area.removeFromRight (knobColumn), outputLabel, outputKnob);
-
-    chainView.setBounds (area.reduced (16, 0).withSizeKeepingCentre (area.getWidth() - 32, 110)
-                             .translated (0, -10));
 }

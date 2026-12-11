@@ -24,6 +24,7 @@ public:
     static constexpr double inTuneCents = 3.0;
 
 private:
+    juce::Rectangle<int> displayBounds() const; // kasanin icindeki koyu ekran
     void timerCallback() override;
 
     MultiFxProcessor& processor;

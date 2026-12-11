@@ -6,29 +6,41 @@
 #include "ui/AiToneView.h"
 #include "ui/BlockParameterPanel.h"
 #include "ui/ChainView.h"
+#include "ui/CoilroomLookAndFeel.h"
 #include "ui/BlockExtras.h"
 #include "ui/LevelMeter.h"
 #include "ui/PresetBar.h"
 #include "ui/TunerView.h"
 
-// DragAndDropContainer: ChainView'daki blok kutucuklarinin suruklenebilmesi icin.
+// Coilroom'un penceresi (1040x600, tasarim "I2"): koyu ust menu (giris secici,
+// Tuner, AI ile ton, logo, preset'ler), gosterge + knob | pedallar | knob +
+// gosterge, altta secili blogun paneli.
+//
+// DragAndDropContainer: ChainView'daki pedallarin suruklenebilmesi icin.
 class MultiFxEditor final : public juce::AudioProcessorEditor,
                             public juce::DragAndDropContainer
 {
 public:
     explicit MultiFxEditor (MultiFxProcessor&);
-    ~MultiFxEditor() override = default;
+    ~MultiFxEditor() override;
 
     void paint (juce::Graphics&) override;
     void resized() override;
 
 private:
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
+    static constexpr int headerHeight = 58;
 
     static void setUpKnob (juce::Slider&, juce::Label&, const juce::String& name);
+    void layOutLevelColumn (juce::Rectangle<int> column, juce::Label&, juce::Slider&);
     void showBlockPanel (int blockIndex);
     void setTunerVisible (bool shouldShow); // tuner, blok panelinin yerinde
     void showAiTone();                      // "AI ile ton" karti, editorun ustunde
+
+    // Ilk uye: tum alt bilesenler bunu kullanir, en son yok edilmeli. Editorler
+    // arasinda paylasilir; varsayilan LookAndFeel de (dialoglar, menuler) budur.
+    juce::SharedResourcePointer<CoilroomLookAndFeel> lookAndFeel;
+    static int openEditors; // varsayilan LookAndFeel'i son pencere geri alir
 
     MultiFxProcessor& processorRef;
 
@@ -44,9 +56,11 @@ private:
     juce::TextButton aiToneButton { "AI ile ton" };
     std::unique_ptr<AiToneView> aiToneView;          // acikken tum editoru kaplar
     juce::Rectangle<int> blockPanelArea;
+    juce::Rectangle<int> chainRow;               // gostergeler + pedallar
+    std::array<int, 2> chainSeparatorXs {};      // pedallarin iki yanindaki ince cizgiler
+    juce::TooltipWindow tooltipWindow { this, 700 };
 
     // Gitarin hangi giriste oldugu (sadece giris stereo iken gorunur).
-    juce::Label inputChannelLabel;
     juce::ComboBox inputChannelBox;
 
     // Attachment'lar slider'lardan SONRA tanimli olmali: uyeler ters sirada

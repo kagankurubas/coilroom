@@ -24,16 +24,19 @@ PresetBar::PresetBar (PresetManager& managerToUse)
     presetBox.setTextWhenNothingSelected ("Preset sec...");
     presetBox.onChange = [this] { loadSelected(); };
     saveButton.onClick = [this] { askNameAndSave(); };
-    deleteButton.onClick = [this] { askAndDelete(); };
     previousButton.onClick = [this] { step (-1); };
     nextButton.onClick = [this] { step (+1); };
     previousButton.setTooltip ("Onceki preset");
     nextButton.setTooltip ("Sonraki preset");
     menuButton.onClick = [this] { showMenu(); };
-    menuButton.setTooltip ("AI ile ton, ice/disa aktar, preset klasoru");
+    menuButton.setTooltip ("AI ile ton, ice/disa aktar, sil, preset klasoru");
+
+    for (auto* button : { &previousButton, &nextButton, &saveButton, &menuButton })
+        button->setWantsKeyboardFocus (false);
 
     modifiedLabel.setJustificationType (juce::Justification::centred);
-    modifiedLabel.setColour (juce::Label::textColourId, juce::Colours::orange);
+    modifiedLabel.setBorderSize ({}); // dar alanda "*" yerine ".." cikmasin
+    modifiedLabel.setColour (juce::Label::textColourId, juce::Colour (0xffe8b75a));
     modifiedLabel.setFont (juce::FontOptions (18.0f, juce::Font::bold));
     modifiedLabel.setTooltip ("Preset degistirildi, kaydedilmedi");
 
@@ -42,7 +45,6 @@ PresetBar::PresetBar (PresetManager& managerToUse)
     addAndMakeVisible (modifiedLabel);
     addAndMakeVisible (presetBox);
     addAndMakeVisible (saveButton);
-    addAndMakeVisible (deleteButton);
     addAndMakeVisible (menuButton);
 
     manager.addChangeListener (this);
@@ -71,18 +73,17 @@ void PresetBar::step (int direction)
 
 void PresetBar::resized()
 {
+    // Tasarim: onceki | liste * | sonraki | Kaydet | ...
     auto area = getLocalBounds();
-    previousButton.setBounds (area.removeFromLeft (26));
-    area.removeFromLeft (2);
-    nextButton.setBounds (area.removeFromLeft (26));
-    area.removeFromLeft (6);
-    menuButton.setBounds (area.removeFromRight (30));
-    area.removeFromRight (4);
-    deleteButton.setBounds (area.removeFromRight (50));
-    area.removeFromRight (6);
-    saveButton.setBounds (area.removeFromRight (70));
-    area.removeFromRight (4);
-    modifiedLabel.setBounds (area.removeFromRight (14));
+    previousButton.setBounds (area.removeFromLeft (40));
+    area.removeFromLeft (8);
+    menuButton.setBounds (area.removeFromRight (40));
+    area.removeFromRight (8);
+    saveButton.setBounds (area.removeFromRight (80));
+    area.removeFromRight (8);
+    nextButton.setBounds (area.removeFromRight (40));
+    area.removeFromRight (2);
+    modifiedLabel.setBounds (area.removeFromRight (16));
     area.removeFromRight (2);
     presetBox.setBounds (area);
 }
@@ -127,8 +128,6 @@ void PresetBar::refresh()
     if (selectedId == 0 && current.isNotEmpty())
         presetBox.setText (current, juce::dontSendNotification);
 
-    const auto* selected = currentPreset();
-    deleteButton.setEnabled (selected != nullptr && ! selected->isFactory);
     timerCallback(); // "*" hemen guncellensin
 }
 
@@ -231,6 +230,8 @@ void PresetBar::showMenu()
     menu.addItem ("Panodan ice aktar (AI cevabi)", [this] { importFromClipboard(); });
     menu.addItem ("Disa aktar...", [this] { exportToFile(); });
     menu.addSeparator();
+    const auto* selected = currentPreset();
+    menu.addItem ("Preset'i sil...", selected != nullptr && ! selected->isFactory, false, [this] { askAndDelete(); });
     menu.addItem ("Preset klasorunu ac", [this] { openPresetFolder(); });
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (menuButton));

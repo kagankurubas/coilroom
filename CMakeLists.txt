@@ -75,6 +75,8 @@ target_sources(MultiFX
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/ui/BlockParameterPanel.cpp
+        Source/ui/CoilroomLookAndFeel.cpp
+        Source/ui/Theme.cpp
         Source/ui/ChainView.cpp
         Source/ui/BlockExtras.cpp
         Source/ui/GateMeterView.cpp

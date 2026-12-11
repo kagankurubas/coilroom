@@ -66,6 +66,6 @@ void EqCurveView::paint (juce::Graphics& g)
         else        curve.lineTo (point);
     }
 
-    g.setColour (juce::Colour (0xff3498db));
+    g.setColour (juce::Colour (0xffe8b75a));
     g.strokePath (curve, juce::PathStrokeType (2.0f));
 }

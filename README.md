@@ -36,7 +36,7 @@ Put the effects in any order by dragging them, and switch each one on or off wit
 
 An easy installer is on its way. Until then:
 
-1. Open the [download page](https://github.com/kagankurubas/multi-effect-processor/actions) (you
+1. Open the [download page](https://github.com/kagankurubas/coilroom/actions) (you
    need a free GitHub account), click the newest run with a green tick, and download the
    **MultiFX** file under *Artifacts*.
 2. Unzip it. You get two things:
@@ -58,7 +58,9 @@ An easy installer is on its way. Until then:
 5. Top right, pick a sound from the preset list, for example **Crunch - Classic Rock**, and play.
    Bring the volume up slowly.
 
-Click any effect in the chain to see its knobs. Drag effects to change their order.
+Each effect is a pedal. Click a pedal to open its panel below; drag it to change the order. The
+tick box or the round footswitch turns it on and off, and the two small knobs on the pedal are
+shortcuts for its most used settings.
 
 ## Sounds and presets
 
@@ -67,7 +69,7 @@ Click any effect in the chain to see its knobs. Drag effects to change their ord
   **\*** next to the name means you changed something and have not saved yet.
 - **Ask an AI:** describe a sound in your own words ("warm bluesy lead like the 70s", "the intro of
   my favourite song") and an AI assistant such as Claude or ChatGPT writes the preset for you:
-  1. Click the blue **AI ile ton** (AI tone) button at the top. A short guide opens.
+  1. Click the gold **AI ile ton** (AI tone) button at the top. A short guide opens.
   2. Press **Prompt'u kopyala** (copy prompt), paste it into the AI chat (the guide has links to
      Claude and ChatGPT) and write the sound you want at the very end.
   3. Copy the AI's whole answer, press **Panodan ice aktar** (import from clipboard) in the guide
@@ -105,12 +107,12 @@ Good to know:
 |---|---|
 | No sound at all | Check the input meter (left edge) moves when you play. If not: is **Mute audio input** off, and is the right input chosen in **Gitar girisi**? If the meters move but you hear nothing: check the outputs in **Audio/MIDI Settings**. |
 | I hear a clean guitar along with the effects | Your audio interface's **direct monitoring** is on. Turn it off (a knob or button on the interface, or in its control software). |
-| Crackles, clicks or dropouts | Is the output meter (right edge) turning red? Turn **OUTPUT** down. Otherwise raise the buffer size (128, then 256) and close other programs. |
+| Crackles, clicks or dropouts | Does the output meter (right edge) glow red? Turn **OUTPUT** down. Otherwise raise the buffer size (128, then 256) and close other programs. |
 | There is a delay between playing and hearing | Lower the buffer size (64 or 128), and use the ASIO driver rather than "Windows Audio". |
 | My recording sounds clean in Cubase/Reaper | MultiFX must be on the track as an insert; see the recording section above. |
 | Windows says the app is unrecognised | MultiFX is not code-signed yet: **More info** > **Run anyway**. |
 
-Still stuck? [Open an issue](https://github.com/kagankurubas/multi-effect-processor/issues) and
+Still stuck? [Open an issue](https://github.com/kagankurubas/coilroom/issues) and
 tell us your interface, buffer size and what you see. Questions are welcome too.
 
 ## About this project

@@ -5,41 +5,71 @@
 
 #include "PluginProcessor.h"
 
-// Zincirdeki tek bir blogun kutucugu: isim + on/off dugmesi. Govdesinden
-// suruklenerek zincirde yeri degistirilir.
+// Zincirdeki tek bir blok: metal bir pedal. Ustte acik/kapali kutucugu ve
+// isim, iki kucuk knob (blogun en cok kullanilan iki ayari, bkz.
+// Theme::pedalKnobSuffixes), blok ikonu ve basma anahtari (blogu acar/kapatir).
+// Govdesine tiklamak blogun panelini acar; govdesinden suruklemek zincirdeki
+// yerini degistirir.
 class BlockTile final : public juce::Component,
-                        private juce::Value::Listener
+                        public juce::SettableTooltipClient,
+                        private juce::Value::Listener,
+                        private juce::Timer
 {
 public:
-    BlockTile (int blockIndex, const juce::String& name,
-               juce::AudioProcessorValueTreeState& state, const juce::String& enabledParameterId);
+    BlockTile (int blockIndex, const EffectBlock&, juce::AudioProcessorValueTreeState&,
+               const juce::String& enabledParameterId);
     ~BlockTile() override;
+
+    // Pedal govdesinin cevresinde golge ve secim isigi icin birakilan pay.
+    static constexpr int margin = 8;
+    static constexpr int pedalWidth = 72, pedalHeight = 134;
 
     int getBlockIndex() const noexcept { return blockIndex; }
 
     void setSelected (bool shouldBeSelected);
-    std::function<void()> onClick; // surukleme olmadan tiklaninca
+    std::function<void()> onClick; // surukleme olmadan govdeye tiklaninca
 
     void paint (juce::Graphics&) override;
     void resized() override;
+    void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
 
 private:
-    void valueChanged (juce::Value&) override { repaint(); }
+    // Pedalin kucuk kare onay kutusu.
+    struct Checkbox final : public juce::ToggleButton
+    {
+        void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    };
+
+    void valueChanged (juce::Value&) override;
+    void timerCallback() override; // kucuk knob'larin gecerliligi (bkz. isParameterRelevant)
+
+    juce::Rectangle<float> pedalBounds() const;
+    juce::Rectangle<float> footswitchBounds() const;
 
     const int blockIndex;
+    const EffectBlock& block;
     const juce::String name;
     bool selected = false;
+    bool footswitchDown = false;
 
-    juce::ToggleButton powerButton { "On" };
+    Checkbox powerButton;
     juce::AudioProcessorValueTreeState::ButtonAttachment powerAttachment;
+
+    struct MiniKnob
+    {
+        juce::Slider slider;
+        juce::String parameterId;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
+    };
+    std::array<MiniKnob, 2> knobs;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BlockTile)
 };
 
 //==============================================================================
-// Bloklari zincir sirasinda soldan saga dizer; surukle-birak ile sirayi
+// Pedallari zincir sirasinda soldan saga dizer; surukle-birak ile sirayi
 // degistirir. Ust bilesende bir juce::DragAndDropContainer olmali (editor).
 class ChainView final : public juce::Component,
                         public juce::DragAndDropTarget,
@@ -68,7 +98,9 @@ public:
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
 
+    // Pedal bilesenleri (golge paylariyla) esit araliklarla dizilir.
     juce::Rectangle<int> tileBounds (int position) const;
+    juce::Rectangle<int> pedalBounds (int position) const; // paysiz govde
     int insertionIndexAt (int x) const; // 0..size: hangi iki blogun arasina
     int gapCentreX (int insertionIndex) const;
 
@@ -80,8 +112,6 @@ private:
     bool selectionVisible = true;
 
     void updateTileSelection();
-
-    static constexpr int gap = 22;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChainView)
 };

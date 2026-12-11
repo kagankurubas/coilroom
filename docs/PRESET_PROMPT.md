@@ -9,7 +9,7 @@ file for you. No account, API key or plug-in setting is needed: it is a copy-pas
 The quickest way, with no files involved (MultiFX's menus are currently in Turkish; the
 English meaning is in brackets):
 
-1. In MultiFX, click the blue **AI ile ton** [AI tone] button at the top and press
+1. In MultiFX, click the gold **AI ile ton** [AI tone] button at the top and press
    **Prompt'u kopyala** [copy prompt]. The prompt below is now on your clipboard.
 2. Paste it into a new chat with an AI assistant. Replace the last line
    (`My request: ...`) with the sound you want: name songs, players or genres, and mention your

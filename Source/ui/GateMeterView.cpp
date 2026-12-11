@@ -61,9 +61,13 @@ void GateMeterView::paint (juce::Graphics& g)
 
     for (auto db : { -90.0f, -60.0f, -30.0f, 0.0f })
     {
-        const auto x = dbToX (db, bar);
+        // Uctaki yazilar cubugun icine hizalanir (kenarda kesilmesin).
+        const auto x = juce::jlimit (bar.getX() + 20.0f, bar.getRight() - 20.0f, dbToX (db, bar));
+        const auto justification = db <= -90.0f ? juce::Justification::centredLeft
+                                 : db >= 0.0f   ? juce::Justification::centredRight
+                                                : juce::Justification::centred;
         g.drawText (juce::String ((int) db), juce::Rectangle<float> (x - 20.0f, area.getY(), 40.0f, 14.0f),
-                    juce::Justification::centred);
+                    justification);
     }
 
     area.removeFromTop (18.0f);

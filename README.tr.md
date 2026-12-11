@@ -36,7 +36,7 @@ Efektleri sürükleyerek istediğiniz sıraya koyun, her birini tek tıkla açı
 
 Kolay bir kurulum dosyası yolda. O zamana kadar:
 
-1. [İndirme sayfasını](https://github.com/kagankurubas/multi-effect-processor/actions) açın
+1. [İndirme sayfasını](https://github.com/kagankurubas/coilroom/actions) açın
    (ücretsiz bir GitHub hesabı gerekir), yeşil tikli en yeni satıra tıklayın ve *Artifacts*
    altındaki **MultiFX** dosyasını indirin.
 2. Zip'i açın. İçinden iki şey çıkar:
@@ -57,7 +57,9 @@ Kolay bir kurulum dosyası yolda. O zamana kadar:
 4. Sol üstte **Gitar girisi**: gitarın takılı olduğu girişi seçin.
 5. Sağ üstteki listeden bir ses seçin, ör. **Crunch - Classic Rock**, ve çalın. Sesi yavaşça açın.
 
-Zincirdeki bir efekte tıklayınca knob'ları görünür. Sırasını değiştirmek için sürükleyin.
+Her efekt bir pedal. Pedala tıklayınca ayarları alttaki panelde açılır; sırasını değiştirmek için
+sürükleyin. Onay kutusu ya da alttaki yuvarlak basma anahtarı efekti açıp kapatır; pedalın
+üzerindeki iki küçük knob en çok kullanılan iki ayarına kısayoldur.
 
 ## Sesler ve preset'ler
 
@@ -67,7 +69,7 @@ Zincirdeki bir efekte tıklayınca knob'ları görünür. Sırasını değiştir
 - **Yapay zekâya sormak:** bir sesi kendi cümlelerinizle tarif edin ("70'lerin sıcak blues lead
   sesi", "en sevdiğim şarkının girişi"); Claude ya da ChatGPT gibi bir asistan preset'i sizin
   için yazsın:
-  1. Üstteki mavi **AI ile ton** düğmesine tıklayın. Kısa bir rehber açılır.
+  1. Üstteki altın renkli **AI ile ton** düğmesine tıklayın. Kısa bir rehber açılır.
   2. **Prompt'u kopyala**'ya basın, yapay zekâ sohbetine yapıştırın (rehberde Claude ve ChatGPT
      bağlantıları var) ve en sona istediğiniz sesi yazın.
   3. Cevabın tamamını kopyalayın, rehberdeki **Panodan ice aktar**'a basın ve bir ad verin. Bu
@@ -104,12 +106,12 @@ Bilmekte fayda var:
 |---|---|
 | Hiç ses yok | Çalarken soldaki giriş göstergesi hareket ediyor mu? Etmiyorsa: **Mute audio input** kapalı mı, **Gitar girisi**'nde doğru giriş seçili mi? Göstergeler hareket ediyor ama ses yoksa: **Audio/MIDI Settings**'teki çıkışlara bakın. |
 | Efektlerle birlikte temiz gitar da duyuyorum | Ses kartınızın **direct monitoring** özelliği açık. Kapatın (ses kartındaki bir düğme ya da knob, veya kontrol yazılımı). |
-| Çıtırtı, tık ya da kesilmeler | Sağdaki çıkış göstergesi kırmızıya çıkıyor mu? **OUTPUT**'u kısın. Çıkmıyorsa buffer size'ı yükseltin (128, sonra 256) ve diğer programları kapatın. |
+| Çıtırtı, tık ya da kesilmeler | Sağdaki çıkış göstergesi kırmızı yanıyor mu? **OUTPUT**'u kısın. Çıkmıyorsa buffer size'ı yükseltin (128, sonra 256) ve diğer programları kapatın. |
 | Çalmakla duymak arasında gecikme var | Buffer size'ı düşürün (64 ya da 128) ve "Windows Audio" yerine ASIO sürücüsünü kullanın. |
 | Cubase/Reaper'daki kaydım temiz çıkıyor | MultiFX track'te insert olarak durmalı; yukarıdaki kayıt bölümüne bakın. |
 | Windows uygulamayı tanımadığını söylüyor | MultiFX henüz dijital olarak imzalı değil: **Ek bilgi** > **Yine de çalıştır**. |
 
-Hâlâ takıldınız mı? Bir [issue açın](https://github.com/kagankurubas/multi-effect-processor/issues);
+Hâlâ takıldınız mı? Bir [issue açın](https://github.com/kagankurubas/coilroom/issues);
 ses kartınızı, buffer size'ı ve ne gördüğünüzü yazın. Sorularınızı da bekliyoruz.
 
 ## Bu proje hakkında

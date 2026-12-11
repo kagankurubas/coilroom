@@ -18,8 +18,8 @@ Requirements (Windows):
 - CMake 3.22 or newer, Git
 
 ```powershell
-git clone --recurse-submodules https://github.com/kagankurubas/multi-effect-processor.git
-cd multi-effect-processor
+git clone --recurse-submodules https://github.com/kagankurubas/coilroom.git
+cd coilroom
 cmake --preset vs2026            # or vs2022
 cmake --build --preset debug     # or release
 .\build\vs2026\MultiFXTests_artefacts\Debug\MultiFXTests.exe          # all tests

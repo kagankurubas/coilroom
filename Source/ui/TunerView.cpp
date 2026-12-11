@@ -1,11 +1,13 @@
 #include "ui/TunerView.h"
 
+#include "ui/Theme.h"
+
 namespace
 {
     constexpr double holdSeconds = 0.6;   // sinyal kesilince son nota bu kadar gorunur
     constexpr double smoothing = 0.35;    // her okumada hedefe yaklasma orani
 
-    const juce::Colour background { 0xff1c1f22 };
+    const juce::Colour background { 0xff151413 };
     const juce::Colour inTune     { 0xff4caf50 };
     const juce::Colour offTune    { 0xffff9800 };
     const juce::Colour idle       { 0xff6b7075 };
@@ -58,9 +60,14 @@ void TunerView::timerCallback()
     }
 }
 
+juce::Rectangle<int> TunerView::displayBounds() const
+{
+    return getLocalBounds().reduced (24, 20);
+}
+
 void TunerView::resized()
 {
-    auto area = getLocalBounds().reduced (16, 12);
+    auto area = displayBounds().reduced (24, 16);
     muteButton.setBounds (area.removeFromRight (190).withSizeKeepingCentre (190, 28));
     area.removeFromRight (16);
 
@@ -72,8 +79,28 @@ void TunerView::resized()
 
 void TunerView::paint (juce::Graphics& g)
 {
+    // Blok paneliyle ayni kasa (deri) ve icinde gomulu koyu ekran.
+    const auto bounds = getLocalBounds().toFloat();
+    juce::Path casePath;
+    casePath.addRoundedRectangle (bounds, 12.0f);
     g.setColour (background);
-    g.fillRoundedRectangle (getLocalBounds().toFloat(), 6.0f);
+    g.fillPath (casePath);
+    {
+        juce::Graphics::ScopedSaveState state (g);
+        g.reduceClipRegion (casePath);
+        Theme::fillTexture (g, bounds, Theme::Texture::leather, 0.22f);
+    }
+    g.setColour (juce::Colour (0xff050505));
+    g.drawRoundedRectangle (bounds.reduced (1.0f), 12.0f, 2.0f);
+
+    const auto display = displayBounds().toFloat();
+    g.setColour (juce::Colours::white.withAlpha (0.12f));
+    g.fillRoundedRectangle (display.translated (0.0f, 1.0f), 8.0f);
+    g.setColour (Theme::Colours::insetBox);
+    g.fillRoundedRectangle (display, 8.0f);
+    g.setGradientFill (juce::ColourGradient::vertical (juce::Colours::black.withAlpha (0.9f), display.getY(),
+                                                       juce::Colours::transparentBlack, display.getY() + 8.0f));
+    g.fillRoundedRectangle (display.withHeight (9.0f), 8.0f);
 
     const auto tuned = hasReading && std::abs (displayedCents) <= inTuneCents;
     const auto accent = ! hasReading ? idle : tuned ? inTune : offTune;

@@ -19,7 +19,7 @@ mono in -> Input Gain -> [ Effect Chain ] -> Output Gain -> Output Limiter -> st
 | `Source/amp/`, `drive/`, `cab/`, `eq/`, `mod/`, `reverb/`, `dsp/` | The DSP itself, independent of JUCE parameters |
 | `Source/preset/` | Presets: file format, manager, factory presets, validator, generated reference |
 | `Source/tuner/`, `Source/tempo/` | Pitch detection; tap tempo and note divisions |
-| `Source/ui/` | Components: chain view, parameter panels, block extras, preset bar, tuner |
+| `Source/ui/` | Components: chain view (pedals), parameter panels, block extras, preset bar, tuner. `Theme` (colours, textures, icons, logo) and `CoilroomLookAndFeel` (knobs, buttons, LEDs) hold the look |
 | `Tests/` | `MultiFXTests` console app (JUCE `UnitTest`) |
 | `Tools/OfflineRender/` | `MultiFXRender`: renders a DI file through every amp model |
 | `docs/`, `presets/` | User docs (partly generated) and community presets, both checked by tests |

@@ -1,17 +1,53 @@
 #include "ui/ChainView.h"
 
-BlockTile::BlockTile (int index, const juce::String& blockName,
+#include "ui/CoilroomLookAndFeel.h"
+#include "ui/Theme.h"
+
+BlockTile::BlockTile (int index, const EffectBlock& blockToShow,
                       juce::AudioProcessorValueTreeState& state, const juce::String& enabledParameterId)
     : blockIndex (index),
-      name (blockName),
+      block (blockToShow),
+      name (blockToShow.getName()),
       powerAttachment (state, enabledParameterId, powerButton)
 {
+    powerButton.setTooltip ("Ac / kapat");
+    powerButton.setWantsKeyboardFocus (false);
     addAndMakeVisible (powerButton);
 
-    // On/off degisince (tiklama veya host automation) kutucuk rengini guncelle.
-    powerButton.getToggleStateValue().addListener (this);
+    // Pedaldaki iki kucuk knob, blogun en cok kullanilan iki ayarina bagli.
+    const auto suffixes = Theme::pedalKnobSuffixes (block.getId());
+    for (size_t i = 0; i < knobs.size(); ++i)
+    {
+        if ((int) i >= suffixes.size())
+            break;
 
+        auto& knob = knobs[i];
+        const auto id = block.getId() + "_" + suffixes[(int) i];
+        auto* parameter = state.getParameter (id);
+        if (parameter == nullptr)
+            continue;
+
+        knob.parameterId = id;
+        knob.slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+        knob.slider.setTextBoxStyle (juce::Slider::NoTextBox, true, 0, 0);
+        knob.slider.getProperties().set ("mini", true);
+        knob.slider.setPopupDisplayEnabled (true, false, nullptr);
+        knob.slider.setTooltip (parameter->getName (64));
+        knob.slider.setWantsKeyboardFocus (false);
+        CoilroomLookAndFeel::setUpRotary (knob.slider);
+        knob.attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (state, id, knob.slider);
+        addAndMakeVisible (knob.slider);
+    }
+
+    // Ac/kapa degisince (tiklama, basma anahtari veya host automation) pedal solar.
+    powerButton.getToggleStateValue().addListener (this);
+    valueChanged (powerButton.getToggleStateValue());
+
+    setTooltip ("Ayarlari icin tiklayin, siralamak icin surukleyin");
     setMouseCursor (juce::MouseCursor::DraggingHandCursor);
+
+    timerCallback();
+    startTimerHz (5);
 }
 
 BlockTile::~BlockTile()
@@ -19,35 +55,122 @@ BlockTile::~BlockTile()
     powerButton.getToggleStateValue().removeListener (this);
 }
 
+void BlockTile::valueChanged (juce::Value&)
+{
+    setAlpha (powerButton.getToggleState() ? 1.0f : 0.55f);
+    repaint();
+}
+
+void BlockTile::timerCallback()
+{
+    for (auto& knob : knobs)
+        if (knob.parameterId.isNotEmpty())
+        {
+            const auto relevant = block.isParameterRelevant (knob.parameterId);
+            if (knob.slider.isEnabled() != relevant)
+            {
+                knob.slider.setEnabled (relevant);
+                knob.slider.setAlpha (relevant ? 1.0f : 0.4f);
+            }
+        }
+}
+
+juce::Rectangle<float> BlockTile::pedalBounds() const
+{
+    return getLocalBounds().reduced (margin).toFloat();
+}
+
+juce::Rectangle<float> BlockTile::footswitchBounds() const
+{
+    const auto pedal = pedalBounds();
+    return juce::Rectangle<float> (26.0f, 26.0f).withCentre ({ pedal.getCentreX(), pedal.getBottom() - 9.0f - 13.0f });
+}
+
 void BlockTile::paint (juce::Graphics& g)
 {
-    const auto enabled = powerButton.getToggleState();
-    const auto bounds  = getLocalBounds().toFloat().reduced (1.0f);
+    const auto style = Theme::blockStyle (block.getId());
+    const auto pedal = pedalBounds();
+    constexpr float corner = 9.0f;
 
-    g.setColour (enabled ? juce::Colour (0xff3b6ea5) : juce::Colour (0xff3a3d42));
-    g.fillRoundedRectangle (bounds, 6.0f);
+    juce::Path body;
+    body.addRoundedRectangle (pedal, corner);
 
+    // Golge ve secim isigi.
+    juce::DropShadow (juce::Colours::black.withAlpha (0.7f), 12, { 0, 6 }).drawForPath (g, body);
     if (selected)
-        g.setColour (juce::Colour (0xfff1c40f));
-    else
-        g.setColour (enabled ? juce::Colour (0xff8fc1f0) : juce::Colour (0xff55595f));
+        juce::DropShadow (Theme::Colours::selected.withAlpha (0.55f), 16, {}).drawForPath (g, body);
 
-    g.drawRoundedRectangle (bounds, 6.0f, selected ? 2.5f : 1.5f);
+    // Boyali metal govde: renk, ustte parlama, asagi dogru koyulasma, firca izi.
+    g.setColour (style.body);
+    g.fillPath (body);
 
-    g.setColour (enabled ? juce::Colours::white : juce::Colours::grey);
-    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText (name, getLocalBounds().removeFromTop (getHeight() / 2), juce::Justification::centred);
+    {
+        juce::Graphics::ScopedSaveState state (g);
+        g.reduceClipRegion (body);
+
+        g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.06f), 0.0f, pedal.getY(),
+                                                 juce::Colours::black.withAlpha (0.35f), 0.0f, pedal.getBottom(), false));
+        g.fillPath (body);
+
+        juce::ColourGradient shine (juce::Colours::white.withAlpha (0.22f), pedal.getX() + pedal.getWidth() * 0.3f, pedal.getY(),
+                                    juce::Colours::transparentWhite, pedal.getX() + pedal.getWidth() * 0.3f + pedal.getWidth() * 0.75f,
+                                    pedal.getY(), true);
+        g.setGradientFill (shine);
+        g.fillRect (pedal.withHeight (pedal.getHeight() * 0.6f));
+
+        Theme::fillTexture (g, pedal, Theme::Texture::brush, 0.3f);
+
+        g.setColour (juce::Colours::white.withAlpha (0.35f));
+        g.drawHorizontalLine ((int) pedal.getY() + 1, pedal.getX() + corner, pedal.getRight() - corner);
+    }
+
+    g.setColour (selected ? Theme::Colours::selected : juce::Colours::black.withAlpha (0.8f));
+    g.drawRoundedRectangle (pedal.reduced (selected ? 1.0f : 0.5f), corner, selected ? 2.0f : 1.0f);
+
+    // Isim (onay kutusunun yaninda).
+    const auto nameArea = juce::Rectangle<float> (pedal.getX() + 24.0f, pedal.getY() + 6.0f, pedal.getWidth() - 26.0f, 18.0f);
+    g.setFont (Theme::serif (13.5f));
+    g.setColour (juce::Colours::black.withAlpha (0.6f));
+    g.drawText (name, nameArea.translated (0.0f, 1.0f), juce::Justification::centredLeft, false);
+    g.setColour (style.ink);
+    g.drawText (name, nameArea, juce::Justification::centredLeft, false);
+
+    // Ikon.
+    const auto iconArea = juce::Rectangle<float> (40.0f, 26.0f).withCentre ({ pedal.getCentreX(), pedal.getY() + 71.0f });
+    Theme::drawBlockIcon (g, block.getId(), iconArea, style.ink.withAlpha (0.9f));
+
+    // Basma anahtari (krom).
+    const auto foot = footswitchBounds();
+    g.setColour (juce::Colours::black.withAlpha (0.35f));
+    g.fillEllipse (foot.expanded (3.0f));
+    juce::DropShadow (juce::Colours::black.withAlpha (0.7f), 4, { 0, 3 }).drawForPath (g, [&] { juce::Path p; p.addEllipse (foot); return p; }());
+    juce::ColourGradient chrome (juce::Colour (0xfffafafa), foot.getX() + foot.getWidth() * 0.4f, foot.getY() + foot.getHeight() * 0.32f,
+                                 juce::Colour (0xff4a4a4a), foot.getRight(), foot.getBottom(), true);
+    chrome.addColour (0.5, juce::Colour (0xff9a9a9a));
+    g.setGradientFill (chrome);
+    g.fillEllipse (footswitchDown ? foot.reduced (1.5f) : foot);
 }
 
 void BlockTile::resized()
 {
-    powerButton.setBounds (getLocalBounds().removeFromBottom (getHeight() / 2)
-                               .withSizeKeepingCentre (52, 24));
+    const auto pedal = pedalBounds().toNearestInt();
+    powerButton.setBounds (pedal.getX() + 6, pedal.getY() + 8, 14, 14);
+
+    const auto knobY = pedal.getY() + 27;
+    knobs[0].slider.setBounds (pedal.getCentreX() - 16 - 11, knobY, 22, 22);
+    knobs[1].slider.setBounds (pedal.getCentreX() + 16 - 11, knobY, 22, 22);
+}
+
+void BlockTile::mouseDown (const juce::MouseEvent& e)
+{
+    footswitchDown = footswitchBounds().expanded (3.0f).contains (e.position);
+    if (footswitchDown)
+        repaint();
 }
 
 void BlockTile::mouseDrag (const juce::MouseEvent& e)
 {
-    if (e.getDistanceFromDragStart() < 5)
+    if (footswitchDown || e.getDistanceFromDragStart() < 5)
         return;
 
     if (auto* container = juce::DragAndDropContainer::findParentDragContainerFor (this))
@@ -57,6 +180,15 @@ void BlockTile::mouseDrag (const juce::MouseEvent& e)
 
 void BlockTile::mouseUp (const juce::MouseEvent& e)
 {
+    if (footswitchDown)
+    {
+        footswitchDown = false;
+        repaint();
+        if (footswitchBounds().expanded (3.0f).contains (e.position))
+            powerButton.triggerClick(); // attachment parametreyi degistirir
+        return;
+    }
+
     if (! e.mouseWasDraggedSinceMouseDown() && onClick != nullptr)
         onClick();
 }
@@ -70,6 +202,27 @@ void BlockTile::setSelected (bool shouldBeSelected)
     }
 }
 
+void BlockTile::Checkbox::paintButton (juce::Graphics& g, bool highlighted, bool)
+{
+    const auto box = getLocalBounds().toFloat().reduced (0.5f);
+    const auto on = getToggleState();
+
+    g.setColour (juce::Colours::black.withAlpha (on ? 0.55f : 0.3f));
+    g.fillRoundedRectangle (box, 3.0f);
+    g.setColour (juce::Colours::white.withAlpha (highlighted ? 0.85f : 0.55f));
+    g.drawRoundedRectangle (box, 3.0f, 1.0f);
+
+    if (on)
+    {
+        juce::Path tick;
+        tick.startNewSubPath (box.getX() + 3.0f, box.getCentreY());
+        tick.lineTo (box.getX() + 5.8f, box.getBottom() - 3.2f);
+        tick.lineTo (box.getRight() - 3.0f, box.getY() + 3.0f);
+        g.setColour (juce::Colours::white);
+        g.strokePath (tick, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    }
+}
+
 //==============================================================================
 ChainView::ChainView (MultiFxProcessor& p)
     : processor (p),
@@ -80,7 +233,7 @@ ChainView::ChainView (MultiFxProcessor& p)
     for (int i = 0; i < chain.getNumBlocks(); ++i)
     {
         const auto& block = chain.getBlock (i);
-        tiles.push_back (std::make_unique<BlockTile> (i, block.getName(), processor.getValueTreeState(),
+        tiles.push_back (std::make_unique<BlockTile> (i, block, processor.getValueTreeState(),
                                                       EffectChain::enabledParameterId (block).getParamID()));
         tiles.back()->onClick = [this, i] { setSelectedBlock (i); };
         addAndMakeVisible (*tiles.back());
@@ -123,22 +276,26 @@ void ChainView::changeListenerCallback (juce::ChangeBroadcaster*)
 }
 
 //==============================================================================
-juce::Rectangle<int> ChainView::tileBounds (int position) const
+juce::Rectangle<int> ChainView::pedalBounds (int position) const
 {
     const auto count = juce::jmax (1, displayedOrder.size());
-    const auto area  = getLocalBounds();
-    const auto tileWidth  = (area.getWidth() - gap * (count - 1)) / count;
-    const auto tileHeight = juce::jmin (area.getHeight(), 110);
+    const auto area  = getLocalBounds().reduced (BlockTile::margin, 0);
+    const auto spacing = count > 1 ? (area.getWidth() - BlockTile::pedalWidth * count) / (count - 1) : 0;
 
-    return { area.getX() + position * (tileWidth + gap),
-             area.getCentreY() - tileHeight / 2,
-             tileWidth, tileHeight };
+    return { area.getX() + position * (BlockTile::pedalWidth + spacing),
+             area.getCentreY() - BlockTile::pedalHeight / 2,
+             BlockTile::pedalWidth, BlockTile::pedalHeight };
+}
+
+juce::Rectangle<int> ChainView::tileBounds (int position) const
+{
+    return pedalBounds (position).expanded (BlockTile::margin);
 }
 
 int ChainView::insertionIndexAt (int x) const
 {
     int index = 0;
-    while (index < displayedOrder.size() && x > tileBounds (index).getCentreX())
+    while (index < displayedOrder.size() && x > pedalBounds (index).getCentreX())
         ++index;
     return index;
 }
@@ -146,10 +303,10 @@ int ChainView::insertionIndexAt (int x) const
 int ChainView::gapCentreX (int insertionIndex) const
 {
     if (insertionIndex <= 0)
-        return tileBounds (0).getX() - 4;
+        return pedalBounds (0).getX() - 4;
     if (insertionIndex >= displayedOrder.size())
-        return tileBounds (displayedOrder.size() - 1).getRight() + 4;
-    return tileBounds (insertionIndex).getX() - gap / 2;
+        return pedalBounds (displayedOrder.size() - 1).getRight() + 4;
+    return (pedalBounds (insertionIndex - 1).getRight() + pedalBounds (insertionIndex).getX()) / 2;
 }
 
 void ChainView::resized()
@@ -160,17 +317,17 @@ void ChainView::resized()
 
 void ChainView::paint (juce::Graphics& g)
 {
-    // Bloklar arasi sinyal yonu oklari.
-    g.setColour (juce::Colours::white.withAlpha (0.5f));
+    // Pedallar arasi sinyal yonu oklari.
+    g.setColour (Theme::Colours::arrow);
 
     for (int position = 0; position + 1 < displayedOrder.size(); ++position)
     {
-        const auto from = tileBounds (position);
-        const auto y    = (float) from.getCentreY();
-        const auto x1   = (float) from.getRight() + 3.0f;
-        const auto x2   = (float) tileBounds (position + 1).getX() - 3.0f;
+        const auto x1 = (float) pedalBounds (position).getRight() + 4.0f;
+        const auto x2 = (float) pedalBounds (position + 1).getX() - 4.0f;
+        const auto y  = (float) pedalBounds (position).getCentreY();
 
-        g.drawArrow ({ x1, y, x2, y }, 2.0f, 8.0f, 8.0f);
+        if (x2 - x1 >= 6.0f)
+            g.drawArrow ({ x1, y, x2, y }, 1.3f, 6.0f, 5.0f);
     }
 }
 
@@ -180,9 +337,9 @@ void ChainView::paintOverChildren (juce::Graphics& g)
         return;
 
     const auto x = (float) gapCentreX (dropInsertionIndex);
-    const auto area = tileBounds (0);
+    const auto area = pedalBounds (0);
 
-    g.setColour (juce::Colour (0xfff1c40f));
+    g.setColour (Theme::Colours::selected);
     g.fillRoundedRectangle (x - 2.0f, (float) area.getY(), 4.0f, (float) area.getHeight(), 2.0f);
 }
 

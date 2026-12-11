@@ -5,7 +5,9 @@
 
 #include "dsp/PeakMeterSource.h"
 
-// Dikey peak meter. Tamamen GUI (message) thread'de calisir: kendi Timer'i ile
+// Dikey ibreli (edgewise) analog peak meter: krom cerceve, aydinlatilmis krem
+// kadran, yatay ibre. Clip olunca kadran isigi bir saniye kirmiziya doner.
+// Tamamen GUI (message) thread'de calisir: kendi Timer'i ile
 // PeakMeterSource'tan biriken peak'i ceker; audio thread'e hic dokunmaz.
 class LevelMeter final : public juce::Component,
                          private juce::Timer
@@ -20,7 +22,7 @@ private:
     void timerCallback() override;
     float dbToProportion (float db) const noexcept;
 
-    static constexpr float minDb = -60.0f;
+    static constexpr float minDb = -40.0f;
     static constexpr float maxDb = 6.0f;
     static constexpr int   refreshHz = 30;
     static constexpr float decayDbPerSecond = 24.0f;
