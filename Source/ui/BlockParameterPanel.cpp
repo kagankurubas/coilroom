@@ -116,7 +116,7 @@ BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int block
                 auto group = std::make_unique<LedChoiceGroup> (*choice);
                 const auto count = choice->choices.size();
                 relevance.push_back ({ group.get(), nullptr, id });
-                boxes.push_back ({ name.toUpperCase(), std::move (group), LedChoiceGroup::columnsFor (count) == 1 ? 110 : 196,
+                boxes.push_back ({ name.toUpperCase(), std::move (group), LedChoiceGroup::columnsFor (count) == 1 ? 116 : 212,
                                    LedChoiceGroup::heightFor (count), {} });
             }
             else
@@ -160,7 +160,7 @@ BlockParameterPanel::BlockParameterPanel (MultiFxProcessor& processor, int block
     if (toggles != nullptr)
     {
         const auto height = toggles->heightNeeded();
-        boxes.push_back ({ "ANAHTARLAR", std::move (toggles), 130, height, {} });
+        boxes.push_back ({ "ANAHTARLAR", std::move (toggles), 136, height, {} });
     }
 
     for (auto& box : boxes)

@@ -226,6 +226,9 @@ void CoilroomLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButto
     const auto on = button.getToggleState();
     auto area = button.getLocalBounds().toFloat();
 
+    // LED biraz iceride: aciksa etrafindaki isilti dugmenin icinde kalsin
+    // (kenarda kesilip tasmis gibi gorunmesin).
+    area.removeFromLeft (4.0f);
     const auto led = area.removeFromLeft (9.0f).withSizeKeepingCentre (9.0f, 9.0f);
     area.removeFromLeft (7.0f);
 
