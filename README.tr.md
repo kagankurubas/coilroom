@@ -10,6 +10,23 @@ pencerede. Abonelik yok, reklam yok, hesap açmak yok. Sonsuza kadar ücretsiz.
 > Coilroom henüz genç (sürüm 0.1) ve Windows'ta çalışıyor. Şimdiden iyi çalıyor, özenle test
 > ediliyor ve gelişmeye devam ediyor.
 
+## İçinden görüntüler
+
+<p align="center"><img src="docs/screenshots/amp.jpg" alt="Amfi paneli ve pedal zinciri" width="820"></p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/ai.jpg" alt="Sesi tarif et, preset’i yapay zekâ yazsın"><br><sub>Sesi tarif et, preset’i yapay zekâ yazsın</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/eq.jpg" alt="Canlı frekans eğrisiyle EQ"><br><sub>Canlı frekans eğrisiyle EQ</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/reverb.jpg" alt="Room, Hall ve Vintage reverb"><br><sub>Room, Hall ve Vintage reverb</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/delay.jpg" alt="Tap tempo’lu delay"><br><sub>Tap tempo’lu delay</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/tuner.jpg" alt="Dahili tuner" width="410"><br><sub>Dahili tuner</sub></p>
+
 ## İçinde neler var
 
 - **Amfiler:** Clean, Blues, Crunch ve Metal.

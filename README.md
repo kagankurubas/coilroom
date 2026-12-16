@@ -10,6 +10,23 @@ window. No subscription, no ads, no account. Free forever.
 > Coilroom is young (version 0.1) and runs on Windows. It already sounds good and is carefully
 > tested, and it keeps getting better.
 
+## A look inside
+
+<p align="center"><img src="docs/screenshots/amp.jpg" alt="Amp panel with the pedal chain" width="820"></p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/ai.jpg" alt="Describe a tone, let an AI write the preset"><br><sub>Describe a tone, let an AI write the preset</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/eq.jpg" alt="EQ with a live response curve"><br><sub>EQ with a live response curve</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/reverb.jpg" alt="Room, Hall and Vintage reverb"><br><sub>Room, Hall and Vintage reverb</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/delay.jpg" alt="Delay with tap tempo"><br><sub>Delay with tap tempo</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/tuner.jpg" alt="Built-in tuner" width="410"><br><sub>Built-in tuner</sub></p>
+
 ## What's inside
 
 - **Amps:** Clean, Blues, Crunch and Metal.
